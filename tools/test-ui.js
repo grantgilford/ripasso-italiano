@@ -458,6 +458,7 @@ async function referenceUpgrade(browser, origin) {
     await tap(page, 'details.vref[data-verb="parlare"] .vcmp-hits [data-vcmp="lavorare"]');
     check(L("…and two verbs of one pattern (parlare, lavorare) show nothing in bold"), await page.evaluate(() => { const out = document.querySelector('details.vref[data-verb="parlare"] .vcmp-out'); return out.querySelectorAll(".vcmp-t").length === 8 && !out.querySelector(".conjtable b"); }));
     await layout(page, L("the reference with a comparison open"), opts);
+    check(L("an opened row starts with its gerund and participle (9.33)"), await page.evaluate(() => (document.querySelector('details.vref[data-verb="parlare"] .vger') || {}).textContent === "gerundio: parlando · participio: parlato"));
     // the Compound tenses (from 9.33): closed under the eight tables, drawn when opened, five tables built by compoundForms with their sentences
     check(L("an opened row has Compound tenses under its eight tables, closed and not yet drawn"), await page.evaluate(() => { const d = document.querySelector('details.vref[data-verb="parlare"] details.vcg'); return !!d && !d.open && d.children.length === 1 && d.querySelector("summary").textContent === "Compound tenses"; }));
     await page.evaluate(() => document.querySelector('details.vref[data-verb="parlare"] details.vcg').scrollIntoView({ block: "center" }));
@@ -1032,6 +1033,16 @@ async function newTypes(browser, origin) {
     v = await verb("vg-andare-futuro", 4, "vfit");
     await page.fill("#answer", "andavamo"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Which tense fits?: typed, another tense is refused, with why it doesn't fit"), ok(p, "Not quite") && /You wrote andavamo: that is the imperfetto, for the past as background/.test(p.text), JSON.stringify(p));
+
+    // stare + gerund (from 9.33): typed from the verb, the person and "right now"; both places for the pronouns of a reflexive verb
+    v = await verb("vg-lavarsi-presente", 3, "vstare");
+    check(L("stare + gerund: typed, the prompt naming the verb, the person and right now, with the English"), v.key === "vstare" && v.mode === "typed" && await page.$("#answer") && /lavarsi · \S+ · right now/.test(v.prompt) && v.prompt.includes("to wash"), JSON.stringify(v));
+    await layout(page, L("stare + gerund"));
+    await page.fill("#answer", "sono lavando"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("stare + gerund: essere and no pronoun give Not quite, part by part: stare, the gerund, the pronoun's two places"), ok(p, "Not quite") && /✕ stare: sono is essere; the progressive is built with stare/.test(p.text) && /✓ Gerund: lavare → lavando/.test(p.text) && /✕ Pronoun: missing: .*the first is more common/.test(p.text), JSON.stringify(p));
+    v = await verb("vg-lavarsi-presente", 3, "vstare");
+    await page.fill("#answer", v.accepted.find(a => !/^(mi|ti|si|ci|vi) /.test(a) && !/^(io|tu|lui|lei|noi|voi|loro) /.test(a))); await page.press("#answer", "Enter"); p = await panel();
+    check(L("stare + gerund: the pronoun joined to the gerund is right too, and the panel says the other place is more common"), ok(p, "Correct") && /the first is more common/.test(p.text), JSON.stringify(p));
 
     // Build the compound (from 9.33): a compound tense typed from the verb, the person and the tense; a wrong answer explained part by part
     v = await verb("vg-andare-passato_prossimo", 3, "vcomp");

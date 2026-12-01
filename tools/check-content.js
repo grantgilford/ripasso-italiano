@@ -61,7 +61,7 @@ const srcTags = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]
 for (const s of srcTags) if (!/^https:\/\/cdnjs\.cloudflare\.com\//.test(s)) problem("Structure", `script loaded from outside cdnjs: ${s}`);
 
 /* ---------- 2. load the content (and a few of the app's own helpers) ---------- */
-const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
+const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
 const appVersion = (code.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 let app;
 try { app = loadApp(exportsExpr, { html }); } // stops with a message if the boot section is missing
@@ -567,6 +567,51 @@ const COMPOUND_BY_HAND = { // trapassato prossimo | futuro anteriore | condizion
   }
 }
 
+const STARE = { presente_progressivo: ["sto", "stai", "sta", "stiamo", "state", "stanno"], passato_progressivo: ["stavo", "stavi", "stava", "stavamo", "stavate", "stavano"] };
+// (a0b) The gerund and stare + gerund (from 9.33): gerundOf builds every gerund on the stem of the verb's imperfetto. Where
+// that differs from the infinitive's stem + -ando or -endo (fare → facendo, and every -rre verb), the gerund must be in the list
+// below, written by hand; the longer sentences unit's progressive tables and its lesson must agree; and progressiveForms must
+// give the tables written out by hand for five verbs, the pronouns before stare and joined to the gerund.
+const GERUND_BY_HAND = { fare: "facendo", rifare: "rifacendo", farcela: "facendocela", dire: "dicendo", disdire: "disdicendo", bere: "bevendo",
+  tradurre: "traducendo", produrre: "producendo", ridurre: "riducendo", introdurre: "introducendo", condurre: "conducendo",
+  proporre: "proponendo", supporre: "supponendo", comporre: "componendo", distrarre: "distraendo", riempire: "riempiendo" };
+const LESSON_GERUNDS = { parlare: "parlando", prendere: "prendendo", dormire: "dormendo", finire: "finendo", capire: "capendo", pulire: "pulendo", fare: "facendo", dire: "dicendo",
+  bere: "bevendo", tradurre: "traducendo", essere: "essendo", avere: "avendo", andare: "andando", uscire: "uscendo", venire: "venendo" }; // the u16 lesson's, The gerund: forms
+const PROGRESSIVE_BY_HAND = { // the presente progressivo, the pronouns before stare | joined to the gerund
+  parlare: "sto parlando, stai parlando, sta parlando, stiamo parlando, state parlando, stanno parlando",
+  alzarsi: "mi sto alzando, ti stai alzando, si sta alzando, ci stiamo alzando, vi state alzando, si stanno alzando | sto alzandomi, stai alzandoti, sta alzandosi, stiamo alzandoci, state alzandovi, stanno alzandosi",
+  andarsene: "me ne sto andando, te ne stai andando, se ne sta andando, ce ne stiamo andando, ve ne state andando, se ne stanno andando | sto andandomene, stai andandotene, sta andandosene, stiamo andandocene, state andandovene, stanno andandosene",
+  farcela: "ce la sto facendo, ce la stai facendo, ce la sta facendo, ce la stiamo facendo, ce la state facendo, ce la stanno facendo | sto facendocela, stai facendocela, sta facendocela, stiamo facendocela, state facendocela, stanno facendocela",
+  metterci: "ci sto mettendo, ci stai mettendo, ci sta mettendo, ci stiamo mettendo, ci state mettendo, ci stanno mettendo | sto mettendoci, stai mettendoci, sta mettendoci, stiamo mettendoci, state mettendoci, stanno mettendoci",
+};
+{
+  for (const v of VERB_GYM) {
+    count("gerunds built");
+    const g = app.gerundOf(v), base = baseInf(v.it);
+    if (!g) { problem("Gerunds", `${v.it}: gerundOf builds none`); continue; }
+    const byStem = /(are|ere|ire)$/.test(base) ? base.slice(0, -3) + (/are$/.test(base) ? "ando" : "endo") : null;
+    if (GERUND_BY_HAND[v.it]) { count("gerunds checked against the hand-written list"); if (g.full !== GERUND_BY_HAND[v.it]) problem("Gerunds that disagree with the hand-written list", `${v.it}: built “${g.full}”, by hand “${GERUND_BY_HAND[v.it]}”`); }
+    else if (g.bare !== byStem) problem("Gerunds off the infinitive's stem, not checked by hand", `${v.it}: “${g.bare}” (the infinitive's stem gives “${byStem || "nothing"}”); if it is right, add it to GERUND_BY_HAND`);
+  }
+  for (const k of Object.keys(GERUND_BY_HAND)) if (!vg[k]) problem("Gerunds that disagree with the hand-written list", `${k} is not in VERB_GYM`);
+  const u16 = JSON.stringify(LESSONS.u16 || {});
+  for (const [inf, ger] of Object.entries(LESSON_GERUNDS)) {
+    count("gerunds checked against the longer sentences unit's lesson");
+    if (!u16.includes(ger)) problem("Gerunds and the longer sentences unit", `the lesson no longer gives ${ger} (${inf}); update LESSON_GERUNDS with it`);
+    if (vg[inf] && app.gerundOf(vg[inf]).full !== ger) problem("Gerunds and the longer sentences unit", `${inf}: the lesson gives “${ger}”, gerundOf builds “${app.gerundOf(vg[inf]).full}”`);
+  }
+  for (const it of allItems.filter(i => i.type === "verb" && i.forms && vg[i.it])) for (const t of Object.keys(STARE)) {
+    const forms = it.forms[t]; if (!Array.isArray(forms)) continue;
+    const ger = app.gerundOf(vg[it.it]).bare, want = t === "presente_progressivo" ? app.progressiveForms(vg[it.it]).map(x => x.main) : STARE[t].map(st => st + " " + ger);
+    forms.forEach((f, p) => { count("unit progressive forms checked against gerundOf"); if (f !== want[p]) problem("Gerunds and the longer sentences unit", `${it.id} ${t} ${P6[p]}: the unit has “${f}”, the gerund built gives “${want[p]}”`); });
+  }
+  for (const [inf, text] of Object.entries(PROGRESSIVE_BY_HAND)) {
+    const [main, alt] = text.split(" | ").map(x => x.split(", ")), got = app.progressiveForms(vg[inf]);
+    main.forEach((w, p) => { count("progressive forms checked against the hand-written tables"); if (got[p].main !== w || (got[p].alt || undefined) !== (alt ? alt[p] : undefined)) problem("stare + gerund: progressiveForms disagrees with the hand-written tables", `${inf} ${P6[p]}: built “${got[p].main}”${got[p].alt ? " | “" + got[p].alt + "”" : ""}, by hand “${w}”${alt ? " | “" + alt[p] + "”" : ""}`); });
+  }
+  for (const k of app.STARE_SKIP) if (!vg[k]) problem("stare + gerund", `STARE_SKIP names ${k}, which is not in VERB_GYM`);
+}
+
 // (a1) The Verbs section's English: the From English drill shows a verb's first gloss and accepts every verb
 // that lists it, so verbs sharing a first gloss must be true synonyms. Pairs checked by hand:
 const SAME_FIRST_GLOSS = new Set(["buttare/lanciare", "capire/comprendere", "chiedere/domandare", "cominciare/iniziare", "credere/ritenere",
@@ -605,7 +650,6 @@ const CONG_IMPF_IRR = { essere: "fo", dare: "de", stare: "ste" };
 // Commands of pronominal verbs other than reflexives, checked by hand: the pronouns join the end of
 // tu, noi and voi (va' + te + ne → vattene) and go before Lei and Loro.
 const PRON_COMMANDS = { andarsene: "—, vattene, se ne vada, andiamocene, andatevene, se ne vadano" };
-const STARE = { presente_progressivo: ["sto", "stai", "sta", "stiamo", "state", "stanno"], passato_progressivo: ["stavo", "stavi", "stava", "stavamo", "stavate", "stavano"] };
 const CONG_AUX = { ho: "abbia", hai: "abbia", ha: "abbia", abbiamo: "abbiamo", avete: "abbiate", hanno: "abbiano", sono: null, sei: "sia", "è": "sia", siamo: "siamo", siete: "siate" };
 
 // Present subjunctive from the present: the io stem + -i (regular -are verbs) or -a (all others),

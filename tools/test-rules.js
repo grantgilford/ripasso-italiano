@@ -36,6 +36,7 @@
        participle is regular and whether it agrees, and what the tense is for.
     3d. The agreement drill (agreementDrill, from 9.29): the adjective form and the gender the answer panel names, for
        a noun whose plural changes gender (il paio → le paia, l'uovo → le uova) and for ordinary ones.
+    3g. stare + gerund (from 9.33): the verbs it leaves out, what it accepts, and a wrong answer's parts.
     3f. Build the compound (from 9.33): when it opens, what it accepts, and a wrong answer's parts, case by case.
     3e. The Verb sprint (from 9.32): the verb tenses it asks (box 2 and up, or box 1 and up while that gives fewer
        than 20; never a new one), never the same verb twice running; its clock (60 seconds, stopped while a wrong
@@ -71,7 +72,7 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "spStart: typeof spStart === 'undefined' ? null : spStart, spCheck: typeof spCheck === 'undefined' ? null : spCheck, spNextForm: typeof spNextForm === 'undefined' ? null : spNextForm, "
   + "spTick: typeof spTick === 'undefined' ? null : spTick, spAbort: typeof spAbort === 'undefined' ? null : spAbort, spPool: typeof spPool === 'undefined' ? null : spPool, spPick: typeof spPick === 'undefined' ? null : spPick, "
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
-  + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, "
+  + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, "
   + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
@@ -728,6 +729,49 @@ function sprintChecks() {
 }
 function vgPerson(c) { return ["io", "tu", "lui", "noi", "voi", "loro"][c.p]; } // a subject pronoun the answer may start with (lui for lui/lei)
 
+/* ------------------------------------------------------------------ 3g. stare + gerund */
+// Written out by hand (from 9.33): which verbs the drill leaves out, what it accepts (both places for the pronouns of a verb
+// that has them), and a wrong answer part by part.
+function stareDrillChecks() {
+  section("3g. stare + gerund: which verbs, what it accepts, and a wrong answer part by part (from 9.33)");
+  const from = T.total;
+  if (!app.vgStareExercise) { check("stare + gerund is in this version", false); return; }
+  try {
+    const at = (verb, p) => { const item = content.items[app.vgId(verb, "presente")], ex = { item, note: "" }; app.setRandom(() => (p + 0.5) / 6); return app.vgStareExercise(ex, item) ? ex : null; };
+    const acc = (x, a) => app.checkAnswer(a, x.accepted, { typos: false }).ok;
+    for (const verb of ["essere", "avere", "stare", "sapere", "conoscere", "potere", "dovere", "volere", "piacere", "sembrare", "costare", "bastare", "servire", "mancare"]) check(`stare + gerund: not for ${verb}, which sounds wrong in the progressive`, !at(verb, 0));
+    let ex = at("mangiare", 3);
+    check("stare + gerund: mangiare · noi → stiamo mangiando, with or without noi, and nothing else", !!ex && ["stiamo mangiando", "noi stiamo mangiando"].every(a => acc(ex, a)) && !acc(ex, "sto mangiando") && !acc(ex, "stiamo mangiato") && !acc(ex, "mangiamo"), ex && show(ex.accepted));
+    ex = at("fare", 4);
+    check("stare + gerund: fare · voi → state facendo (the stem of facevo)", !!ex && acc(ex, "state facendo") && !acc(ex, "state fando"), ex && show(ex.accepted));
+    ex = at("lavarsi", 0);
+    check("stare + gerund: lavarsi · io → mi sto lavando or sto lavandomi", !!ex && acc(ex, "mi sto lavando") && acc(ex, "sto lavandomi") && !acc(ex, "sto lavando") && !acc(ex, "mi sto lavandomi"), ex && show(ex.accepted));
+    ex = at("andarsene", 5);
+    check("stare + gerund: andarsene · loro → se ne stanno andando or stanno andandosene", !!ex && acc(ex, "se ne stanno andando") && acc(ex, "stanno andandosene") && !acc(ex, "si stanno andando"), ex && show(ex.accepted));
+    ex = at("farcela", 1);
+    check("stare + gerund: farcela · tu → ce la stai facendo or stai facendocela", !!ex && acc(ex, "ce la stai facendo") && acc(ex, "stai facendocela"), ex && show(ex.accepted));
+    ex = at("riempire", 2);
+    check("stare + gerund: riempire · lui/lei → sta riempiendo (the i of riempio stays)", !!ex && acc(ex, "sta riempiendo") && !acc(ex, "sta riempendo"), ex && show(ex.accepted));
+    const CASES = [ // [verb, person, typed, the parts ✓ or ✕ in order]
+      ["mangiare", 3, "siamo mangiando", "✕ stare ✓ Gerund"],
+      ["mangiare", 3, "stavamo mangiando", "✕ stare ✓ Gerund"],
+      ["mangiare", 3, "sto mangiando", "✕ stare ✓ Gerund"],
+      ["mangiare", 3, "stiamo mangiato", "✓ stare ✕ Gerund"],
+      ["dire", 0, "sto dicendo", "✓ stare ✓ Gerund"],
+      ["dire", 0, "sto dendo", "✓ stare ✕ Gerund"],
+      ["lavarsi", 5, "stanno lavando", "✓ stare ✓ Gerund ✕ Pronoun"],
+      ["lavarsi", 5, "stanno lavandoti", "✓ stare ✓ Gerund ✕ Pronoun"],
+      ["lavarsi", 5, "si stanno lavando", "✓ stare ✓ Gerund ✓ Pronoun"],
+      ["andarsene", 0, "mi sto andando", "✓ stare ✓ Gerund ✕ Pronoun"],
+    ];
+    for (const [verb, p, typed, want] of CASES) {
+      const parts = app.vgStareParts(app.vgVerbNamed(verb), p, typed).map(x => x.replace(/<[^>]+>/g, "")), got = parts.map(x => x.split(":")[0]).join(" ");
+      check(`stare + gerund: ${verb}, ${["io", "tu", "lui/lei", "noi", "voi", "loro"][p]}, “${typed}”: ${want}`, got === want, "got: " + got + "\n    " + parts.join("\n    "));
+    }
+  } finally { app.setRandom(seeded(1)); }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3f. Build the compound */
 // Written out by hand (from 9.33): when the drill opens (the auxiliaries' matching simple tense started), what it accepts (either
 // ending where the person doesn't show the subject's gender; only lei's where the prompt names lei), and its verdict on a wrong
@@ -850,6 +894,7 @@ async function browserChecks() {
   agreementChecks();
   sprintChecks();
   compoundDrillChecks();
+  stareDrillChecks();
   if (BROWSER) await browserChecks(); else console.log("\n(--no-browser: the checks in the real app were left out)");
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });
