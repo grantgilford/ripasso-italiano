@@ -693,7 +693,10 @@ const PR_REGULAR_BY_HAND = {
   farcela: "ce la feci, ce la facesti, ce la fece, ce la facemmo, ce la faceste, ce la fecero",
 };
 const PR_REGULAR_AFTER_ALL = new Set(["andare", "uscire", "potere", "dovere", "salire", "andarsene"]); // irregular families, regular in the passato remoto: checked by hand
-const PR_REVIEWED = new Set([]); // the hand-written tables a reviewer has checked against a dictionary
+// the hand-written tables reviewed by hand: all 40 at 9.33, by a reviewer who hadn't written them (perdere and bere then gained
+// their less common standard forms, perdei/perdetti and bevetti); a table added later is listed for review until it is added here
+const PR_REVIEWED = new Set(("essere avere fare stare dare venire dire volere sapere prendere mettere scrivere leggere chiudere rispondere chiedere decidere sorridere perdere dispiacere "
+  + "correre spendere bere rimanere tenere scegliere piacere rivedere vincere rifare piangere scendere rompere accendere ridere nascondere discutere vedere nascere vivere").split(" "));
 const PR_NOT_133 = new Set(["essere"]), PR_TU_OWN = new Set(["essere", "stare", "dare"]); // fui, fu, furono; stesti, desti, fosti
 {
   const PR = app.PASSATO_REMOTO || {}, REG_FAMS = new Set(["are", "cg", "iare", "ere", "ire", "isc", "refl"]);
@@ -714,9 +717,9 @@ const PR_NOT_133 = new Set(["essere"]), PR_TU_OWN = new Set(["essere", "stare", 
     else if (!shown.some(v => baseInf(v.it) === inf)) look("Passato remoto: written but never shown", `${inf} is beyond the verbs the reference shows the passato remoto for`);
     if (!Array.isArray(forms) || forms.length !== 6 || forms.some(f => typeof f !== "string" || !f)) { problem("Passato remoto", `${inf}: six forms, as strings`); continue; }
     const alts = forms.map(f => f.split("/"));
-    if (!PR_NOT_133.has(inf)) alts[0].forEach((io, k) => { // io, lui/lei and loro on one stem
-      const x = io.replace(/i$/, "");
-      if (alts[2][k] !== x + "e" || alts[5][k] !== x + "ero") problem("Passato remoto: not the 1-3-3 pattern", `${inf}: ${io}, ${alts[2][k]}, ${alts[5][k]} don't share one stem (${x}-: ${x}e, ${x}ero)`);
+    if (!PR_NOT_133.has(inf)) alts[0].forEach((io, k) => { // io, lui/lei and loro on one stem (a regular -ei beside them: perdei, perdé, perderono)
+      const x = io.replace(/i$/, ""), reg = /ei$/.test(io) ? [io.slice(0, -2) + "é", io.slice(0, -2) + "erono"] : [x + "e", x + "ero"];
+      if (alts[2][k] !== reg[0] || alts[5][k] !== reg[1]) problem("Passato remoto: not the 1-3-3 pattern", `${inf}: ${io}, ${alts[2][k]}, ${alts[5][k]} don't share one stem (${x}-: ${x}e, ${x}ero)`);
     });
     const impf = vg[inf] && String(vg[inf].f[2][0]).replace(/vo$/, "");
     if (impf && !PR_TU_OWN.has(inf)) [[1, "sti"], [3, "mmo"], [4, "ste"]].forEach(([p, e]) => { if (forms[p] !== impf + e) problem("Passato remoto: tu, noi or voi not regular", `${inf} ${P6[p]}: “${forms[p]}”, the imperfetto's stem gives “${impf + e}”`); });

@@ -844,13 +844,22 @@ function compoundDrillChecks() {
       ["farcela", "trapassato_prossimo", 3, null, "ce l'avevamo fatto", "✓ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
       ["andarsene", "trapassato_prossimo", 2, 0, "se ne era andato", "✓ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
       ["metterci", "futuro_anteriore", 5, null, "avranno messo", "✕ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
-      ["finire", "congiuntivo_trapassato", 0, null, "fossi finito", "✕ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"], // finire takes either; the tables, and so the drill, show avere
+      ["finire", "congiuntivo_trapassato", 0, null, "fossi finito", "✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"], // finire takes either: essere is right too (the review at 9.33)
+      ["passare", "trapassato_prossimo", 3, null, "eravamo passato", "✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"], // …and with essere the participle agrees
     ];
     for (const [verb, tense, p, fix, typed, want] of CASES) {
       const parts = app.vgCompParts(app.vgVerbNamed(verb), tense, p, fix, typed).map(x => x.replace(/<[^>]+>/g, ""));
       const got = parts.map(x => x.split(":")[0]).join(" ");
       check(`Build the compound: ${verb}, ${fix === 1 ? "lei" : fix === 0 ? "lui" : ["io", "tu", "lui/lei", "noi", "voi", "loro"][p]}, ${tense.replace(/_/g, " ")}, “${typed}”: ${want}`, got === want, "got: " + got + "\n    " + parts.join("\n    "));
     }
+    // a verb that takes either auxiliary, and a modal: essere is right too (from the review at 9.33)
+    put("avere", "futuro", 1); put("essere", "futuro", 1); put("avere", "condizionale", 1); put("essere", "condizionale", 1);
+    const pass = content.items[app.vgId("passare", "passato_prossimo")], pot = content.items[app.vgId("potere", "passato_prossimo")];
+    const buildFor = (item, rs) => { let k = 0; app.setRandom(() => rs[Math.min(k++, rs.length - 1)]); const ex = { item, note: "" }; return app.vgCompExercise(ex, item) ? ex : null; };
+    ex = buildFor(pass, [0, 0.55, 0.9]); // the first open tense, the trapassato prossimo; noi
+    check("Build the compound: passare · noi · trapassato prossimo accepts avevamo passato and, as passare takes either, eravamo passati or passate, saying when", !!ex && ex.ctense === "trapassato_prossimo" && ["avevamo passato", "eravamo passati", "eravamo passate"].every(a => acc(ex, a)) && !acc(ex, "eravamo passato") && /sono passato da Marco/.test(ex.okLine || ""), ex && show([ex.accepted, ex.okLine]));
+    ex = buildFor(pot, [0.7, 0.05, 0.9]); // condizionale passato; io
+    check("Build the compound: potere · io · condizionale passato accepts avrei potuto and sarei potuto, saying a modal borrows essere before a verb that takes it", !!ex && ex.ctense === "condizionale_passato" && acc(ex, "avrei potuto") && acc(ex, "sarei potuto") && acc(ex, "sarei potuta") && /sarei potuto\/a venire/.test(ex.okLine || ""), ex && show([ex.ctense, ex.accepted, ex.okLine]));
     const why = app.vgCompParts(app.vgVerbNamed("andare"), "futuro_anteriore", 3, null, "avremo andato").map(x => x.replace(/<[^>]+>/g, "")).join(" ");
     check("Build the compound: the parts name what is right: essere for andare, the futuro saremo, the participle andato, noi → andati or andate", /andare takes essere/.test(why) && /saremo/.test(why) && /regular, -are → -ato/.test(why) && /andati or andate/.test(why), why);
   } finally { app.reset(); app.clock.t = null; app.setRandom(seeded(1)); }
