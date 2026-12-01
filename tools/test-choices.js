@@ -75,7 +75,8 @@ function nodeChecks() {
     getContent: () => content, getProgress: () => progress, setRandom: f => { Math.random = f; }, setListen: f => { canListen = f; },
     setConfusions: m => { CONFUSIONS = m; }, confKey, esc, enList,
     VG_TENSES, TENSE_LABEL, verbSentences: typeof verbSentences === "undefined" ? null : verbSentences, vgCtxExercise: typeof vgCtxExercise === "undefined" ? null : vgCtxExercise,
-    vgFitExercise: typeof vgFitExercise === "undefined" ? null : vgFitExercise, vsAccepted: typeof vsAccepted === "undefined" ? null : vsAccepted`, { html: fs.readFileSync(file, "utf8") });
+    vgFitExercise: typeof vgFitExercise === "undefined" ? null : vgFitExercise, vsAccepted: typeof vsAccepted === "undefined" ? null : vsAccepted,
+    vgPrepExercise: typeof vgPrepExercise === "undefined" ? null : vgPrepExercise, takesFind: typeof takesFind === "undefined" ? null : takesFind`, { html: fs.readFileSync(file, "utf8") });
   app.buildContent();
   const content = app.getContent(), { arr, normalize, deaccent, enForms, checkAnswer } = app;
   const grammar = Object.values(content.items).filter(i => !app.isSideUnit(i.unit));
@@ -278,6 +279,36 @@ function nodeChecks() {
     check(`every exercise shows its English, asks for it, or gives it in the answer panel (${n} exercises; with a meaning: ${counted})`, n > 100000 && !missing.length, [...new Set(missing)].slice(0, 10).join("\n"));
     check("every meaning is the item's own English (its glosses, a sentence's English, a reply line's), and none repeats the prompt", !bad.length, [...new Set(bad)].slice(0, 10).join("\n"));
     check(`all ${MEANT.size === 14 ? "fourteen" : "twelve"} kinds that need one give a meaning`, [...MEANT].every(k => kinds[k] && kinds[k].meaning === kinds[k].n), JSON.stringify(Object.fromEntries([...MEANT].map(k => [k, kinds[k]]))));
+  }
+
+  /* 4c. Which preposition? (from 9.33): every example of every verb's takes, chosen and typed */
+  if (app.vgPrepExercise) {
+    section("4c. Which preposition? (every example of every verb's takes)");
+    const bad = [];
+    let n = 0;
+    for (const v of app.VERB_GYM) for (const [k, e] of (v.takes || []).entries()) {
+      const item = content.items["vg-" + v.it + "-presente"], right = e[0] || "none";
+      for (const box of [2, 4]) {
+        const ex = { item, note: "" };
+        app.setRandom(() => (k + 0.5) / v.takes.length); // pick this example
+        if (!app.vgPrepExercise(ex, item, box)) { bad.push(`${v.it} “${e[1]}”: no exercise`); continue; }
+        n++;
+        const where = `${v.it} “${e[1]}”, box ${box}`, plain = ex.promptHtml.replace(/<[^>]+>/g, " ");
+        if (ex.takes !== e) { bad.push(`${where}: another example was built`); continue; }
+        if (!ex.promptHtml.includes('class="blank"') || (e[0] && plain.replace(/\s+/g, " ").includes(app.esc(e[1])))) bad.push(`${where}: the prompt shows the preposition, or has no blank`);
+        if (!plain.includes(e[2].replace(/'/g, "&#39;")) && !plain.includes(e[2])) bad.push(`${where}: the prompt lacks the English`);
+        if (!ex.meaning || !ex.meaning.includes(app.esc(app.enList(item).join(", ")))) bad.push(`${where}: the panel's meaning isn't the verb's English`);
+        if (box === 2) {
+          if (ex.mode !== "options" || ex.options.join() !== "a,di,da,none" || ex.correct !== right) bad.push(`${where}: options ${JSON.stringify(ex.options)}, right ${ex.correct}`);
+          for (const o of ex.options) if (o !== right && !(ex.optionNotes[o] && ex.optionNotes[o].includes(v.it) && ex.optionNotes[o].length > 30)) bad.push(`${where}: the wrong option ${o} has no reason naming ${v.it}`);
+        } else {
+          const ok = (t) => app.checkAnswer(t, ex.accepted, { typos: false }).ok;
+          if (ex.mode !== "typed" || !ok(e[0] || "none")) bad.push(`${where}: typed, ${e[0] || "none"} isn't accepted`);
+          for (const o of ["a", "di", "da", "none"]) if (o !== right && ok(o)) bad.push(`${where}: typed, the wrong ${o} is accepted`);
+        }
+      }
+    }
+    check(`Which preposition?: every example builds, its preposition blanked, with the English and the verb's meaning; a, di, da and none offered, each wrong one with a reason naming the verb; typed, only the right one accepted (${n} exercises)`, n > 150 && !bad.length, bad.slice(0, 10).join("\n"));
   }
 
   /* 4b. Verbs in a sentence (from 9.20) */

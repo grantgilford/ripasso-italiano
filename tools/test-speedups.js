@@ -93,7 +93,7 @@ function REFERENCE() {
     const head = `<details class="vref"${open ? " open" : ""}><summary><span class="it">${esc(v.it)}</span> <span class="muted">${esc(arr(v.en).join(", "))}</span><span class="vm-c vref-c" aria-hidden="true">${vmCells(v, t).html}</span><span class="vh">${esc(summ)}</span></summary>`; // from 9.32 the Verb map's squares, the line for a screen reader only
     if (!open) return head + `</details>`; // closed: its tables are drawn when it is opened
     const ger = gerundOf(v); // from 9.33, the gerund and the participle first
-    return head + (ger ? `<p class="small vger">gerundio: <span class="it">${esc(ger.full)}</span> · participio: <span class="it">${esc(v.pp)}</span></p>` : "") + vgFocusBtn("vverb", v.it, "Practise this verb", focus, "vverb-none-" + v.it)
+    return head + takesHtml(v) + (ger ? `<p class="small vger">gerundio: <span class="it">${esc(ger.full)}</span> · participio: <span class="it">${esc(v.pp)}</span></p>` : "") + vgFocusBtn("vverb", v.it, "Practise this verb", focus, "vverb-none-" + v.it)
       + `<details class="vcmp" data-cmp="${esc(v.it)}"><summary>Compare with another verb</summary></details>` // from 9.32, drawn when opened
       + items.map((i, k) => `<div class="small muted" style="margin-top:8px">${esc(TENSE_LABEL[i.tense])} · ${esc(vgStatus(i))}</div>` + vgTableHtml(i, i.tense)
         + (k === items.findIndex(x => vgKeyHtml(v.it, x.tense)) ? vgKeyHtml(v.it, i.tense) : "") // from 9.31, the legend of the underlining (or the caption of a verb irregular throughout) under the first table it belongs to

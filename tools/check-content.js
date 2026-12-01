@@ -61,7 +61,7 @@ const srcTags = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]
 for (const s of srcTags) if (!/^https:\/\/cdnjs\.cloudflare\.com\//.test(s)) problem("Structure", `script loaded from outside cdnjs: ${s}`);
 
 /* ---------- 2. load the content (and a few of the app's own helpers) ---------- */
-const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
+const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
 const appVersion = (code.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 let app;
 try { app = loadApp(exportsExpr, { html }); } // stops with a message if the boot section is missing
@@ -610,6 +610,68 @@ const PROGRESSIVE_BY_HAND = { // the presente progressivo, the pronouns before s
     main.forEach((w, p) => { count("progressive forms checked against the hand-written tables"); if (got[p].main !== w || (got[p].alt || undefined) !== (alt ? alt[p] : undefined)) problem("stare + gerund: progressiveForms disagrees with the hand-written tables", `${inf} ${P6[p]}: built “${got[p].main}”${got[p].alt ? " | “" + got[p].alt + "”" : ""}, by hand “${w}”${alt ? " | “" + alt[p] + "”" : ""}`); });
   }
   for (const k of app.STARE_SKIP) if (!vg[k]) problem("stare + gerund", `STARE_SKIP names ${k}, which is not in VERB_GYM`);
+}
+
+// (a0c) Which preposition a verb takes (from 9.33): each entry of a verb's takes is [a, di, da or "" (none), an Italian example,
+// its English, and the words between the verb and the preposition where there are any (avere bisogno di)]. The preposition
+// stands right after a form of the verb (the app's own takesFind, so the drill blanks exactly what is checked here); for
+// none, the next word is no preposition. Then every claim the grammar units and the Verbs section's notes make about the
+// preposition a verb takes before an infinitive must be one of that verb's entries.
+{
+  const PREPS = ["a", "di", "da", ""], words = (x) => String(x).split(/\s+/).filter(Boolean);
+  let withTakes = 0;
+  for (const v of VERB_GYM) {
+    if (v.takes === undefined) continue;
+    withTakes++;
+    if (!Array.isArray(v.takes) || !v.takes.length) { problem("Prepositions (takes)", `${v.it}: takes must be a list of [preposition, Italian, English]`); continue; }
+    v.takes.forEach((e, k) => {
+      count("preposition examples checked");
+      const tag = `${v.it} takes ${k + 1}`;
+      if (!Array.isArray(e) || e.length < 3 || e.length > 4 || !PREPS.includes(e[0]) || typeof e[1] !== "string" || typeof e[2] !== "string" || (e.length === 4 && typeof e[3] !== "string")) { problem("Prepositions (takes)", `${tag}: write it as ["a", "di", "da" or "", Italian, English] (and the words between, if any)`); return; }
+      const at = app.takesFind(v, e), toks = words(e[1]).map(normalize);
+      if (at < 0) problem("Prepositions (takes): no form of the verb before the preposition", `${tag}: “${e[1]}” has no form of ${v.it}${e[3] ? " + “" + e[3] + "”" : ""} followed by another word`);
+      else if (e[0] && toks[at] !== e[0]) problem("Prepositions (takes): the preposition isn't right after the verb", `${tag}: “${e[1]}” has “${toks[at]}” after the verb, not ${e[0]}`);
+      else if (!e[0] && /^(a|ad|di|da)$/.test(toks[at])) problem("Prepositions (takes): the preposition isn't right after the verb", `${tag}: “${e[1]}” is listed with none, but ${toks[at]} follows the verb`);
+      if (!e[2].trim()) problem("Prepositions (takes)", `${tag}: no English`);
+      else { const m = e[2].match(AMERICAN); if (m && !AMERICAN_OK.test(e[2])) problem("Prepositions (takes): American spelling", `${tag}: “${m[0]}” in “${e[2]}”`); }
+      for (const x of [e[1], e[2]]) if (/"/.test(x)) problem("Straight quotation marks in sentences", `${tag}: ${x}`);
+      if (words(e[1]).length > 9) problem("Prepositions (takes): examples over 9 words", `${tag}: “${e[1]}”`);
+    });
+  }
+  count("verbs with prepositions (takes)", withTakes);
+  if (withTakes < 75) look("Prepositions (takes)", `only ${withTakes} verbs have takes; the aim is about 80`);
+  // the claims elsewhere: [verb, preposition, where]
+  const claims = [], V = "([a-zàèéìòù]+(?:are|ere|ire|rre|rsi))";
+  const say = (verb, prep, where) => { if (vg[verb]) claims.push([verb, prep, where]); };
+  const scan = (text, where) => {
+    for (const m of text.matchAll(new RegExp(`\\b${V} (a|di) \\+ (?:an? )?infinitive`, "g"))) say(m[1], m[2], where);
+    for (const m of text.matchAll(new RegExp(`\\b${V} takes (a|di) before an infinitive`, "g"))) say(m[1], m[2], where);
+    for (const m of text.matchAll(new RegExp(`\\b${V} (?:takes|\\+) (?:a|the) bare infinitive|\\b${V} \\+ infinitive with no link word|\\b${V} takes the infinitive with no link word`, "g"))) say(m[1] || m[2] || m[3], "", where);
+    for (const m of text.matchAll(/\b((?:[a-z]+, )*[a-z]+) and ([a-z]+) take a bare infinitive/g)) for (const x of m[1].split(", ").concat(m[2])) say(x, "", where);
+  };
+  for (const it of allItems) {
+    if (!gramUnits.has(it.unit)) continue;
+    const where = `${it.id} (${it.unit})`;
+    scan(JSON.stringify(it).replace(/\\"/g, '"'), where);
+    if (it.type === "sort" && /before the infinitive/.test(it.prompt || "")) for (const r of it.rows || []) {
+      const grp = { a: "a", di: "di", nothing: "" }[r.group];
+      if (grp === undefined) continue;
+      if (vg[r.it]) say(r.it, grp, where); else { const m = String(r.note || "").match(new RegExp(`^${V} takes (a|di)\\b`)); if (m) say(m[1], m[2], where); }
+    }
+    if (it.type === "grammar_mc") {
+      const q = String(it.prompt || "");
+      let m = q.match(/^Which (?:verb )?(?:takes|needs) (a|di) before an infinitive\?$/);
+      if (m) { say(it.answer, m[1], where); const o = String(it.explanation || "").match(/the others take (a|di)\b/); if (o) for (const x of it.options) if (x !== it.answer) say(x, o[1], where); }
+      m = q.match(/^([a-z]+) \+ infinitive takes:$/); if (m) say(m[1], it.answer === "nothing" ? "" : it.answer, where);
+    }
+  }
+  for (const v of VERB_GYM) if (v.note) scan(v.note, `the Verbs section's note on ${v.it}`);
+  for (const [verb, prep, where] of claims) {
+    count("claims about prepositions checked against takes");
+    const v = vg[verb];
+    if (!v.takes) look("Prepositions: the units name a verb that has no takes", `${where} says ${verb} takes ${prep || "nothing"} before an infinitive`);
+    else if (!v.takes.some(e => e[0] === prep)) problem("Prepositions: a unit and takes disagree", `${where} says ${verb} takes ${prep || "nothing"} before an infinitive; takes has ${v.takes.map(e => e[0] || "nothing").join(", ")}`);
+  }
 }
 
 // (a1) The Verbs section's English: the From English drill shows a verb's first gloss and accepts every verb

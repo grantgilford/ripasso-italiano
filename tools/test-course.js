@@ -52,7 +52,7 @@ const file = path.resolve(args.find(a => a.endsWith(".html")) || path.join(__dir
 const BOXES = [0, 1, 3, 5];
 const MIN_ITEMS = 19000; // the course at 9.26 has 19,400; far fewer means the content didn't load
 const KINDS = ["intro", "flip", "meaning", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "listen", "clock", "transform", "preparticle", "number",
-  "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp", "vstare"];
+  "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp", "vstare", "vprep"];
 const MODES = ["typed", "options", "flip", "vintro", "table", "spot", "sort", "match", "fields", "bank"];
 
 const T = checks({ onlyFailures: true }), { check } = T;

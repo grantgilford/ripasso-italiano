@@ -459,6 +459,7 @@ async function referenceUpgrade(browser, origin) {
     check(L("…and two verbs of one pattern (parlare, lavorare) show nothing in bold"), await page.evaluate(() => { const out = document.querySelector('details.vref[data-verb="parlare"] .vcmp-out'); return out.querySelectorAll(".vcmp-t").length === 8 && !out.querySelector(".conjtable b"); }));
     await layout(page, L("the reference with a comparison open"), opts);
     check(L("an opened row starts with its gerund and participle (9.33)"), await page.evaluate(() => (document.querySelector('details.vref[data-verb="parlare"] .vger') || {}).textContent === "gerundio: parlando · participio: parlato"));
+    check(L("…and a verb with prepositions, under its name, its Takes lines (9.33)"), await page.evaluate(() => { const t = document.querySelector('details.vref[data-verb="parlare"] .vtakes'); return !!t && t.querySelector(".eyebrow").textContent === "Takes" && t.querySelector(".vtk .it b").textContent === "di" && /We're talking about football/.test(t.textContent) && t === document.querySelector('details.vref[data-verb="parlare"] summary').nextElementSibling; }));
     // the Compound tenses (from 9.33): closed under the eight tables, drawn when opened, five tables built by compoundForms with their sentences
     check(L("an opened row has Compound tenses under its eight tables, closed and not yet drawn"), await page.evaluate(() => { const d = document.querySelector('details.vref[data-verb="parlare"] details.vcg'); return !!d && !d.open && d.children.length === 1 && d.querySelector("summary").textContent === "Compound tenses"; }));
     await page.evaluate(() => document.querySelector('details.vref[data-verb="parlare"] details.vcg').scrollIntoView({ block: "center" }));
@@ -1043,6 +1044,18 @@ async function newTypes(browser, origin) {
     v = await verb("vg-lavarsi-presente", 3, "vstare");
     await page.fill("#answer", v.accepted.find(a => !/^(mi|ti|si|ci|vi) /.test(a) && !/^(io|tu|lui|lei|noi|voi|loro) /.test(a))); await page.press("#answer", "Enter"); p = await panel();
     check(L("stare + gerund: the pronoun joined to the gerund is right too, and the panel says the other place is more common"), ok(p, "Correct") && /the first is more common/.test(p.text), JSON.stringify(p));
+
+    // Which preposition? (from 9.33): the example with its preposition blanked; a, di, da or none chosen, then typed
+    v = await verb("vg-smettere-presente", 2, "vprep");
+    check(L("Which preposition?: at box 2, a, di, da and none offered, the preposition blanked, the English shown"), v.key === "vprep" && v.mode === "options" && v.options.join() === "a,di,da,none" && /Ho smesso\s*di?\s*fumare|Ho smesso fumare/.test(v.prompt.replace(/\s+/g, " ")) && !/smesso di fumare/.test(v.prompt) && v.prompt.includes("I've stopped smoking"), JSON.stringify(v));
+    await layout(page, L("Which preposition?, chosen"));
+    await tap(page, '[data-opt="a"]'); p = await panel();
+    check(L("Which preposition?: a wrong choice gives Not quite with its reason, and the verb's family of prepositions"), ok(p, "Not quite") && /You chose a: smettere doesn't take a here: it takes di/.test(p.text) && /smettere takes di here/.test(p.text) && /di goes after many verbs/.test(p.text), JSON.stringify(p));
+    v = await verb("vg-volere-presente", 4, "vprep");
+    check(L("Which preposition?: from box 4 it is typed"), v.mode === "typed" && await page.$("#answer"), JSON.stringify(v));
+    await layout(page, L("Which preposition?, typed"));
+    await page.fill("#answer", "none"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Which preposition?: typed, none is right where nothing goes (Voglio partire)"), ok(p, "Correct"), JSON.stringify(p));
 
     // Build the compound (from 9.33): a compound tense typed from the verb, the person and the tense; a wrong answer explained part by part
     v = await verb("vg-andare-passato_prossimo", 3, "vcomp");

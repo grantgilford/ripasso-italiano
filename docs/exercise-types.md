@@ -91,6 +91,7 @@ Everything else either shows the English already (typed recall, the sentence typ
 | **Which tense fits?** (new, 9.20) | `vfit` | a verb-tense item whose sentence has a clue, two or more other tenses started | R, then P | about 12% from box 3 (chosen at box 3, typed from box 4); not for commands | fills the blank given only the infinitive and person, the English hidden: the clue in the sentence decides the tense |
 | **Build the compound** (new, 9.33) | `vcomp` | a verb's *passato prossimo* item, once the auxiliaries' matching simple tense is started | P | about 12% from box 3 | types a compound tense from the verb, the person and the tense: *andare · noi · trapassato prossimo* → *eravamo andati/e*; a wrong answer explained part by part |
 | ***stare* + gerund** (new, 9.33) | `vstare` | a verb's *presente* item, not for states and modals (`STARE_SKIP`) | P | about 8% from box 3 | types the progressive from the verb and the person: *mangiare · noi · right now* → *stiamo mangiando*; a reflexive verb's pronoun before *stare* or joined to the gerund |
+| **Which preposition?** (new, 9.33) | `vprep` | a verb's *presente* item, for a verb with `takes` | R, then P | about 10% from box 2 (chosen at boxes 2–3 from *a*, *di*, *da*, *none*; typed from box 4) | fills the blank after the verb in an example: *Ho smesso ___ fumare.* → *di* |
 | **Verb sprint** (9.32; never touches progress) | none (its own screen, not a session) | the verb tenses started (box 2 and up, or 1 and up while that gives fewer than 20) | P | from the Sprint button, against the clock | types single forms, *andare · noi · futuro*, for 60, 90 or 120 seconds; see The Verb sprint, below |
 
 ### The types added in v8.6, in more detail
@@ -119,6 +120,10 @@ The five compound tenses (*trapassato prossimo*, *futuro anteriore*, *condiziona
 ### *stare* + gerund (from 9.33)
 
 **stare + gerund** (`vstare`) is an exercise of a verb's *presente* item, from box 3, taking 8% from the others in proportion, for every verb but the states and modals in `STARE_SKIP` (content guide, The Verbs section). The gerund comes from `gerundOf` (the *imperfetto*'s stem), the forms from `progressiveForms`. Typed, with or without the subject pronoun; a reflexive or pronominal verb's pronouns before *stare* or joined to the gerund, both right (a right answer's line says the first is more common). A wrong answer, part by part (`vgStareParts`): *stare*, its tense and person; the gerund; the pronouns' place. Not a weak spot. `tools/test-rules.js` (3g) holds what it accepts and ten wrong answers; `tools/test-course.js`, `tools/test-verbs.js` and `tools/test-ui.js` as for the others.
+
+### Which preposition? (from 9.33)
+
+**Which preposition?** (`vprep`) is an exercise of a verb's *presente* item, from box 2, taking 10% from the others in proportion, for the verbs with `takes` (content guide, The Verbs section). One of the verb's examples, its preposition blanked (for none, a gap before the word that follows), the verb named and the English beneath. Boxes 2 and 3: four options, *a*, *di*, *da* and *none*, always in that order, each wrong one with its reason (`takesWhy`); box 4 and up: typed. The panel names what the verb takes, its other examples and, where an infinitive follows, its family (`PREP_GROUP`). Not a weak spot. `tools/test-rules.js` (3h) holds eight examples by hand; `tools/test-choices.js` (4c) builds every example, chosen and typed; `tools/test-course.js`, `tools/test-verbs.js` and `tools/test-ui.js` as for the others.
 
 ### The Verb sprint (from 9.32): practice that never touches progress
 

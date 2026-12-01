@@ -36,6 +36,7 @@
        participle is regular and whether it agrees, and what the tense is for.
     3d. The agreement drill (agreementDrill, from 9.29): the adjective form and the gender the answer panel names, for
        a noun whose plural changes gender (il paio → le paia, l'uovo → le uova) and for ordinary ones.
+    3h. Which preposition? (from 9.33): the blank, the right choice and each wrong one's reason, for a few verbs.
     3g. stare + gerund (from 9.33): the verbs it leaves out, what it accepts, and a wrong answer's parts.
     3f. Build the compound (from 9.33): when it opens, what it accepts, and a wrong answer's parts, case by case.
     3e. The Verb sprint (from 9.32): the verb tenses it asks (box 2 and up, or box 1 and up while that gives fewer
@@ -72,7 +73,7 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "spStart: typeof spStart === 'undefined' ? null : spStart, spCheck: typeof spCheck === 'undefined' ? null : spCheck, spNextForm: typeof spNextForm === 'undefined' ? null : spNextForm, "
   + "spTick: typeof spTick === 'undefined' ? null : spTick, spAbort: typeof spAbort === 'undefined' ? null : spAbort, spPool: typeof spPool === 'undefined' ? null : spPool, spPick: typeof spPick === 'undefined' ? null : spPick, "
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
-  + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, "
+  + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, vgPrepExercise: typeof vgPrepExercise === 'undefined' ? null : vgPrepExercise, "
   + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
@@ -729,6 +730,40 @@ function sprintChecks() {
 }
 function vgPerson(c) { return ["io", "tu", "lui", "noi", "voi", "loro"][c.p]; } // a subject pronoun the answer may start with (lui for lui/lei)
 
+/* ------------------------------------------------------------------ 3h. Which preposition? */
+// Written out by hand (from 9.33): for a few verbs, the example asked, the right choice, and what a wrong choice's reason must say.
+function prepDrillChecks() {
+  section("3h. Which preposition?: the blank, the right choice, and each wrong one's reason (from 9.33)");
+  const from = T.total;
+  if (!app.vgPrepExercise) { check("Which preposition? is in this version", false); return; }
+  try {
+    const build = (verb, k, box) => { const item = content.items[app.vgId(verb, "presente")], ex = { item, note: "" }, n = (app.vgVerbNamed(verb).takes || []).length; app.setRandom(() => (k + 0.5) / n); return app.vgPrepExercise(ex, item, box) ? ex : null; };
+    const plain = (h) => String(h).replace(/<span class="blank">&nbsp;<\/span>/g, "___").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+    const why = (ex, chose) => { const fb = ex.mode === "options" ? app.pick(ex, chose) : app.answer(ex, chose); return { ok: fb.ok, text: plain(app.explainFor(ex, fb).why.join(" ")) }; };
+    // [verb, which example, the prompt's sentence, the right choice, a wrong choice, words its reason must have]
+    const CASES = [
+      ["pensare", 0, "Penso ___ te.", "a", "di", ["pensare + di is for something else (Penso di partire: I'm thinking of leaving)", "pensare takes a here"]],
+      ["pensare", 1, "Penso ___ partire.", "di", "a", ["pensare + a is for something else (Penso a te", "pensare takes di here"]],
+      ["volere", 0, "Voglio ___ partire.", "none", "a", ["volere takes the infinitive straight after it, with no preposition", "The modals"]],
+      ["smettere", 0, "Ho smesso ___ fumare.", "di", "none", ["smettere needs di before an infinitive", "di goes after many verbs of deciding, trying, hoping, stopping"]],
+      ["cominciare", 0, "Comincio ___ capire.", "a", "di", ["cominciare doesn't take di here: it takes a", "Verbs of starting, learning, helping"]],
+      ["avere", 0, "Ho bisogno ___ aiuto.", "di", "da", ["da means from, at someone's place or depending on, which doesn't fit after avere here: it takes di"]],
+      ["cercare", 1, "Cerco ___ le chiavi.", "none", "di", ["cercare + di is for something else (Cerco di dormire: I'm trying to sleep)"]],
+      ["venire", 1, "Vengo ___ una famiglia numerosa.", "da", "a", ["venire + a is for something else (Vengo a trovarti domani"]],
+    ];
+    for (const [verb, k, sentence, right, wrong, must] of CASES) {
+      const ex = build(verb, k, 2), p = ex && plain(ex.promptHtml), w = ex && why(ex, wrong), r = ex && build(verb, k, 2), okR = r && why(r, right);
+      check(`Which preposition?: ${verb}, “${sentence}” → ${right}; ${wrong} is wrong, and says why`, !!ex && p.startsWith(sentence) && ex.correct === right && !w.ok && must.every(m => w.text.includes(m)) && okR.ok, ex ? `prompt: ${p}\n    right: ${ex.correct}\n    says: ${w.text}` : "no exercise");
+    }
+    let ex = build("volere", 0, 4);
+    const ok = (t) => app.checkAnswer(t, ex.accepted, { typos: false }).ok;
+    check("Which preposition?: typed from box 4; for no preposition, none, nothing or niente is right, and a, di and da are wrong", ex.mode === "typed" && ok("none") && ok("nothing") && ok("niente") && !ok("a") && !ok("di") && !ok("da"), show(ex.accepted));
+    ex = build("smettere", 0, 3);
+    check("Which preposition?: chosen at box 3", ex.mode === "options");
+  } finally { app.reset(); app.setRandom(seeded(1)); }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3g. stare + gerund */
 // Written out by hand (from 9.33): which verbs the drill leaves out, what it accepts (both places for the pronouns of a verb
 // that has them), and a wrong answer part by part.
@@ -895,6 +930,7 @@ async function browserChecks() {
   sprintChecks();
   compoundDrillChecks();
   stareDrillChecks();
+  prepDrillChecks();
   if (BROWSER) await browserChecks(); else console.log("\n(--no-browser: the checks in the real app were left out)");
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });
