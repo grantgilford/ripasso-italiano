@@ -772,7 +772,7 @@ th { color: var(--muted); font-size: 13px; font-weight: 600; vertical-align: bot
 .conjtable.subj span { width: 5.6em; white-space: nowrap; }
 .conjtable b { font-weight: 700; }
 u.irr { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; } /* a form that breaks the regular pattern (from 9.31) */
-.vkey { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.vkey, .vprnote { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); } /* .vprnote: under the passato remoto, for reading (9.33) */
 .vref { padding: 10px 16px; content-visibility: auto; contain-intrinsic-size: auto 92px; } /* from 9.32: a row out of sight is laid out only when it comes near, so its squares cost nothing until then */
 .vref summary { min-height: 44px; padding: 4px 0; cursor: pointer; color: var(--fg); }
 .vref summary::marker { color: var(--muted); }
@@ -21248,7 +21248,7 @@ function prTableHtml(v) { // the reference's ninth table, with what it is for an
   const base = prBase(v), hand = !!PASSATO_REMOTO[base], two = /\//.test(forms[0]) && !hand;
   const how = hand && base !== "essere" ? `Irregular in io, lui/lei and loro only, on one stem (the 1-3-3 pattern); tu, noi and voi are regular.` : two ? `Regular -ere verbs have two forms in io, lui/lei and loro, both correct: -ei or -etti, -é or -ette, -erono or -ettero.` : base === "essere" ? `Irregular throughout.` : `Regular: built on the infinitive's stem.`;
   return `<div class="small muted" style="margin-top:8px">passato remoto · for reading</div>` + vgTableHtml({ it: v.it, allForms: { passato_remoto: forms } }, "passato_remoto")
-    + `<p class="vkey">${esc(how)} The past of books, history and stories, and in much of the south the everyday past: one to recognise rather than use.</p>`;
+    + `<p class="vprnote">${esc(how)} The past of books, history and stories, and in much of the south the everyday past: one to recognise rather than use.</p>`;
 }
 const prText = (v) => { const f = passatoRemoto(v); return f ? f.join(" ") : ""; }; // for the search: Look up and the Verbs filter find a verb from these forms too
 // The answers a compound form takes besides its own: ne kept whole before a vowel (me ne ero andato beside me n'ero andato).
@@ -21788,7 +21788,9 @@ function verbGymExercise(ex, item, r, force, opt) {
   };
   if (persons || force === "production") return table(persons || (weak && weak.length ? weak : null), persons ? "Verb table · the forms you missed" : weak && weak.length ? "Verb table · your weak spots" : null);
   const started = VG_TENSES.filter(t => t === item.tense || rec(vgId(item.it, t)).box >= 1);
-  const sents = verbSentences(item), R = "recognition", W = "production";
+  // in a session aimed at the persons missed (Practise my weak spots, a sprint's Practise these), only the sentences of a person
+  // missed, and none of the 9.33 drills, which don't ask for one of the item's forms (from 9.33)
+  const focusWeak = !!(weak && weak.length), sents = verbSentences(item).filter(x => !focusWeak || weak.includes(x.p)), R = "recognition", W = "production";
   const T = {}, make = {}; // the drills this item can be given now: typeKey → [chance, kind], and how each is built
   let spare = 0; // the chances of drills that can't be built here, which go to Verb form
   const add = (k, w, kind, fill) => { T[k] = [w, kind]; make[k] = fill; };
@@ -21823,9 +21825,9 @@ function verbGymExercise(ex, item, r, force, opt) {
   } else {
     const clued = sents.filter(x => x.clue);
     const fit = box >= 3 && clued.length && item.tense !== "imperativo" ? vgTry(ex, (t) => vgFitExercise(t, item, chooseS(clued), box)) : null;
-    const comp = box >= 3 && item.tense === "passato_prossimo" ? vgTry(ex, (t) => vgCompExercise(t, item)) : null; // Build the compound (from 9.33)
-    const prog = box >= 3 && item.tense === "presente" ? vgTry(ex, (t) => vgStareExercise(t, item)) : null; // stare + gerund (from 9.33)
-    const prep = item.tense === "presente" ? vgTry(ex, (t) => vgPrepExercise(t, item, box)) : null; // Which preposition? (from 9.33)
+    const comp = box >= 3 && !focusWeak && item.tense === "passato_prossimo" ? vgTry(ex, (t) => vgCompExercise(t, item)) : null; // Build the compound (from 9.33)
+    const prog = box >= 3 && !focusWeak && item.tense === "presente" ? vgTry(ex, (t) => vgStareExercise(t, item)) : null; // stare + gerund (from 9.33)
+    const prep = !focusWeak && item.tense === "presente" ? vgTry(ex, (t) => vgPrepExercise(t, item, box)) : null; // Which preposition? (from 9.33)
     const ctxW = sents.length ? 0.12 : 0, fitW = fit ? 0.12 : 0, compW = comp ? 0.12 : 0, progW = prog ? 0.08 : 0, prepW = prep ? 0.10 : 0, m = 1 - ctxW - fitW - compW - progW - prepW; // the others in proportion
     if (ctxW) add("vctx", ctxW, W, () => vgCtxExercise(ex, item, chooseS(sents), box));
     if (fit) add("vfit", fitW, fit.kind === "recognition" ? R : W, () => Object.assign(ex, fit));

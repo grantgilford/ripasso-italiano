@@ -238,7 +238,7 @@ async function irregularMarks(browser, url) {
     const bad = [];
     for (const [verb, want] of Object.entries(HAND)) {
       const d = document.querySelector(`details.vref[data-verb="${verb}"]`); d.open = true; d.dispatchEvent(new Event("toggle"));
-      const tables = [...d.querySelectorAll(".conjtable")], items = verbTenses(VERB_GYM.find(v => v.it === verb));
+      const tables = [...d.querySelectorAll(".conjtable")].filter(t => { const lab = (t.closest(".conj") || t).previousElementSibling; return !t.closest(".vcg") && !(lab && lab.textContent === "passato remoto · for reading"); }), items = verbTenses(VERB_GYM.find(v => v.it === verb)); // the eight tenses' tables (from 9.33 a row also has the passato remoto, for reading)
       if (tables.length !== items.length) { bad.push(`${verb}: ${tables.length} tables drawn for ${items.length} tenses`); continue; }
       const keys = [...d.querySelectorAll(".vkey")].map(k => k.textContent);
       items.forEach((it, k) => {
@@ -362,7 +362,7 @@ async function weakSpots(browser, url) {
       const it = q.ex.item, miss = vgMissedPersons(it), P = vgPersons(it), can = miss.filter(p => P.includes(p));
       if (!res.ids.includes(it.id) && it.type === "vtense") res.bad.push(it.id + ": not a weak spot");
       if (q.ex.typeKey === "vtable") { res.tables++; if (can.length && q.ex.cells.some(p => !can.includes(p))) res.bad.push(`${it.id}: a table asks ${q.ex.cells}, the persons missed are ${can}`); }
-      if (VG_ONE_FORM.has(q.ex.typeKey)) { res.one++; const sents = verbSentences(it).filter(s => can.includes(s.p)); if (can.length && !can.includes(q.ex.person) && !(["vctx", "vfit"].includes(q.ex.typeKey) && !sents.length)) res.bad.push(`${it.id} ${q.ex.typeKey}: person ${q.ex.person}, missed ${can}`); }
+      if (VG_ONE_FORM.has(q.ex.typeKey)) { res.one++; if (can.length && !can.includes(q.ex.person)) res.bad.push(`${it.id} ${q.ex.typeKey}: person ${q.ex.person}, missed ${can}`); } // from 9.33 Verb in a sentence and Which tense fits? too: only a sentence of a person missed
     };
     session.queue.forEach(check);
     const ids = session.queue.map(q => q.ex.item.id);
