@@ -1436,7 +1436,9 @@ async function readAloud(browser, origin) {
       const own = [item, ex.noun].filter(Boolean).flatMap(i => [i.it, i.forms, i.allForms, i.plural, i.art, i.indef, i.artPl, i.answer, i.alt, i.cloze && i.cloze.text,
         i.fix, i.line, i.type === "endings" ? endingsFull(i) : null, i.rows && i.rows.map(r => [r.it, r.say]), i.pairs && i.pairs.map(p => i.right === "en" ? p[0] : p)]) // the v8.6 types
         .concat(item.type === "prep" ? [PREP_TABLE[item.it]] : []) // a preposition's merged forms (della, nello…) come from the app's table
-        .concat(item.type === "vtense" && typeof VERB_SENTENCES !== "undefined" ? (VERB_SENTENCES[item.it] || []).map(x => x[2]) : []); // a verb's example sentences (from 9.20)
+        .concat(item.type === "vtense" && typeof VERB_SENTENCES !== "undefined" ? (VERB_SENTENCES[item.it] || []).map(x => x[2]) : []) // a verb's example sentences (from 9.20)
+        .concat(item.type === "vtense" && typeof compoundForms === "function" ? (() => { const v = vgVerbNamed(item.it); // from 9.33: what the new drills read, built from the verb's own data
+          return [COMPOUND_TENSES.map(t => compoundForms(v, t).flatMap(formVariants)), progressiveForms(v).map(x => [x.main, x.alt]), (v.takes || []).map(e => e[1]), (COMPOUND_SENTENCES[item.it] || []).map(x => x[2])]; })() : []);
       return new Set(words(JSON.stringify(own).replace(/[{}|]/g, " ")).concat(["io", "tu", "lui", "lei", "noi", "voi", "loro", "che"]));
     };
     const keep = [progress.settings.fcDir, progress.settings.flipDir], bad = [], typesRead = new Set();
