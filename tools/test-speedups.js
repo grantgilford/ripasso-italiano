@@ -84,7 +84,7 @@ function REFERENCE() {
   };
   // a unit's glossary filter and the Verbs filter
   R.glossary = (unitId, f) => (content.byUnit[unitId] || []).filter(i => !f || itemFields(i).some(x => normalize(x).includes(f)));
-  R.verbs = (f) => VERB_GYM.filter(v => !f || [v.it, arr(v.en).join(" "), v.f.flat().join(" ")].some(x => normalize(x).includes(f)));
+  R.verbs = (f) => VERB_GYM.filter(v => !f || [v.it, arr(v.en).join(" "), v.f.flat().join(" "), (passatoRemoto(v) || []).join(" ")].some(x => normalize(x).includes(f))); // from 9.33 with its passato remoto
   // the Verbs reference's list, every row with its tables (renderVerbReference)
   R.verbRow = (v, open) => {
     const items = VG_TENSES.map(t => content.items[vgId(v.it, t)]).filter(Boolean);
@@ -98,6 +98,7 @@ function REFERENCE() {
       + items.map((i, k) => `<div class="small muted" style="margin-top:8px">${esc(TENSE_LABEL[i.tense])} · ${esc(vgStatus(i))}</div>` + vgTableHtml(i, i.tense)
         + (k === items.findIndex(x => vgKeyHtml(v.it, x.tense)) ? vgKeyHtml(v.it, i.tense) : "") // from 9.31, the legend of the underlining (or the caption of a verb irregular throughout) under the first table it belongs to
         + verbSentences(i).map(x => vsHtml(x, "vs-in")).join("")).join("") // from 9.20, each tense's example sentences under its table
+      + prTableHtml(v) // from 9.33, the passato remoto, for reading
       + `<details class="vcg" data-cg="${esc(v.it)}"><summary>Compound tenses</summary></details>` // from 9.33, drawn when opened
       + (v.note ? `<div class="small muted" style="margin-top:6px">${esc(v.note)}</div>` : "") + `</details>`;
   };
@@ -283,6 +284,8 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
       check("Look up draws the same results, item for item and section for section", !out.bad.html.length, out.bad.html.join(", "));
       check(`a unit's glossary filter leaves the same items, in ${units.join(", ")}`, !out.bad.gloss.length, out.bad.gloss.slice(0, 8).join(", "));
       check("the Verbs filter leaves the same verbs", !out.bad.verbs.length, out.bad.verbs.join(", "));
+      const pr = await page.evaluate(() => ({ look: lookupHits("fece").map(i => i.id), verbs: filterVerbs("fece").map(v => v.it), dissero: filterVerbs("dissero").map(v => v.it), credetti: lookupHits("credetti").map(i => i.id) }));
+      check("Look up and the Verbs filter find a verb from its passato remoto (9.33): fece → fare, dissero → dire, credetti → credere", pr.look[0] === "vg-fare-presente" && pr.verbs.includes("fare") && pr.dissero.includes("dire") && pr.credetti.includes("vg-credere-presente"), JSON.stringify(pr));
       // typing: only the results are drawn again, after a pause, and the box keeps its text, cursor and focus
       await page.evaluate(() => { S.screen = "lookup"; S.lookup = ""; render(); });
       await page.focus("#lookupBox");

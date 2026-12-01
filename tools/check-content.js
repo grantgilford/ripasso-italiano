@@ -61,7 +61,7 @@ const srcTags = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]
 for (const s of srcTags) if (!/^https:\/\/cdnjs\.cloudflare\.com\//.test(s)) problem("Structure", `script loaded from outside cdnjs: ${s}`);
 
 /* ---------- 2. load the content (and a few of the app's own helpers) ---------- */
-const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
+const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, passatoRemoto, PASSATO_REMOTO: typeof PASSATO_REMOTO === 'undefined' ? null : PASSATO_REMOTO, PR_COUNT, PR_EXTRA, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
 const appVersion = (code.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 let app;
 try { app = loadApp(exportsExpr, { html }); } // stops with a message if the boot section is missing
@@ -671,6 +671,56 @@ const PROGRESSIVE_BY_HAND = { // the presente progressivo, the pronouns before s
     const v = vg[verb];
     if (!v.takes) look("Prepositions: the units name a verb that has no takes", `${where} says ${verb} takes ${prep || "nothing"} before an infinitive`);
     else if (!v.takes.some(e => e[0] === prep)) problem("Prepositions: a unit and takes disagree", `${where} says ${verb} takes ${prep || "nothing"} before an infinitive; takes has ${v.takes.map(e => e[0] || "nothing").join(", ")}`);
+  }
+}
+
+// (a0d) The passato remoto, for reading (from 9.33): passatoRemoto builds the regular forms; it must give the tables below,
+// written out by hand. Every verb the reference shows it for whose family is irregular (aux, irr, erepp, comp, futs, contr,
+// pron) is either in PASSATO_REMOTO, written by hand, or listed below as regular after all. The hand-written ones follow
+// the 1-3-3 pattern (io, lui/lei and loro on one stem: feci, fece, fecero; tu, noi and voi from the imperfetto's stem:
+// facesti, facemmo, faceste), but for the few named; any not yet reviewed by hand is listed for review.
+const PR_REGULAR_BY_HAND = {
+  parlare: "parlai, parlasti, parlò, parlammo, parlaste, parlarono",
+  cercare: "cercai, cercasti, cercò, cercammo, cercaste, cercarono",
+  mangiare: "mangiai, mangiasti, mangiò, mangiammo, mangiaste, mangiarono",
+  credere: "credei/credetti, credesti, credé/credette, credemmo, credeste, crederono/credettero",
+  ripetere: "ripetei, ripetesti, ripeté, ripetemmo, ripeteste, ripeterono",
+  dovere: "dovei/dovetti, dovesti, dové/dovette, dovemmo, doveste, doverono/dovettero",
+  dormire: "dormii, dormisti, dormì, dormimmo, dormiste, dormirono",
+  finire: "finii, finisti, finì, finimmo, finiste, finirono",
+  alzarsi: "mi alzai, ti alzasti, si alzò, ci alzammo, vi alzaste, si alzarono",
+  andarsene: "me ne andai, te ne andasti, se ne andò, ce ne andammo, ve ne andaste, se ne andarono",
+  farcela: "ce la feci, ce la facesti, ce la fece, ce la facemmo, ce la faceste, ce la fecero",
+};
+const PR_REGULAR_AFTER_ALL = new Set(["andare", "uscire", "potere", "dovere", "salire", "andarsene"]); // irregular families, regular in the passato remoto: checked by hand
+const PR_REVIEWED = new Set([]); // the hand-written tables a reviewer has checked against a dictionary
+const PR_NOT_133 = new Set(["essere"]), PR_TU_OWN = new Set(["essere", "stare", "dare"]); // fui, fu, furono; stesti, desti, fosti
+{
+  const PR = app.PASSATO_REMOTO || {}, REG_FAMS = new Set(["are", "cg", "iare", "ere", "ire", "isc", "refl"]);
+  const shown = VERB_GYM.slice(0, app.PR_COUNT).concat(app.PR_EXTRA.map(x => vg[x]).filter(Boolean));
+  for (const [inf, text] of Object.entries(PR_REGULAR_BY_HAND)) {
+    const got = app.passatoRemoto(vg[inf]) || [];
+    text.split(", ").forEach((w, p) => { count("passato remoto forms checked against the hand-written tables"); if (got[p] !== w) problem("Passato remoto: passatoRemoto disagrees with the hand-written tables", `${inf} ${P6[p]}: built “${got[p]}”, by hand “${w}”`); });
+  }
+  for (const v of shown) {
+    count("passato remoto tables shown");
+    const base = baseInf(v.it), fam = v.fam;
+    if (!app.passatoRemoto(v)) problem("Passato remoto", `${v.it}: no table built`);
+    else if (!PR[base] && !REG_FAMS.has(fam) && !PR_REGULAR_AFTER_ALL.has(v.it)) problem("Passato remoto: an irregular family not decided by hand", `${v.it} (${fam}): write its passato remoto in PASSATO_REMOTO, or, if it is regular after all, add it to PR_REGULAR_AFTER_ALL`);
+  }
+  for (const [inf, forms] of Object.entries(PR)) {
+    count("passato remoto tables written by hand");
+    if (!vg[inf] && !VERB_GYM.some(v => baseInf(v.it) === inf)) problem("Passato remoto", `PASSATO_REMOTO has ${inf}, which no verb in VERB_GYM is built on`);
+    else if (!shown.some(v => baseInf(v.it) === inf)) look("Passato remoto: written but never shown", `${inf} is beyond the verbs the reference shows the passato remoto for`);
+    if (!Array.isArray(forms) || forms.length !== 6 || forms.some(f => typeof f !== "string" || !f)) { problem("Passato remoto", `${inf}: six forms, as strings`); continue; }
+    const alts = forms.map(f => f.split("/"));
+    if (!PR_NOT_133.has(inf)) alts[0].forEach((io, k) => { // io, lui/lei and loro on one stem
+      const x = io.replace(/i$/, "");
+      if (alts[2][k] !== x + "e" || alts[5][k] !== x + "ero") problem("Passato remoto: not the 1-3-3 pattern", `${inf}: ${io}, ${alts[2][k]}, ${alts[5][k]} don't share one stem (${x}-: ${x}e, ${x}ero)`);
+    });
+    const impf = vg[inf] && String(vg[inf].f[2][0]).replace(/vo$/, "");
+    if (impf && !PR_TU_OWN.has(inf)) [[1, "sti"], [3, "mmo"], [4, "ste"]].forEach(([p, e]) => { if (forms[p] !== impf + e) problem("Passato remoto: tu, noi or voi not regular", `${inf} ${P6[p]}: “${forms[p]}”, the imperfetto's stem gives “${impf + e}”`); });
+    if (!PR_REVIEWED.has(inf)) look("Passato remoto written by hand, to review", `${inf}: ${forms.join(", ")}`);
   }
 }
 

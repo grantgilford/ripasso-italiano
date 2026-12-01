@@ -18406,6 +18406,52 @@ const COMPOUND_SENTENCES = {
   "dovere": [[0,0,"Ero stanca perché avevo dovuto lavorare tutto il giorno.","I was tired because I'd had to work all day.","ero stanca perché"],[0,5,"Quando sono arrivato, avevano dovuto chiudere il negozio.","When I arrived, they'd had to close the shop.","quando sono arrivato"],[1,2,"Marco non è venuto: avrà dovuto lavorare.","Marco didn't come: he must have had to work.","non è venuto"],[1,4,"Avrete dovuto camminare molto, immagino.","You must have had to walk a lot, I imagine.","immagino"],[2,1,"Avresti dovuto telefonare prima!","You should have phoned first!",""],[2,3,"Avremmo dovuto prenotare il ristorante.","We should have booked the restaurant.",""],[3,2,"Mi dispiace che Anna abbia dovuto aspettare.","I'm sorry Anna had to wait.","mi dispiace che"],[3,5,"Penso che abbiano dovuto vendere la casa.","I think they've had to sell the house.","penso che"],[4,0,"Se avessi dovuto scegliere, avrei scelto Roma.","If I'd had to choose, I'd have chosen Rome.","se … avrei scelto"],[4,4,"Non sapevo che aveste dovuto pagare.","I didn't know you'd had to pay.","non sapevo che"]],
   "alzarsi": [[0,2,"Quando sono arrivato, Sara si era alzata.","When I arrived, Sara had got up.","quando sono arrivato"],[0,0,"Ero stanca: mi ero alzata alle cinque.","I was tired: I'd got up at five.","ero stanca"],[1,5,"A quest'ora i bambini si saranno alzati.","The children will have got up by now.","a quest'ora"],[1,3,"Domani per le sei ci saremo alzati.","Tomorrow we'll have got up by six.","domani per le sei"],[2,1,"Ti saresti alzato così presto per me?","Would you have got up so early for me?",""],[2,4,"Vi sareste alzati, ma la sveglia non ha suonato.","You'd have got up, but the alarm didn't go off.","ma la sveglia non ha suonato"],[3,2,"Non credo che Paolo si sia alzato.","I don't think Paolo has got up.","non credo che"],[3,3,"Il nonno è contento che ci siamo alzati presto.","Grandad is pleased we got up early.","è contento che"],[4,0,"Se mi fossi alzato prima, non avrei perso l'autobus.","If I'd got up earlier, I wouldn't have missed the bus.","se … non avrei perso"],[4,5,"Pensavo che i ragazzi si fossero alzati tardi.","I thought the boys had got up late.","pensavo che"]]
 };
+/* The passato remoto, for reading (from 9.33): the irregular verbs, written out by hand, one verb per line, by the infinitive
+   without pronouns (mettere also gives mettersi and metterci; fare, farcela). Every other verb the reference shows it for is
+   regular and built by passatoRemoto. Most follow the 1-3-3 pattern: only io, lui/lei and loro are irregular, on one stem
+   (feci, fece, fecero), and tu, noi and voi are regular (facesti, facemmo, faceste); tools/check-content.js holds them to it. */
+const PASSATO_REMOTO = {
+  "essere": ["fui","fosti","fu","fummo","foste","furono"],
+  "avere": ["ebbi","avesti","ebbe","avemmo","aveste","ebbero"],
+  "fare": ["feci","facesti","fece","facemmo","faceste","fecero"],
+  "stare": ["stetti","stesti","stette","stemmo","steste","stettero"],
+  "dare": ["diedi/detti","desti","diede/dette","demmo","deste","diedero/dettero"],
+  "venire": ["venni","venisti","venne","venimmo","veniste","vennero"],
+  "dire": ["dissi","dicesti","disse","dicemmo","diceste","dissero"],
+  "volere": ["volli","volesti","volle","volemmo","voleste","vollero"],
+  "sapere": ["seppi","sapesti","seppe","sapemmo","sapeste","seppero"],
+  "prendere": ["presi","prendesti","prese","prendemmo","prendeste","presero"],
+  "mettere": ["misi","mettesti","mise","mettemmo","metteste","misero"],
+  "scrivere": ["scrissi","scrivesti","scrisse","scrivemmo","scriveste","scrissero"],
+  "leggere": ["lessi","leggesti","lesse","leggemmo","leggeste","lessero"],
+  "chiudere": ["chiusi","chiudesti","chiuse","chiudemmo","chiudeste","chiusero"],
+  "rispondere": ["risposi","rispondesti","rispose","rispondemmo","rispondeste","risposero"],
+  "chiedere": ["chiesi","chiedesti","chiese","chiedemmo","chiedeste","chiesero"],
+  "decidere": ["decisi","decidesti","decise","decidemmo","decideste","decisero"],
+  "sorridere": ["sorrisi","sorridesti","sorrise","sorridemmo","sorrideste","sorrisero"],
+  "perdere": ["persi","perdesti","perse","perdemmo","perdeste","persero"],
+  "dispiacere": ["dispiacqui","dispiacesti","dispiacque","dispiacemmo","dispiaceste","dispiacquero"],
+  "correre": ["corsi","corresti","corse","corremmo","correste","corsero"],
+  "spendere": ["spesi","spendesti","spese","spendemmo","spendeste","spesero"],
+  "bere": ["bevvi","bevesti","bevve","bevemmo","beveste","bevvero"],
+  "rimanere": ["rimasi","rimanesti","rimase","rimanemmo","rimaneste","rimasero"],
+  "tenere": ["tenni","tenesti","tenne","tenemmo","teneste","tennero"],
+  "scegliere": ["scelsi","scegliesti","scelse","scegliemmo","sceglieste","scelsero"],
+  "piacere": ["piacqui","piacesti","piacque","piacemmo","piaceste","piacquero"],
+  "rivedere": ["rividi","rivedesti","rivide","rivedemmo","rivedeste","rividero"],
+  "vincere": ["vinsi","vincesti","vinse","vincemmo","vinceste","vinsero"],
+  "rifare": ["rifeci","rifacesti","rifece","rifacemmo","rifaceste","rifecero"],
+  "piangere": ["piansi","piangesti","pianse","piangemmo","piangeste","piansero"],
+  "scendere": ["scesi","scendesti","scese","scendemmo","scendeste","scesero"],
+  "rompere": ["ruppi","rompesti","ruppe","rompemmo","rompeste","ruppero"],
+  "accendere": ["accesi","accendesti","accese","accendemmo","accendeste","accesero"],
+  "ridere": ["risi","ridesti","rise","ridemmo","rideste","risero"],
+  "nascondere": ["nascosi","nascondesti","nascose","nascondemmo","nascondeste","nascosero"],
+  "discutere": ["discussi","discutesti","discusse","discutemmo","discuteste","discussero"],
+  "vedere": ["vidi","vedesti","vide","vedemmo","vedeste","videro"],
+  "nascere": ["nacqui","nascesti","nacque","nascemmo","nasceste","nacquero"],
+  "vivere": ["vissi","vivesti","visse","vivemmo","viveste","vissero"]
+};
 const VERB_PACK = (() => {
   const items = [];
   VERB_GYM.forEach((v, rank) => {
@@ -18432,6 +18478,8 @@ const VERB_PACK = (() => {
       "-porre, -durre and -trarre verbs are shortened Latin infinitives and conjugate from the longer stem: propongo, proponevo, proposto, proporrò; produco, producevo, prodotto, produrrò; distraggo, distraevo, distratto, distrarrò.",
       "A few verbs have two correct forms in a tense (prevedrò or prevederò, mi siederò or mi sederò, mento or mentisco). The table shows the more common one; both are accepted.",
       "Some everyday verbs carry pronouns that never leave them: andarsene (me ne vado, me ne sono andato/a), farcela (ce la faccio, ce l'ho fatta, where the participle agrees with la) and metterci (ci metto un'ora, ci ho messo un'ora). Only the verb inside changes.",
+      "Beyond the eight tenses, each verb's opened row in the reference shows the preposition it takes where it takes one (comincio a capire, smetto di fumare, voglio partire), its gerund (parlando; facendo, dicendo, bevendo, on the stem of the imperfetto) and, under its tables, the five compound tenses: the auxiliary in another tense + the participle (avevo parlato, sarò andato/a, avrei detto, che abbia capito, se avessi saputo).",
+      "The passato remoto (parlai, credei or credetti, dormii) is the past of books, history and stories, and much of the south uses it in speech: learn to recognise it. Irregular verbs follow the 1-3-3 pattern: only io, lui/lei and loro are irregular, on one stem (feci, fece, fecero), while tu, noi and voi are regular (facesti, facemmo, faceste).",
       "Besides full tables and single forms, the drills ask you to give a form from its English meaning (any verb with that meaning counts), name the verb a form belongs to, move a form into another tense, and pick the right form from a line-up of common mistakes. A wrong answer always shows why."
     ] }], items };
 })();
@@ -21171,6 +21219,36 @@ function progressiveForms(verb) {
     return { main, alt: tail ? sto[p] + " " + g.bare + end : null };
   });
 }
+/* ---------- the passato remoto, for reading (from 9.33) ----------
+   A ninth table in the reference only, never drilled: for the first PR_COUNT verbs of VERB_GYM (the order they open in) and the
+   three the request named beyond them (vedere, nascere, vivere). passatoRemoto(verb) gives the six forms: an irregular verb's
+   from PASSATO_REMOTO, written by hand; any other built from the infinitive: -are → -ai, -asti, -ò, -ammo, -aste, -arono;
+   -ire → -ii, -isti, -ì, -immo, -iste, -irono; -ere → -ei or -etti, -esti, -é or -ette, -emmo, -este, -erono or -ettero (both,
+   as both are standard, except after a t, where -etti would sound twice: ripetei, potei). A reflexive or pronominal verb puts
+   its pronouns first (mi alzai, ce la feci, me ne andai). Two forms are written a/b (credei/credetti, diedi/detti). */
+const PR_COUNT = 120, PR_EXTRA = ["vedere", "nascere", "vivere"];
+let PR_SET = null;
+const prCovered = (v) => (PR_SET || (PR_SET = new Set(VERB_GYM.slice(0, PR_COUNT).map(x => x.it).concat(PR_EXTRA)))).has(v.it);
+const PR_END = { are: ["ai", "asti", "ò", "ammo", "aste", "arono"], ire: ["ii", "isti", "ì", "immo", "iste", "irono"] };
+function prBase(v) { const m = v.it.match(PRON_END); return m ? v.it.slice(0, -m[1].length) + "e" : v.it; } // the infinitive without its pronouns
+function passatoRemoto(verb) {
+  const v = typeof verb === "string" ? vgVerbNamed(verb) : verb;
+  if (!v || !prCovered(v)) return null;
+  const base = prBase(v), stem = base.slice(0, -3), cls = base.slice(-3);
+  let forms = PASSATO_REMOTO[base];
+  if (!forms && PR_END[cls]) forms = PR_END[cls].map(e => stem + e);
+  else if (!forms && cls === "ere") { const two = !/t$/.test(stem), or = (a, b) => two ? stem + a + "/" + stem + b : stem + a; forms = [or("ei", "etti"), stem + "esti", or("é", "ette"), stem + "emmo", stem + "este", or("erono", "ettero")]; }
+  return forms ? forms.map((f, p) => compoundPronouns(v.it, p).concat(f).join(" ")) : null;
+}
+function prTableHtml(v) { // the reference's ninth table, with what it is for and, where it applies, the pattern its forms follow
+  const forms = passatoRemoto(v);
+  if (!forms) return "";
+  const base = prBase(v), hand = !!PASSATO_REMOTO[base], two = /\//.test(forms[0]) && !hand;
+  const how = hand && base !== "essere" ? `Irregular in io, lui/lei and loro only, on one stem (the 1-3-3 pattern); tu, noi and voi are regular.` : two ? `Regular -ere verbs have two forms in io, lui/lei and loro, both correct: -ei or -etti, -é or -ette, -erono or -ettero.` : base === "essere" ? `Irregular throughout.` : `Regular: built on the infinitive's stem.`;
+  return `<div class="small muted" style="margin-top:8px">passato remoto · for reading</div>` + vgTableHtml({ it: v.it, allForms: { passato_remoto: forms } }, "passato_remoto")
+    + `<p class="vkey">${esc(how)} The past of books, history and stories, and in much of the south the everyday past: one to recognise rather than use.</p>`;
+}
+const prText = (v) => { const f = passatoRemoto(v); return f ? f.join(" ") : ""; }; // for the search: Look up and the Verbs filter find a verb from these forms too
 // The answers a compound form takes besides its own: ne kept whole before a vowel (me ne ero andato beside me n'ero andato).
 const compoundWhole = (f) => /\bn'/.test(f) ? [f.replace(/\bn'/, "ne ")] : [];
 // Build the compound (vcomp) offers a compound tense once the auxiliaries' matching simple tense is started: the trapassato
@@ -22015,6 +22093,7 @@ function verbTablesHtml(v) {
     + vgFocusBtn("vverb", v.it, "Practise this verb", vgVerbFocus(v), "vverb-none-" + v.it)
     + `<details class="vcmp" data-cmp="${esc(v.it)}"><summary>Compare with another verb</summary></details>` // drawn when opened (from 9.32)
     + verbTenses(v).map(i => `<div class="small muted" style="margin-top:8px">${esc(TENSE_LABEL[i.tense])} · ${esc(vgStatus(i))}</div>` + vgTableHtml(i, i.tense) + (key ? "" : (key = vgKeyHtml(v.it, i.tense))) + verbSentences(i).map(x => vsHtml(x, "vs-in")).join("")).join("")
+    + prTableHtml(v) // the passato remoto, for reading (from 9.33)
     + `<details class="vcg" data-cg="${esc(v.it)}"><summary>Compound tenses</summary></details>` // drawn when opened (from 9.33)
     + (v.note ? `<div class="small muted" style="margin-top:6px">${esc(v.note)}</div>` : "");
 }
@@ -23617,7 +23696,8 @@ const PRACTICE_TYPES = ["spot", "endings", "reply", "sort", "match"]; // the v8.
 function itemFields(i) { // the text of an item that Look up and the glossary filter search
   return [i.type === "spot" ? spotAnswer(i) : arr(i.it).join(" "), arr(i.en).join(" "), i.prompt || "", arr(i.answer).join(" "), i.task || "", i.value != null ? String(i.value) : "", i.plural || "",
     Array.isArray(i.forms) ? i.forms.join(" ") : (i.forms ? Object.values(i.forms).flat().join(" ") : ""),
-    i.line || "", i.lineEn || "", i.cue || "", i.text ? endingsFull(i) : "", arr(i.fix).join(" "), arr(i.rows).map(r => r.it + " " + (r.say || "")).join(" "), arr(i.pairs).flat().join(" ")];
+    i.line || "", i.lineEn || "", i.cue || "", i.text ? endingsFull(i) : "", arr(i.fix).join(" "), arr(i.rows).map(r => r.it + " " + (r.say || "")).join(" "), arr(i.pairs).flat().join(" "),
+    i.type === "vtense" && i.step === 0 && vgVerbNamed(i.it) ? prText(vgVerbNamed(i.it)) : ""]; // from 9.33: a verb's presente item also holds its passato remoto, so Look up finds fare from fece
 }
 /* ---------- search: Look up, a unit's glossary filter and the Verbs filter ----------
    The text each one searches, normalised once and kept until buildContent: each item's fields (itemFields), each verb's
@@ -23648,7 +23728,7 @@ function* searchSteps() {
 function verbText(v) { // a verb of the Verbs section: its infinitive, meanings and every form
   const m = searchData().verbs;
   let t = m.get(v);
-  if (t === undefined) m.set(v, t = "\n" + [v.it, arr(v.en).join(" "), v.f.flat().join(" ")].map(normalize).join("\n") + "\n");
+  if (t === undefined) m.set(v, t = "\n" + [v.it, arr(v.en).join(" "), v.f.flat().join(" "), prText(v)].map(normalize).join("\n") + "\n"); // from 9.33 with its passato remoto
   return t;
 }
 function lookupHits(f) { // f normalised, 2 letters or more: the first 40 items whose fields hold it, best first:
@@ -24726,7 +24806,7 @@ Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "da
 
 /* ---------- boot ---------- */
 const APP_VERSION = "9.33";
-const CHANGES = "The Verbs page now shows each verb's five compound tenses, its gerund and which preposition it takes (comincio a, smetto di), and three new drills ask you to build a compound tense, the present continuous (stiamo mangiando) and the right preposition."; // this version's changes in one or two plain sentences, for What's new on Today
+const CHANGES = "The Verbs page now shows each verb's five compound tenses, its gerund, which preposition it takes (comincio a, smetto di) and, for reading, its passato remoto; three new drills ask you to build a compound tense, the present continuous (stiamo mangiando) and the right preposition."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());
