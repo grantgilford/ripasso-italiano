@@ -2,7 +2,10 @@
 /*
   Interface test for index.html: the Ripasso look in docs/design-system.md.
 
-  Usage:  node tools/test-ui.js [path/to/index.html] [--headed]
+  Usage:  node tools/test-ui.js [path/to/index.html] [--headed] [--only newTypes,verbsScreens]
+          (--only, from 9.33: only the parts named, for a quicker run while working: tour, readTheRule,
+          newTypes, readAloud, reports, storage, verbsScreens, verbMap, referenceUpgrade, sprint;
+          the whole run, with no --only, is the one that counts)
 
   Opens the real app in a headless browser (Playwright + Chromium), with some
   practice already saved, in light and dark at 390 × 844 and 360 × 740, and at
@@ -131,7 +134,9 @@ const savedProgress = async (page) => JSON.stringify(Object.entries(await stored
 
 const args = process.argv.slice(2);
 const HEADED = args.includes("--headed");
-const file = path.resolve(args.find(a => !a.startsWith("--")) || path.join(__dirname, "..", "index.html"));
+const ONLY = (() => { const i = process.argv.indexOf("--only"); return i >= 0 ? String(process.argv[i + 1] || "").split(",").filter(Boolean) : null; })();
+const want = (part) => !ONLY || ONLY.includes(part);
+const file = path.resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--only") || path.join(__dirname, "..", "index.html"));
 
 const { chromium } = loadPlaywright();
 
@@ -453,6 +458,19 @@ async function referenceUpgrade(browser, origin) {
     await tap(page, 'details.vref[data-verb="parlare"] .vcmp-hits [data-vcmp="lavorare"]');
     check(L("…and two verbs of one pattern (parlare, lavorare) show nothing in bold"), await page.evaluate(() => { const out = document.querySelector('details.vref[data-verb="parlare"] .vcmp-out'); return out.querySelectorAll(".vcmp-t").length === 8 && !out.querySelector(".conjtable b"); }));
     await layout(page, L("the reference with a comparison open"), opts);
+    // the Compound tenses (from 9.33): closed under the eight tables, drawn when opened, five tables built by compoundForms with their sentences
+    check(L("an opened row has Compound tenses under its eight tables, closed and not yet drawn"), await page.evaluate(() => { const d = document.querySelector('details.vref[data-verb="parlare"] details.vcg'); return !!d && !d.open && d.children.length === 1 && d.querySelector("summary").textContent === "Compound tenses"; }));
+    await page.evaluate(() => document.querySelector('details.vref[data-verb="parlare"] details.vcg').scrollIntoView({ block: "center" }));
+    await tap(page, 'details.vref[data-verb="parlare"] details.vcg summary');
+    const cg = await page.evaluate(() => {
+      const d = document.querySelector('details.vref[data-verb="parlare"] details.vcg'), secs = [...d.querySelectorAll(".vcg-t")], v = vgVerbNamed("parlare");
+      const cells = (t) => [...t.querySelectorAll(".conjtable > div")].map(r => r.textContent.slice(r.querySelector("span").textContent.length).trim());
+      return { heads: secs.map(x => x.querySelector("h4").textContent), right: secs.every((x, k) => cells(x).join() === compoundForms(v, COMPOUND_TENSES[k]).join()), persons: secs[3] && secs[3].querySelector(".conjtable span").textContent,
+        sentences: secs.map(x => x.querySelectorAll(".fb-ctx").length), underlined: d.querySelectorAll("u.irr").length };
+    });
+    check(L("…opened, the five compound tenses in order, each table as compoundForms builds it, the subjunctives labelled che io…"), cg.heads.join() === "trapassato prossimo,futuro anteriore,condizionale passato,congiuntivo passato,congiuntivo trapassato" && cg.right && cg.persons === "che io", JSON.stringify(cg));
+    check(L("…with the example sentences under each table, and nothing underlined for a regular participle"), cg.sentences.join() === "2,2,2,2,2" && !cg.underlined, JSON.stringify(cg));
+    await layout(page, L("the reference with its compound tenses open"), opts);
     if (label === "390×844 light") {
       await page.setViewportSize({ width: 700, height: 900 }); await settle(page);
       check("Verbs reference, 700 px wide: Compare puts the two tables side by side", await page.evaluate(() => { const t = [...document.querySelector('details.vref[data-verb="parlare"] .vcmp-t').querySelectorAll(".conjtable")]; return t.length === 2 && Math.abs(t[0].getBoundingClientRect().top - t[1].getBoundingClientRect().top) < 2 && t[1].getBoundingClientRect().left > t[0].getBoundingClientRect().right; }));
@@ -864,6 +882,7 @@ async function readTheRule(browser, origin) {
 /* ---------- the exercise types added in v8.6 ---------- */
 // Each one is put in front of the learner as a one-item session and answered right and wrong by tapping
 // and typing, in light and dark at 360 px and with text at 120% (325 px wide), with a stand-in Italian voice.
+const TENSE_NAMES = { trapassato_prossimo: "trapassato prossimo", futuro_anteriore: "futuro anteriore", condizionale_passato: "condizionale passato", congiuntivo_passato: "congiuntivo passato", congiuntivo_trapassato: "congiuntivo trapassato" }; // the compound tenses (9.33), as the prompt names them
 async function newTypes(browser, origin) {
   for (const [width, height, scheme, label] of [[360, 740, "light", "360×740 light"], [360, 740, "dark", "360×740 dark"], [325, 703, "light", "120% text"]]) {
     const L = (t) => `New types, ${label}: ${t}`;
@@ -971,11 +990,12 @@ async function newTypes(browser, origin) {
     const verb = (id, box, key) => page.evaluate(([id, box, key]) => {
       const it = content.items[id];
       for (const t of VG_TENSES) { const x = content.items[vgId(it.it, t)]; if (x) progress.items[pid(x.id)] = Object.assign({}, rec(x.id), { box: 3 }); } // every tense started
+      for (const a of ["essere", "avere"]) for (const t of VG_TENSES) { const x = content.items[vgId(a, t)]; if (x) progress.items[pid(x.id)] = Object.assign({}, rec(x.id), { box: Math.max(1, rec(x.id).box) }); } // so the compound tenses open (9.33)
       let ex = null;
       for (let k = 0; k < 500 && (!ex || ex.typeKey !== key); k++) ex = makeExercise(it, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 });
       session = { kind: "verbs", unitId: "vb", queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
       S.screen = "session"; S.feedback = null; S.retry = null; resetExState(); render(); window.scrollTo(0, 0);
-      return { key: ex.typeKey, mode: ex.mode, correct: ex.correct, options: ex.options || [], accepted: ex.accepted, sentence: ex.vs && ex.vs.it, en: ex.vs && ex.vs.en, clue: ex.vs && ex.vs.clue, prompt: document.querySelector(".prompt").textContent.replace(/\s+/g, " "), speaker: !!document.querySelector(".prompt-card [data-say]") };
+      return { key: ex.typeKey, mode: ex.mode, correct: ex.correct, options: ex.options || [], accepted: ex.accepted, sentence: ex.vs && ex.vs.it, en: ex.vs && ex.vs.en, clue: ex.vs && ex.vs.clue, ctense: ex.ctense, person: ex.person, fix: ex.fix, pp: it.forms[ex.person], shown: ex.shownAnswer, prompt: document.querySelector(".prompt").textContent.replace(/\s+/g, " "), speaker: !!document.querySelector(".prompt-card [data-say]") };
     }, [id, box, key]);
     const sentenceCard = () => page.evaluate(() => { const c = document.querySelector(".fb .fb-ctx"); return c ? { text: c.querySelector(".it").textContent, bold: (c.querySelector(".it b") || {}).textContent || "", en: c.querySelector(".ctx-en").textContent, say: (c.querySelector("[data-say]") || {}).dataset ? c.querySelector("[data-say]").dataset.say : null, head: (document.querySelector(".fb-head [data-say]") || {}).dataset ? document.querySelector(".fb-head [data-say]").dataset.say : null } : null; });
     let v = await verb("vg-andare-passato_prossimo", 1, "vctx");
@@ -1012,6 +1032,17 @@ async function newTypes(browser, origin) {
     v = await verb("vg-andare-futuro", 4, "vfit");
     await page.fill("#answer", "andavamo"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Which tense fits?: typed, another tense is refused, with why it doesn't fit"), ok(p, "Not quite") && /You wrote andavamo: that is the imperfetto, for the past as background/.test(p.text), JSON.stringify(p));
+
+    // Build the compound (from 9.33): a compound tense typed from the verb, the person and the tense; a wrong answer explained part by part
+    v = await verb("vg-andare-passato_prossimo", 3, "vcomp");
+    check(L("Build the compound: typed, the prompt naming the verb, the person and a compound tense, with the English"), v.key === "vcomp" && v.mode === "typed" && await page.$("#answer") && v.prompt.includes("andare · ") && v.prompt.includes(TENSE_NAMES[v.ctense]) && v.prompt.includes("to go"), JSON.stringify(v));
+    await layout(page, L("Build the compound"));
+    await page.fill("#answer", v.pp.replace(/\/[ae]$/, "")); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Build the compound: the passato prossimo typed instead gives Not quite, part by part: the auxiliary right, its tense wrong, the participle and its agreement, and what the tense is for"), ok(p, "Not quite") && /✓ Auxiliary: andare takes essere/.test(p.text) && /✕ Its tense: .* is the presente, which makes the passato prossimo; the .* takes the /.test(p.text) && /✓ Participle: andat/.test(p.text) && /Agreement: with essere the participle agrees with the subject/.test(p.text) && p.text.includes(TENSE_NAMES[v.ctense]), JSON.stringify(p));
+    v = await verb("vg-andare-passato_prossimo", 3, "vcomp");
+    await page.fill("#answer", v.accepted[0]); await page.press("#answer", "Enter"); p = await panel();
+    card = await sentenceCard();
+    check(L("Build the compound: the right form gives Correct, with an example sentence of that compound tense"), ok(p, "Correct") && card && !!card.bold && !!card.en, JSON.stringify({ p, card }));
 
     check(L("no script errors"), !page.errors.length, page.errors.join("\n"));
     await context.close();
@@ -1473,7 +1504,8 @@ async function readAloud(browser, origin) {
   const origin = "http://127.0.0.1:" + server.address().port;
   const browser = await chromium.launch({ headless: !HEADED });
   try {
-    console.log(`Interface test for ${path.relative(process.cwd(), file) || file}`);
+    console.log(`Interface test for ${path.relative(process.cwd(), file) || file}${ONLY ? ` (only ${ONLY.join(", ")})` : ""}`);
+    if (want("tour")) {
     const sizes = [[390, 844, "light"], [390, 844, "dark"], [360, 740, "light"], [360, 740, "dark"]];
     for (const [width, height, scheme] of sizes) {
       const { page, context } = await openApp(browser, origin, { width, height, scheme });
@@ -1709,32 +1741,33 @@ async function readAloud(browser, origin) {
       console.log("  What's new checked");
     }
 
+    } // the tour
     /* Read the rule and Practise this section (from 9.6) */
-    await readTheRule(browser, origin);
+    if (want("readTheRule")) await readTheRule(browser, origin);
 
     /* The exercise types added in v8.6 */
-    await newTypes(browser, origin);
+    if (want("newTypes")) await newTypes(browser, origin);
 
     /* Read aloud */
-    await readAloud(browser, origin);
+    if (want("readAloud")) await readAloud(browser, origin);
 
     /* Reports (from 9.19) */
-    await reports(browser, origin);
+    if (want("reports")) await reports(browser, origin);
 
     /* Storage (from 9.26) */
-    await storage(browser, origin);
+    if (want("storage")) await storage(browser, origin);
 
     /* The Verbs section's new screens (from 9.31) */
-    await verbsScreens(browser, origin);
+    if (want("verbsScreens")) await verbsScreens(browser, origin);
 
     /* The Verb map (from 9.32) */
-    await verbMap(browser, origin);
+    if (want("verbMap")) await verbMap(browser, origin);
 
     /* The Verbs reference's squares, sort menu and Compare (from 9.32) */
-    await referenceUpgrade(browser, origin);
+    if (want("referenceUpgrade")) await referenceUpgrade(browser, origin);
 
     /* The Verb sprint (from 9.32) */
-    await sprint(browser, origin);
+    if (want("sprint")) await sprint(browser, origin);
   } catch (e) {
     results.stopped(e);
   } finally {

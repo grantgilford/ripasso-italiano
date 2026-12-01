@@ -36,6 +36,7 @@
        participle is regular and whether it agrees, and what the tense is for.
     3d. The agreement drill (agreementDrill, from 9.29): the adjective form and the gender the answer panel names, for
        a noun whose plural changes gender (il paio → le paia, l'uovo → le uova) and for ordinary ones.
+    3f. Build the compound (from 9.33): when it opens, what it accepts, and a wrong answer's parts, case by case.
     3e. The Verb sprint (from 9.32): the verb tenses it asks (box 2 and up, or box 1 and up while that gives fewer
        than 20; never a new one), never the same verb twice running; its clock (60 seconds, stopped while a wrong
        answer's right form is shown, over at nought); an answer right with or without its pronoun, and the Accents
@@ -70,6 +71,7 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "spStart: typeof spStart === 'undefined' ? null : spStart, spCheck: typeof spCheck === 'undefined' ? null : spCheck, spNextForm: typeof spNextForm === 'undefined' ? null : spNextForm, "
   + "spTick: typeof spTick === 'undefined' ? null : spTick, spAbort: typeof spAbort === 'undefined' ? null : spAbort, spPool: typeof spPool === 'undefined' ? null : spPool, spPick: typeof spPick === 'undefined' ? null : spPick, "
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
+  + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, "
   + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
@@ -726,6 +728,56 @@ function sprintChecks() {
 }
 function vgPerson(c) { return ["io", "tu", "lui", "noi", "voi", "loro"][c.p]; } // a subject pronoun the answer may start with (lui for lui/lei)
 
+/* ------------------------------------------------------------------ 3f. Build the compound */
+// Written out by hand (from 9.33): when the drill opens (the auxiliaries' matching simple tense started), what it accepts (either
+// ending where the person doesn't show the subject's gender; only lei's where the prompt names lei), and its verdict on a wrong
+// answer, part by part: each part ✓ or ✕.
+function compoundDrillChecks() {
+  section("3f. Build the compound: when it opens, what it accepts, and a wrong answer part by part (from 9.33)");
+  const from = T.total;
+  if (!app.vgCompExercise) { check("Build the compound is in this version", false); return; }
+  try {
+    app.clock.t = T0; app.reset();
+    const put = (verb, tense, box) => { app.progress().items[app.pid(app.vgId(verb, tense))] = { box, due: T0 + DAY, lapses: 0, lastSeen: T0 - DAY, lastWrong: 0, seenCount: 3, lastRight: T0 - DAY }; };
+    check("Build the compound: no compound tense opens before the auxiliaries' simple tenses are started", !app.vgCompOpen("trapassato_prossimo") && !app.vgCompOpen("futuro_anteriore"));
+    put("essere", "imperfetto", 1);
+    check("…nor with only essere's imperfetto started: avere's is needed too", !app.vgCompOpen("trapassato_prossimo"));
+    put("avere", "imperfetto", 2);
+    check("…with both imperfetti started, the trapassato prossimo opens, and only it", app.vgCompOpen("trapassato_prossimo") && !app.vgCompOpen("futuro_anteriore") && !app.vgCompOpen("congiuntivo_trapassato"));
+    // what it accepts: andare, trapassato prossimo (the only tense open); persons by the random draw
+    const pp = content.items[app.vgId("andare", "passato_prossimo")];
+    const build = (rs) => { let k = 0; app.setRandom(() => rs[Math.min(k++, rs.length - 1)]); const ex = { item: pp, note: "" }; return app.vgCompExercise(ex, pp) ? ex : null; };
+    let ex = build([0, 0.55, 0.9]); // tense: the first; person: noi (3 of 6); the ending can't be fixed
+    const acc = (x, a) => app.checkAnswer(a, x.accepted, { typos: false }).ok;
+    check("Build the compound: andare · noi · trapassato prossimo accepts eravamo andati and eravamo andate, with or without noi", !!ex && ex.ctense === "trapassato_prossimo" && ex.person === 3 && ["eravamo andati", "eravamo andate", "noi eravamo andati"].every(a => acc(ex, a)) && !acc(ex, "eravamo andato") && !acc(ex, "siamo andati") && !acc(ex, "avevamo andato"), ex && show(ex.accepted));
+    ex = build([0, 0.4, 0.9]); // person lui/lei; the ending drawn: lei
+    check("Build the compound: andare · lei · trapassato prossimo accepts only era andata", !!ex && ex.person === 2 && ex.fix === 1 && /lei/.test(ex.shownAnswer) && acc(ex, "era andata") && acc(ex, "lei era andata") && !acc(ex, "era andato") && !acc(ex, "lui era andata"), ex && show([ex.shownAnswer, ex.accepted]));
+    // a wrong answer, part by part: [verb, tense, person, lei (1) or lui (0) or neither, typed, the parts ✓ or ✕ in order]
+    const CASES = [
+      ["andare", "trapassato_prossimo", 2, 1, "era andato", "✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
+      ["andare", "futuro_anteriore", 3, null, "avremo andato", "✕ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
+      ["andare", "congiuntivo_passato", 3, null, "siamo andati", "✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["fare", "condizionale_passato", 0, null, "avrò fatto", "✓ Auxiliary ✕ Its tense ✓ Participle ✓ Agreement"],
+      ["fare", "trapassato_prossimo", 4, null, "avevate facuto", "✓ Auxiliary ✓ Its tense ✕ Participle"],
+      ["fare", "trapassato_prossimo", 4, null, "avevi fatto", "✓ Auxiliary ✕ Its person ✓ Participle ✓ Agreement"],
+      ["alzarsi", "congiuntivo_passato", 1, null, "sia alzato", "✕ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["alzarsi", "trapassato_prossimo", 0, null, "mi avevo alzato", "✓ Pronoun ✕ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["farcela", "trapassato_prossimo", 3, null, "ce l'avevamo fatto", "✓ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
+      ["andarsene", "trapassato_prossimo", 2, 0, "se ne era andato", "✓ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["metterci", "futuro_anteriore", 5, null, "avranno messo", "✕ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["finire", "congiuntivo_trapassato", 0, null, "fossi finito", "✕ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"], // finire takes either; the tables, and so the drill, show avere
+    ];
+    for (const [verb, tense, p, fix, typed, want] of CASES) {
+      const parts = app.vgCompParts(app.vgVerbNamed(verb), tense, p, fix, typed).map(x => x.replace(/<[^>]+>/g, ""));
+      const got = parts.map(x => x.split(":")[0]).join(" ");
+      check(`Build the compound: ${verb}, ${fix === 1 ? "lei" : fix === 0 ? "lui" : ["io", "tu", "lui/lei", "noi", "voi", "loro"][p]}, ${tense.replace(/_/g, " ")}, “${typed}”: ${want}`, got === want, "got: " + got + "\n    " + parts.join("\n    "));
+    }
+    const why = app.vgCompParts(app.vgVerbNamed("andare"), "futuro_anteriore", 3, null, "avremo andato").map(x => x.replace(/<[^>]+>/g, "")).join(" ");
+    check("Build the compound: the parts name what is right: essere for andare, the futuro saremo, the participle andato, noi → andati or andate", /andare takes essere/.test(why) && /saremo/.test(why) && /regular, -are → -ato/.test(why) && /andati or andate/.test(why), why);
+  } finally { app.reset(); app.clock.t = null; app.setRandom(seeded(1)); }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 4. in the real app */
 async function browserChecks() {
   section("4. In the real app: the streak, midnight and a change of time zone (Chromium, the clock fixed)");
@@ -797,6 +849,7 @@ async function browserChecks() {
   compoundChecks();
   agreementChecks();
   sprintChecks();
+  compoundDrillChecks();
   if (BROWSER) await browserChecks(); else console.log("\n(--no-browser: the checks in the real app were left out)");
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });

@@ -13,7 +13,8 @@
   right option tapped, the right form typed. Every kind: New verb (intro), Verb table (vtable), Pick the
   form (vpick), Verb form (vspot), From English (vmeaning), Change the tense (vswitch), Which verb?
   (vinf), Which tense? (vtenseid), Which person? (vperson), essere or avere? (vaux), Verb in a sentence
-  (vctx) and Which tense fits? (vfit). It fails if a right answer is refused, the right answer is
+  (vctx), Which tense fits? (vfit) and, from 9.33, Build the compound (vcomp; the compound tenses open, as
+  essere's and avere's tenses are started). It fails if a right answer is refused, the right answer is
   missing from the options, the panel's example sentence is missing where the tense has one, or a
   script error occurs; and if a kind is never built at all.
 
@@ -64,7 +65,7 @@ const SEED = opt("--seed") != null ? Number(opt("--seed")) : 2020;
 const [SHARD, SHARDS] = (opt("--shard") || "1/1").split("/").map(Number);
 if (!(SHARD >= 1 && SHARD <= SHARDS)) { console.error("--shard K/M: K from 1 to M"); process.exit(1); }
 const file = path.resolve(args.find(a => a.endsWith(".html")) || path.join(__dirname, "..", "index.html"));
-const KINDS = ["intro", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit"];
+const KINDS = ["intro", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp"];
 
 const { chromium } = loadPlaywright();
 const T = checks({ onlyFailures: true });
@@ -145,7 +146,10 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
       for (const [id, full] of batch) {
         const it = content.items[id];
         for (const t of VG_TENSES) { const x = content.items[vgId(it.it, t)]; if (x) progress.items[pid(x.id)] = Object.assign({}, rec(x.id), { box: 3 }); }
+        for (const a of ["essere", "avere"]) for (const t of VG_TENSES) { const x = content.items[vgId(a, t)]; if (x && rec(x.id).box < 1) progress.items[pid(x.id)] = Object.assign({}, rec(x.id), { box: 1 }); } // the compound tenses open (from 9.33)
         const hasS = typeof verbSentences === "function" && verbSentences(it).length > 0;
+        // the panel's sentence is the tense's own: for Build the compound (9.33) the compound tense's, which only 20 verbs have
+        const wantS = (ex) => ex.typeKey === "vcomp" ? compoundSentences(vgVerbNamed(it.it), ex.ctense).length > 0 : hasS;
         let seen = new Set();
         for (const box of [0, 1, 2, 3, 4, 5]) {
           if (full) seen = new Set(); // every box: each kind again at each box
@@ -160,7 +164,7 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
             const why = answer(ex);
             out.answered++;
             if (why) { out.bad.push(`${id}, box ${box}, ${ex.typeKey}: ${why}`); continue; }
-            if (ex.mode !== "vintro" && hasS) { // the panel shows the tense in a sentence
+            if (ex.mode !== "vintro" && wantS(ex)) { // the panel shows the tense in a sentence
               const ctx = document.querySelector(".fb .fb-ctx");
               if (!ctx) out.bad.push(`${id}, box ${box}, ${ex.typeKey}: the answer panel has no example sentence`);
               else out.withSentence++;
