@@ -7,12 +7,13 @@
     r.done      what was on the screen once the answer was marked: { fb: { ok, given }, mode, typeKey, correct }
     r.problem   or what stopped it, as text: the right answer missing from the options, a screen it can't answer…
 
-  Right: the Got it of a new item's card, a card turned over and marked Got it, the right option, the first
-  accepted answer typed, the wrong word tapped and its fix typed, each word sorted and each pair matched, every
-  ending and every cell of a verb table filled in, the sentence's words tapped in order. Wrong: a wrong option,
-  nonsense typed, Missed, a word that isn't the mistake (or No mistake when there is one; or, where the fix is
-  typed, the right word and then nonsense), every word in the wrong group, a slip before the pairs, nonsense in
-  every ending and cell, one word where the sentence wants several.
+  Right: the right option, the first accepted answer typed, the wrong word tapped and its fix typed, each word
+  sorted and each pair matched, every ending and every cell of a verb table filled in, the sentence's words
+  tapped in order. Wrong: a wrong option, nonsense typed, a word that isn't the mistake (or No mistake when there
+  is one; or, where the fix is typed, the right word and then nonsense), every word in the wrong group, a slip
+  before the pairs, nonsense in every ending and cell, one word where the sentence wants several. A Verbs New
+  verb / New tense card is read, not answered (from 9.34): its Continue is tapped and the next exercise answered.
+  There are no self-graded cards to turn over from 9.34; finding one's buttons is a problem.
 */
 "use strict";
 
@@ -31,9 +32,8 @@ const clickOpt = (page, o) => page.click(`[data-opt="${o.replace(/["\\]/g, "\\$&
 
 // One step towards an answer, right or wrong. Returns a problem as text, or "".
 async function step(page, st, right, tag) {
-  if (st.has.introDone) { await page.click('[data-act="introDone"]'); return ""; }
-  if (st.has.reveal) { await page.click('[data-act="reveal"]'); return ""; }
-  if (st.has.gotit) { await page.click(right ? '[data-act="gotit"]' : '[data-act="missed"]'); return ""; }
+  if (st.has.introDone) { await page.click('[data-act="introDone"]'); return ""; } // a Verbs card to read: on to the next exercise
+  if (st.has.reveal || st.has.gotit || st.has.missed) return `${tag}, ${st.typeKey}: a self-graded card (Show answer, Got it or Missed), retired in 9.34`;
   if (["spot", "sort", "match", "fields", "bank", "table"].includes(st.mode)) {
     const ex = await tapped(page);
     if (ex.mode === "table") { // a verb table: every cell

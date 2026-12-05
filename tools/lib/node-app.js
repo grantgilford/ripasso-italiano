@@ -51,7 +51,7 @@ function openApp({ file, html, names = "" } = {}) {
   app.show = (ex, kind = "unit") => {
     const S = app.S();
     app.setSession({ kind, unitId: ex.item.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false });
-    S.feedback = null; S.retry = null; S.picked = null; S.revealed = false; S.bankPicked = [];
+    S.feedback = null; S.retry = null; S.picked = null; S.bankPicked = [];
   };
   const fed = () => { const S = app.S(); return S.feedback || { ok: false, retry: S.retry || "" }; };
   app.answer = (ex, text) => { app.show(ex); app.answerTyped(text); return fed(); };

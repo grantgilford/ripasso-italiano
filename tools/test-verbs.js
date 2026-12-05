@@ -9,14 +9,18 @@
   can be repeated (the seed is printed; --seed N). For each verb-tense item, with every tense of its
   verb started (box 3, so Change the tense, Which tense? and Which tense fits? can be built), it builds
   the item's exercise at boxes 0 to 5 again and again, and answers each kind the item can give the right
-  way, in the session screen, as a learner would: the New verb card's Got it, a whole table typed, the
-  right option tapped, the right form typed. Every kind: New verb (intro), Verb table (vtable), Pick the
+  way, in the session screen, as a learner would: the New verb card's Continue (read, not answered, from
+  9.34), a whole table typed, the right option tapped, the right form typed. Every kind: New verb (intro), Verb table (vtable), Pick the
   form (vpick), Verb form (vspot), From English (vmeaning), Change the tense (vswitch), Which verb?
   (vinf), Which tense? (vtenseid), Which person? (vperson), essere or avere? (vaux), Verb in a sentence
   (vctx), Which tense fits? (vfit) and, from 9.33, Build the compound (vcomp; the compound tenses open, as
   essere's and avere's tenses are started), stare + gerund (vstare) and Which preposition? (vprep). It fails if a right answer is refused, the right answer is
   missing from the options, the panel's example sentence is missing where the tense has one, or a
-  script error occurs; and if a kind is never built at all.
+  script error occurs; and if a kind is never built at all. From 9.34, in a fresh page, the New verb card
+  is read, not answered: in a Verbs session started from Today, its Continue takes the tense from box 0 to
+  box 1 with its first review ten minutes away, and adds no XP, no answer to the session's or the day's
+  accuracy, no promotion, and nothing to the weak spots, the mix-ups or the memory of the last kind; its
+  whole table comes 3 to 6 exercises later and counts as usual.
 
   Then, once for each kind in each tense (from 9.27), the same exercise is answered wrong through the
   screen (a wrong option tapped, nonsense typed, a table filled with nonsense): it must be marked wrong,
@@ -126,7 +130,7 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
       };
       const $ = (sel) => document.querySelector(sel);
       const answer = (ex) => { // the right answer, by tapping and typing; returns what went wrong, or ""
-        if (ex.mode === "vintro") { if (!$('[data-act="introDone"]')) return "no Got it button"; $('[data-act="introDone"]').click(); return ""; }
+        if (ex.mode === "vintro") { const b = $('[data-act="introDone"]'); if (!b || b.textContent.trim() !== "Continue") return "no Continue button"; b.click(); return S.feedback ? "the card recorded an answer" : ""; } // read, not answered (from 9.34)
         if (ex.mode === "table") {
           for (const p of ex.cells) { const el = document.getElementById("vt" + p); if (!el) return "no box for person " + p; el.value = [].concat(ex.accepted[p])[0]; }
           $('[data-act="checkTable"]').click();
@@ -187,6 +191,7 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
   // Weak spots (from 9.31), in a fresh page: the drills above have missed cells on purpose
   const weak = await weakSpots(browser, `http://127.0.0.1:${server.address().port}/index.html`);
   const marks = await irregularMarks(browser, `http://127.0.0.1:${server.address().port}/index.html`);
+  const intro = await introCard(browser, `http://127.0.0.1:${server.address().port}/index.html`);
   await browser.close(); server.close();
 
   const byKind = {};
@@ -201,7 +206,7 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
   const want = new Set(plan.items.map(([id]) => id.replace(/^vg-.*?-(presente|passato_prossimo|imperfetto|futuro|condizionale|imperativo|congiuntivo_presente|congiuntivo_imperfetto)$/, "$1")));
   T.check(`every tense of the verbs chosen is drilled (${drilled.size} of ${want.size})`, [...want].every(t => drilled.has(t)), "not drilled: " + [...want].filter(t => !drilled.has(t)).join(", "));
   T.check("no script errors", !errors.length, errors.slice(0, 5).join("\n"));
-  for (const [name, ok, detail] of weak.concat(marks)) T.check(name, ok, detail);
+  for (const [name, ok, detail] of weak.concat(marks, intro)) T.check(name, ok, detail);
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });
 
@@ -410,6 +415,59 @@ async function weakSpots(browser, url) {
   const refused = await page.evaluate(() => { const item = vgItem("venire", "presente"), was = (progress.items[pid(item.id)] || {}).seenCount || 0; const ex = __ex("venire", "presente", "vspot", 2); __show(ex); const ok = __answer(ex, true); return { ok, counted: progress.items[pid(item.id)].seenCount === was + 1 }; });
   check("a device that refuses to store it: no script error, and the answer still counts", errors.length === before2 && refused.ok === false && refused.counted, JSON.stringify({ refused, errors: errors.slice(before2) }));
   check("weak spots: no script errors", !errors.length, errors.slice(0, 5).join("\n"));
+  await context.close();
+  return out;
+}
+
+/* The New verb card is read, not answered (from 9.34; before, its Got it counted as a right answer). In a fresh page, a Verbs session
+   started from Today opens with a new tense's card: Continue is tapped on the screen, and what it changed is compared. */
+async function introCard(browser, url) {
+  const out = [], check = (name, ok, detail) => out.push([name, !!ok, detail || ""]);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(SEEDER, SEED + 2);
+  const page = await context.newPage();
+  const errors = []; page.on("pageerror", e => errors.push(String(e)));
+  await page.goto(url); await page.waitForFunction(() => typeof S !== "undefined" && S.screen === "home" && content && content.byUnit && content.byUnit.vb);
+  await page.click('[data-start="verbs"]');
+  const snap = () => page.evaluate(() => {
+    const q = current(), id = q && q.ex.item.id;
+    return { id, mode: q && q.ex.mode, pos: session.pos, rec: id && progress.items[pid(id)] ? Object.assign({}, progress.items[pid(id)]) : null, day: JSON.parse(JSON.stringify(today())),
+      session: { answered: session.answered, correct: session.correct, xp: session.xp, promoted: session.promoted, missed: session.missed.length },
+      last: lastTypes().get(pid(id)) || null, miss: vgMisses().size, mixups: confusions().size, fb: !!S.feedback, screen: S.screen, now: Date.now(),
+      button: (document.querySelector('[data-act="introDone"]') || {}).textContent || "", gotIt: [...document.querySelectorAll("button")].some(b => /^Got it/.test(b.textContent.trim()) && !b.closest("#n-new")) };
+  });
+  const a = await snap();
+  check("a Verbs session from Today, on fresh progress, opens with a new tense's card", a.screen === "session" && a.mode === "vintro" && !a.rec, JSON.stringify({ screen: a.screen, mode: a.mode, rec: a.rec }));
+  check("…whose button is Continue, with no Got it", a.button.trim() === "Continue" && !a.gotIt, a.button);
+  await page.click('[data-act="introDone"]');
+  const b = await page.evaluate(([id, pos]) => {
+    const r = progress.items[pid(id)], f = session.queue.findIndex((x, i) => i > pos && x.followup && x.ex.item.id === id);
+    return { rec: r && Object.assign({}, r), day: JSON.parse(JSON.stringify(today())), session: { answered: session.answered, correct: session.correct, xp: session.xp, promoted: session.promoted, missed: session.missed.length },
+      last: lastTypes().get(pid(id)) || null, miss: vgMisses().size, mixups: confusions().size, fb: !!S.feedback, pos: session.pos, f, fKey: f >= 0 ? session.queue[f].ex.typeKey : null, fKind: f >= 0 ? session.queue[f].ex.kind : null,
+      nextId: current() && current().ex.item.id, stored: null };
+  }, [a.id, a.pos]);
+  const day = (d) => ({ xp: d.xp || 0, t: JSON.stringify(d.t || {}) });
+  check("Continue takes the tense from box 0 to box 1, its first review ten minutes away, with no right answer recorded", b.rec && b.rec.box === 1 && b.rec.due >= a.now + 10 * 60e3 && b.rec.due <= a.now + 10 * 60e3 + 60e3 && !b.rec.lastRight && !b.rec.lapses && b.rec.lastSeen >= a.now, JSON.stringify(b.rec));
+  check("…and counts nothing: no XP, no answer in the day's accuracy or the session's, no promotion", day(b.day).xp === day(a.day).xp && day(b.day).t === day(a.day).t && JSON.stringify(b.session) === JSON.stringify(a.session),
+    JSON.stringify({ before: [day(a.day), a.session], after: [day(b.day), b.session] }));
+  check("…notes nothing in the weak spots, the mix-ups or the memory of the last kind", b.miss === a.miss && b.mixups === a.mixups && b.last === a.last && !b.fb, JSON.stringify({ miss: [a.miss, b.miss], mixups: [a.mixups, b.mixups], last: [a.last, b.last], fb: b.fb }));
+  check("…and moves straight on, with the tense's whole table 3 to 6 exercises later", b.pos === a.pos + 1 && b.f >= a.pos + 3 && b.f <= a.pos + 6 && b.fKey === "vtable" && b.fKind === "production", JSON.stringify({ pos: b.pos, f: b.f, key: b.fKey }));
+  // the rest of the session answered right (a card read as its Continue does): the table counts as usual, the cards never
+  const c = await page.evaluate((id) => {
+    let cards = 0, answers = 0, tableBox = null;
+    for (let n = 0; S.screen === "session" && n < 200; n++) {
+      if (!S.feedback) {
+        const q = current();
+        if (q.ex.mode === "vintro") { cards++; introduced(); }
+        else { const was = rec(q.ex.item.id).box; finishAnswer(true, "", ""); answers++; if (q.followup && q.ex.item.id === id) tableBox = [was, rec(q.ex.item.id).box]; }
+      }
+      continueSession();
+    }
+    return { cards, answers, tableBox, screen: S.screen, answered: session.answered, correct: session.correct, xp: session.xp, dayXp: today().xp, all: (today().t || {}).all, intro: (today().t || {}).intro || null };
+  }, a.id);
+  check(`the session's summary counts only what was answered (${c.answers} answers, ${c.cards + 1} cards read)`, c.screen === "summary" && c.answered === c.answers && c.correct === c.answers && c.all && c.all[1] === c.answers && !c.intro && c.dayXp === c.xp, JSON.stringify(c));
+  check("…and the table that follows the card, answered right, moves the tense up a box as usual", c.tableBox && c.tableBox[0] === 1 && c.tableBox[1] === 2, JSON.stringify(c.tableBox));
+  check("no script errors (the New verb card)", !errors.length, errors.slice(0, 3).join("\n"));
   await context.close();
   return out;
 }

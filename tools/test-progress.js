@@ -211,9 +211,8 @@ async function runSession(page, start, maxSteps = 200) {
     if (st.screen !== "session") return { answered, screen: st.screen };
     const right = answered % 3 !== 2; // two right, one wrong: both paths get exercised
     if (st.has.continue) { await page.waitForTimeout(400); await page.click('[data-act="continue"]'); } // the app ignores taps within 350 ms of answering
-    else if (st.has.introDone) await page.click('[data-act="introDone"]');
-    else if (st.has.reveal) await page.click('[data-act="reveal"]');
-    else if (st.has.gotit) { await page.click(right ? '[data-act="gotit"]' : '[data-act="missed"]'); answered++; }
+    else if (st.has.introDone) await page.click('[data-act="introDone"]'); // a Verbs card, read rather than answered (from 9.34)
+    else if (st.has.reveal || st.has.gotit) return { answered, screen: "a self-graded card" }; // retired in 9.34: the session isn't finished
     else if (st.mode && ["spot", "sort", "match", "fields"].includes(st.mode)) { // the v8.6 exercise types, answered right or wrong through the screen
       const ex = await page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, order: e.order, rows: e.item.rows && e.item.rows.map(r => e.item.groups.indexOf(r.group)), n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], spotAt: S.spotAt }; });
       if (ex.mode === "spot") {
@@ -331,6 +330,29 @@ async function runSession(page, start, maxSteps = 200) {
       check("it is read and saved again as v2", p && p.v === 2);
       check("all item records are kept", seedIds.every(id => recEq(p.items[id], seedItems[id])));
       check("the daily log and settings are kept", same(p.days, seed.days) && p.settings.goal === seed.settings.goal);
+      await context.close();
+    }
+
+    /* 3b. A backup from 9.33, before self-graded exercises were retired (9.34) */
+    section("3b. A backup from 9.33, with flip cards and New-item cards in its history, still loads");
+    {
+      const { page, context } = await newPage(browser, origin);
+      const errors = []; page.on("pageerror", e => errors.push(String(e)));
+      const ids = seedIds.slice(0, 5), day = await page.evaluate(() => dayKey(now() - 864e5));
+      const old = { v: 2, items: Object.fromEntries(ids.map(id => [id, seedItems[id]])), flags: {}, settingsUpdatedAt: T, updatedAt: T,
+        days: { [day]: { xp: 24, new: 3, t: { all: [14, 17], flip: [5, 6], intro: [3, 3], recall: [6, 8] } } },
+        settings: Object.assign({}, seed.settings, { flipDir: "EN→IT" }) }; // as 9.33 wrote it: flipDir set the flip card's side
+      const report = await page.evaluate(b => { S.screen = "data"; render(); document.getElementById("progressText").value = JSON.stringify(b); action("importProgress"); return S.report; }, old);
+      await page.evaluate(() => Store.flush());
+      const p = await stored(page);
+      check("it loads, with its records", !!p && ids.every(id => recEq(p.items[id], seedItems[id])), String(report));
+      check("…the day's answers in the retired kinds kept as they were", !!p && same(p.days[day], old.days[day]), JSON.stringify(p && p.days[day]));
+      check("…and its flipDir, which from 9.34 sets the direction of a new word's Meaning", !!p && p.settings.flipDir === "EN→IT" && await page.evaluate(() => {
+        const item = Object.values(content.items).find(i => i.type === "vocab" && !isFlashUnit(i.unit) && i.unit === "u01"), ex = makeExercise(item, { box: 0, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 0 });
+        return ex.typeKey === "meaning" && ex.options.includes(arr(item.it)[0]); // English shown, the Italian chosen
+      }), JSON.stringify(p && p.settings.flipDir));
+      const stats = await page.evaluate(() => { S.screen = "stats"; render(); return document.getElementById("app").textContent; });
+      check("Stats lists them as Flip cards and New-item cards (until 9.33), with no script errors", /Flip cards \(until 9\.33\)/.test(stats) && /New-item cards \(until 9\.33\)/.test(stats) && !errors.length, errors.join("\n") || stats.slice(0, 300));
       await context.close();
     }
 

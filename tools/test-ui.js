@@ -36,7 +36,7 @@
        answer" inside it, and Don't know and Check end within the top 460 px
        (about what the phone leaves above its keyboard) on at least 95% of
        typed questions, and on every typed Verb in a sentence and Which tense
-       fits? (from 9.20);
+       fits? (from 9.20) and What does it mean? (from 9.34);
     8. read aloud, with a stand-in for the phone's voices: the speakers in the
        lessons, glossary, verb tables, Look up, Today and a practice session
        read their Italian with the Italian voice; a prompt's speaker reads only
@@ -714,11 +714,10 @@ async function tour(page, label, opts = {}) {
     if (mode === "typed") { await page.fill("#answer", "zzzz"); await tap(page, '[data-act="check"]'); }
     else if (mode === "options") { const wrong = await page.evaluate(() => { const ex = current().ex; return ex.options.find(o => o !== ex.correct); }); await page.click(`[data-opt="${wrong.replace(/["\\]/g, "\\$&")}"]`); }
     else if (mode === "vintro") { await tap(page, '[data-act="introDone"]'); continue; }
-    else if (mode === "flip") { await tap(page, '[data-act="reveal"]'); await tap(page, '[data-act="missed"]'); }
     else await page.evaluate(() => finishAnswer(false, "", ""));
     await settle(page);
     const p = await page.evaluate(() => { const fb = document.querySelector(".fb"), c = document.querySelector('.fb [data-act="continue"]'); if (!fb || !c) return null; const r = c.getBoundingClientRect(); return { title: fb.querySelector(".fb-title").textContent, onScreen: r.top >= 0 && r.bottom <= window.innerHeight + 0.5, icon: !!fb.querySelector(".fb-icon svg") }; });
-    check(L(`after Check (${mode}) the answer panel shows its heading and icon, with Continue on screen`), p && /^(Not quite|Correct|Marked as missed)$/.test(p.title) && p.icon && p.onScreen, JSON.stringify(p));
+    check(L(`after Check (${mode}) the answer panel shows its heading and icon, with Continue on screen`), p && /^(Not quite|Correct)$/.test(p.title) && p.icon && p.onScreen, JSON.stringify(p));
     await tap(page, '[data-act="continue"]');
     if ((await screen(page)) !== "session") break;
   }
@@ -892,10 +891,11 @@ async function newTypes(browser, origin) {
     const { page, context } = await openApp(browser, origin, { width, height, scheme, init: fakeSpeech(VOICES) });
     const one = (id, box = 0, how = null) => page.evaluate(([id, box, how]) => { // how: "listen" or "plural" builds that drill directly
       const item = content.items[id], r = { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 0 };
-      const ex = how === "listen" ? listenDrill({ item, note: "" }, item) : how === "plural" ? pluralDrill({ item, note: "" }, item) : makeExercise(item, r);
+      const ex = how === "listen" ? listenDrill({ item, note: "" }, item) : how === "plural" ? pluralDrill({ item, note: "" }, item) : how === "meanType" ? meanTyped({ item, note: "" }, item) : makeExercise(item, r);
       session = { kind: "unit", queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
-      S.screen = "session"; S.feedback = null; S.retry = null; resetExState(); render(); window.scrollTo(0, 0);
-      return { mode: ex.mode, at: ex.at, fix: ex.fix, accepted: ex.accepted, order: ex.order, n: item.pairs ? item.pairs.length : 0, rows: item.rows ? item.rows.map(r => item.groups.indexOf(r.group)) : [] };
+      S.screen = "session"; S.feedback = null; S.retry = null; S.picked = null; S.bankPicked = []; resetExState(); render(); window.scrollTo(0, 0); // as continueSession does
+      return { mode: ex.mode, typeKey: ex.typeKey, at: ex.at, fix: ex.fix, accepted: ex.accepted, order: ex.order, n: item.pairs ? item.pairs.length : 0, rows: item.rows ? item.rows.map(r => item.groups.indexOf(r.group)) : [],
+        options: ex.options, correct: ex.correct, tokens: ex.tokens, target: ex.targetSeqs && ex.targetSeqs[0], prompt: document.querySelector(".prompt") ? document.querySelector(".prompt").textContent.replace(/\s+/g, " ") : "" };
     }, [id, box, how]);
     const panel = async () => { await settle(page); return page.evaluate(() => { const fb = document.querySelector(".fb"), c = document.querySelector('.fb [data-act="continue"]'); if (!fb || !c) return null; const r = c.getBoundingClientRect(); return { title: fb.querySelector(".fb-title").textContent, onScreen: r.top >= 0 && r.bottom <= window.innerHeight + 0.5, text: fb.textContent.replace(/\s+/g, " ") }; }); };
     const ok = (p, title) => !!p && p.title === title && p.onScreen;
@@ -988,6 +988,57 @@ async function newTypes(browser, origin) {
     ex = await one("v-u02-x-dito", 3, "plural");
     await page.fill("#answer", "i diti"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Plural drill: a wrong form gives Not quite, with the noun's forms"), ok(p, "Not quite") && /il dito · un dito · le dita/.test(p.text), JSON.stringify(p));
+
+    // A new item's first exercise (from 9.34; a self-graded card before): answered right and wrong on the screen, with the keys
+    const wrongKey = (ex) => String(ex.options.findIndex(o => o !== ex.correct) + 1), rightKey = (ex) => String(ex.options.indexOf(ex.correct) + 1);
+    const explained = () => page.evaluate(() => !!document.querySelector(".fb .why, .fb .facts, .fb table, .fb .conjtable, .fb .preptable"));
+    await page.evaluate(() => { window.__flipDir = progress.settings.flipDir; progress.settings.flipDir = "IT→EN"; });
+    ex = await one("v-tu", 0);
+    await layout(page, L("a new word: Meaning"));
+    check(L("a new word: its first exercise is Meaning, four choices, the Italian shown (Settings: Italian → English)"), ex.typeKey === "meaning" && ex.mode === "options" && ex.options.length === 4 && /\btu\b/.test(ex.prompt), JSON.stringify(ex));
+    await page.keyboard.press(rightKey(ex)); p = await panel();
+    check(L("a new word: the right choice, by its number key, gives Correct with the word's facts"), ok(p, "Correct") && await explained(), JSON.stringify(p));
+    await page.evaluate(() => { progress.settings.flipDir = "EN→IT"; });
+    ex = await one("v-tu", 0);
+    check(L("a new word: English → Italian shows the English and offers the Italian"), ex.typeKey === "meaning" && ex.options.includes("tu") && /you/.test(ex.prompt), JSON.stringify(ex));
+    await page.keyboard.press(wrongKey(ex)); p = await panel();
+    check(L("a new word: a wrong choice gives Not quite, saying what was chosen"), ok(p, "Not quite") && /You chose/.test(p.text), JSON.stringify(p));
+    await page.evaluate(() => { progress.settings.flipDir = window.__flipDir; });
+    ex = await one("v-tu", 1, "meanType");
+    await layout(page, L("What does it mean?"));
+    check(L("What does it mean?: the Italian shown, with a speaker, and an English answer box"), /^tu\s*type its meaning in English/.test(ex.prompt) && !!(await page.$(".prompt-card [data-say]")) && !!(await page.$("#answer")), JSON.stringify(ex));
+    await page.fill("#answer", "you"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("What does it mean?: one of its glosses, with Enter, gives Correct"), ok(p, "Correct"), JSON.stringify(p));
+    await one("v-tu", 1, "meanType"); await page.fill("#answer", "they"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("What does it mean?: a wrong one gives Not quite, with every gloss and Accept my answer"), ok(p, "Not quite") && /you \(informal, singular\)/.test(p.text) && !!(await page.$('.fb [data-act="accept"]')), JSON.stringify(p));
+    ex = await one("s-u02-01", 0);
+    await layout(page, L("a new sentence: Word order"));
+    const tapWords = async (ex, right) => { const used = new Set(), picks = ex.target.map(w => { const i = ex.tokens.findIndex((t, j) => t.n === w && !used.has(j)); used.add(i); return i; }); for (const i of right ? picks : picks.slice(-1)) await tap(page, `[data-pick="${i}"]`); };
+    await tapWords(ex, true); await page.keyboard.press("Enter"); p = await panel();
+    check(L("a new sentence: its first exercise is Word order; the words in order, with Enter, give Correct and the explanation"), ex.mode === "bank" && ex.typeKey === "bank" && ok(p, "Correct") && /zaino starts with z/.test(p.text), JSON.stringify(p));
+    ex = await one("s-u01-02", 0);
+    check(L("a new sentence of two words, its blank without options: the blank, typed"), ex.typeKey === "cloze" && ex.mode === "typed", JSON.stringify(ex));
+    ex = await one("t-u03-z01", 0);
+    await layout(page, L("Build the rewrite"));
+    check(L("Build the rewrite: the sentence and the task, never the English, with the answer's words and two more"), /Io parlo italiano/.test(ex.prompt) && /Change the subject to noi/.test(ex.prompt) && !/We speak Italian/.test(ex.prompt) && ex.tokens.length === ex.target.length + 2, JSON.stringify(ex));
+    await tapWords(ex, true); await page.keyboard.press("Enter"); p = await panel();
+    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation"), ok(p, "Correct") && /We speak Italian/.test(p.text) && /parl- \+ iamo/.test(p.text), JSON.stringify(p));
+    ex = await one("t-u03-z01", 0); await tapWords(ex, false); await tap(page, '[data-act="checkBank"]'); p = await panel();
+    check(L("Build the rewrite: a wrong order gives Not quite, with the right sentence"), ok(p, "Not quite") && /Noi parliamo italiano/.test(p.text), JSON.stringify(p));
+    ex = await one("vb-parlare", 0);
+    await layout(page, L("Pick the form"));
+    check(L("Pick the form: the infinitive, person and tense, the meaning and group, and four forms"), ex.typeKey === "conjugation" && ex.mode === "options" && ex.options.length === 4 && /parlare · \S+ · presente/.test(ex.prompt) && /to speak, to talk · .are/.test(ex.prompt), JSON.stringify(ex));
+    await page.keyboard.press(rightKey(ex)); p = await panel();
+    check(L("Pick the form: the right form gives Correct, with the whole table"), ok(p, "Correct") && /parlo/.test(p.text) && /parlano/.test(p.text) && await explained(), JSON.stringify(p));
+    ex = await one("vb-parlare", 0); await page.keyboard.press(wrongKey(ex)); p = await panel();
+    check(L("Pick the form: a wrong form gives Not quite, saying whose form it is"), ok(p, "Not quite") && /You chose \S+: that is the/.test(p.text), JSON.stringify(p));
+    ex = await one("p-u10-di", 0);
+    await layout(page, L("a new preposition: the merged form"));
+    check(L("a new preposition: di + an article and a noun, four merged forms"), ex.typeKey === "preparticle" && ex.mode === "options" && ex.options.length === 4 && ex.options.every(o => /^d/.test(o)), JSON.stringify(ex));
+    await page.keyboard.press(wrongKey(ex)); p = await panel();
+    check(L("a new preposition: a wrong form gives Not quite, with its reason and the preposition's table"), ok(p, "Not quite") && /You chose \S+: that is di \+/.test(p.text) && await explained(), JSON.stringify(p));
+    ex = await one("p-u10-di", 0); await page.keyboard.press(rightKey(ex)); p = await panel();
+    check(L("a new preposition: the right form gives Correct, with the table"), ok(p, "Correct") && await explained(), JSON.stringify(p));
 
     // Verbs in a sentence (from 9.20): Verb in a sentence and Which tense fits?, each chosen and typed, right and wrong
     const verb = (id, box, key) => page.evaluate(([id, box, key]) => {
@@ -1443,7 +1494,7 @@ async function readAloud(browser, origin) {
     };
     const keep = [progress.settings.fcDir, progress.settings.flipDir], bad = [], typesRead = new Set();
     let n = 0, prompts = 0, panels = 0, listens = 0;
-    for (const [fcDir, flipDir] of [["it-en", "IT→EN"], ["en-it", "EN→IT"]]) {
+    for (const [fcDir, flipDir] of [["it-en", "IT→EN"], ["en-it", "EN→IT"]]) { // flipDir: a new word's Meaning, either way (from 9.34; a flip card's side before)
       progress.settings.fcDir = fcDir; progress.settings.flipDir = flipDir;
       for (const item of Object.values(content.items)) for (const box of [0, 1, 3]) for (let k = 0; k < 2; k++) {
         const ex = makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 0 }); if (!ex) continue;
@@ -1454,7 +1505,6 @@ async function readAloud(browser, origin) {
           if (/^<span class="en">/.test(ex.promptHtml)) bad.push(`${where}: the prompt is English but has a speaker`);
           for (const x of speakable(ex.say)) if (!text(ex.promptHtml).includes(normalize(x))) bad.push(`${where}: reads “${x}”, the prompt shows “${text(ex.promptHtml)}”`);
         }
-        for (const x of speakable(ex.sayBack || "")) if (!text(ex.backHtml).includes(normalize(x))) bad.push(`${where}: the back reads “${x}”, it shows “${text(ex.backHtml)}”`);
         if (ex.listen) { // Listen and type: the one prompt that plays Italian it doesn't show, and it must be the sentence itself
           listens++;
           if (ex.say) bad.push(`${where}: a listening exercise also has the ordinary prompt speaker`);
@@ -1712,6 +1762,21 @@ async function readAloud(browser, origin) {
         return out;
       }, KEYBOARD_TOP);
       check(`Keyboard room: Verb in a sentence and Which tense fits?, typed, keep Don't know and Check within the top ${KEYBOARD_TOP} px on every example sentence (${rv.n})`, rv.n > 100 && !rv.worst.length, rv.worst.slice(0, 5).join("\n"));
+      const rm = await page.evaluate((limit) => { // What does it mean?, on every grammar-unit word (from 9.34: it comes at random, so rarely in the sample above)
+        const out = { n: 0, worst: [] };
+        if (typeof meanTyped !== "function") return out;
+        for (const item of Object.values(content.items)) {
+          if (item.type !== "vocab" || isFlashUnit(item.unit)) continue;
+          const ex = meanTyped({ item, note: "" }, item);
+          session = { kind: "unit", queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
+          S.screen = "session"; S.feedback = null; S.retry = null; render(); window.scrollTo(0, 0);
+          const bottom = Math.max(...[...document.querySelectorAll('[data-act="giveup"], [data-act="check"]')].map(b => b.getBoundingClientRect().bottom));
+          out.n++; if (bottom > limit) out.worst.push(`${item.id} ends at ${Math.round(bottom)} px`);
+        }
+        session = null; S.screen = "home"; render();
+        return out;
+      }, KEYBOARD_TOP);
+      if (rm.n) check(`Keyboard room: What does it mean? keeps Don't know and Check within the top ${KEYBOARD_TOP} px on every grammar-unit word (${rm.n})`, rm.n > 1000 && !rm.worst.length, rm.worst.slice(0, 5).join("\n"));
       check("Keyboard room: the answer box says \"Your answer\" inside it, and keeps it as its label", r.placeholder);
       check("Keyboard room: no script errors", !page.errors.length, page.errors.join("\n"));
       await context.close();

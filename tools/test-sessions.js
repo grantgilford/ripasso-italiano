@@ -25,8 +25,8 @@
        it costs nothing.
     3. Spread: a correct answer that sets the next review at box 3 or above lands within 10% of the interval
        either way, and the dates do spread; boxes 1 and 2, and a wrong answer, keep their exact intervals.
-    4. Tricky items (4 or more lapses, box 3 or below): the next session introduces each again (the flip card
-       or first exercise, with its explanation; from 9.31 a verb tense's New tense card, called Look again,
+    4. Tricky items (4 or more lapses, box 3 or below): the next session introduces each again (its first
+       exercise, with its explanation: from 9.34 never a self-graded card; from 9.31 a verb tense's New tense card, called Look again,
        then its whole table); the introduction leaves the record as it was, and the typed follow-up comes
        later in the session and moves the item as usual; an item with 3 lapses, or at box 4, is not tricky;
        Stats lists up to 15, above the "Practise the most-missed items" button.
@@ -105,8 +105,8 @@ async function open(browser, origin, { seed = true, init = "" } = {}) {
   if (seed) { await page.evaluate(seedProgress); await page.reload(); await page.waitForFunction(ready); }
   return { page, context };
 }
-// In the page: answer the rest of the session right (a flip card "Got it", a table filled), up to the summary.
-const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) { if (!S.feedback) finishAnswer(true, "", ""); continueSession(); } return S.screen; };
+// In the page: answer the rest of the session right (a table filled; a Verbs card read, as its Continue does), up to the summary.
+const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) { if (!S.feedback) { if (current().ex.mode === "vintro") introduced(); else finishAnswer(true, "", ""); } continueSession(); } return S.screen; };
 
 (async () => {
   const server = await serveApp(file);
@@ -329,7 +329,7 @@ const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) {
         const s = buildSession("hard");
         for (const [label, id, box] of cases) {
           const q = s.queue.find(x => x.ex.item.id === id);
-          const want = content.items[id].type === "vocab" ? ["flip", "meaning"] : [makeExercise(content.items[id], Object.assign({}, rec(id), { box: 0 })).typeKey];
+          const want = [makeExercise(content.items[id], Object.assign({}, rec(id), { box: 0 })).typeKey]; // a word: Meaning (from 9.34; or a flip card before)
           if (!q || !q.reintro || !q.ex.showWhy || !want.includes(q.ex.typeKey)) out.intro.push(`${label} (${id}, box ${box}): ${q ? q.ex.typeKey + (q.reintro ? "" : ", not marked") : "missing"}`);
           else if (q.ex.mode === "vintro" && !/^Look again · /.test(q.ex.type)) out.intro.push(`${label}: called “${q.ex.type}”, not Look again`);
         }
@@ -340,9 +340,9 @@ const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) {
         for (let n = 0; S.screen === "session" && n < 80; n++) {
           const q = current(), id = q.ex.item.id, before = JSON.stringify(progress.items[pid(id)]);
           if (!S.feedback) {
-            const card = q.ex.mode === "vintro" && document.querySelector(".card.vintro"); // a verb tense's card is its explanation: Got it moves straight on
+            const card = q.ex.mode === "vintro" && document.querySelector(".card.vintro"); // a verb tense's card is its explanation: Continue moves straight on
             const cardWhy = !!card && card.textContent.includes(TENSE_USE[q.ex.item.tense]) && !!card.querySelector(".conjtable");
-            finishAnswer(true, "", "");
+            if (card) introduced(); else finishAnswer(true, "", ""); // as the card's Continue does (from 9.34: read, not answered)
             const c = cases.find(x => x[1] === id);
             if (c && q.reintro) {
               const teach = q.ex.kind === "recognition" && itemHasProduction(q.ex.item);
@@ -374,7 +374,7 @@ const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) {
         out.fifteen = t.length === 15 && t.every((x, i) => !i || t[i - 1][1] > x[1] || (t[i - 1][1] === x[1] && t[i - 1][2] <= x[2])) && document.querySelectorAll(".group")[[...document.querySelectorAll(".group")].findIndex(g => /Tricky items/.test(g.textContent))].querySelectorAll("tr").length === 15;
         return out;
       });
-      check("a tricky item's next exercise is its introduction (the flip card or first exercise), marked to explain itself", !r.intro.length, r.intro.join("\n"));
+      check("a tricky item's next exercise is its introduction (its first exercise), marked to explain itself", !r.intro.length, r.intro.join("\n"));
       check("an item with 3 lapses, or at box 4, is not tricky", !r.notTricky.length, r.notTricky.join(", "));
       check("the introduction shows the explanation", !r.why.length, r.why.join(", "));
       check("an introduction that isn't typed leaves the record as it was (only seen again)", !r.moved.length, r.moved.join("\n"));

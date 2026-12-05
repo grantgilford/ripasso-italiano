@@ -11,16 +11,20 @@
   Opens the real app in a headless browser (Playwright + Chromium), with Math.random seeded (the seed
   is printed; --seed N runs the same exercises again), builds exercises with the app's own
   makeExercise as a new item (box 0), a half-learned one (boxes 1 and 3) and a learned one (box 5),
-  and answers each the right way by tapping and typing, as a learner would: flip cards, meaning, typed
-  recall, fill in the blank with and without options, word order, translate, grammar questions,
-  transforms, spot the mistake (tap and type), endings, replies, sort, match and flashcards. Each must
-  be marked right, with the right answer among the options offered. Listen and type needs a voice, so
-  it isn't built here; tools/test-ui.js covers it.
+  and answers each the right way by tapping and typing, as a learner would: meaning (chosen and, from
+  9.34, typed), typed recall, fill in the blank with and without options, word order, translate,
+  grammar questions, transforms (built from tiles and typed), conjugations (chosen and typed), the
+  merged prepositions (chosen and typed), spot the mistake (tap and type), endings, replies, sort, match
+  and flashcards. Each must be marked right, with the right answer among the options offered. Listen and
+  type needs a voice, so it isn't built here; tools/test-ui.js covers it. From 9.34 no exercise is a
+  self-graded card: one with Show answer, Got it or Missed is a failure (tools/lib/answer.js), and a new
+  word, sentence, rewrite, verb or preposition's first exercise must explain itself after a right answer
+  too.
 
   Then, once for each kind of exercise in each unit (from 9.27), the same exercise is answered wrong
-  through the screen: a wrong option tapped, nonsense typed, a card marked Missed, the wrong word
-  tapped, the words sorted and matched wrongly. It must be marked wrong, the panel must say "Not
-  quite" (a card: "Marked as missed"), show the right answer, and explain it.
+  through the screen: a wrong option tapped, nonsense typed, the wrong word tapped, the words sorted
+  and matched wrongly. It must be marked wrong, the panel must say "Not quite", show the right answer,
+  and explain it.
 
   Which exercises:
     u19 u17 …      every item of the units named (and any ids listed with --ids), at each box,
@@ -84,9 +88,9 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
     const BOXES = [0, 1, 3, 5], st = window.__plan = { n: 0, kinds: {}, done: {}, none: [] };
     const show = (ex, unit) => {
       session = { kind: "unit", unitId: unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
-      S.screen = "session"; S.feedback = null; S.revealed = false; S.picked = null; S.bankPicked = []; S.retry = null; S.flagOpen = false; resetExState(); render();
+      S.screen = "session"; S.feedback = null; S.picked = null; S.bankPicked = []; S.retry = null; S.flagOpen = false; resetExState(); render();
     };
-    const kindOf = (ex) => ex.typeKey + (ex.mode === "typed" || ex.typeKey === "intro" || ex.typeKey === "flip" ? "" : " (" + ex.mode + ")") + (ex.typeKey === "flashcard" ? (ex.english ? " (to English)" : " (to Italian)") : "") + (ex.mode === "spot" ? (ex.fix ? ", typed" : "") + (ex.at < 0 ? ", no mistake" : "") : "");
+    const kindOf = (ex) => ex.typeKey + (ex.mode === "typed" ? "" : " (" + ex.mode + ")") + (ex.typeKey === "flashcard" ? (ex.english ? " (to English)" : " (to Italian)") : "") + (ex.mode === "spot" ? (ex.fix ? ", typed" : "") + (ex.at < 0 ? ", no mistake" : "") : "");
     function* every(ids) { // every item, box and repeat
       for (const id of ids) for (const box of BOXES) for (let k = 0; k < REPEATS; k++) yield [id, box, null];
     }
@@ -116,7 +120,7 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
         st.kinds[ex.typeKey] = (st.kinds[ex.typeKey] || 0) + 1;
         const first = !st.done[unit + "|" + kind]; st.done[unit + "|" + kind] = true;
         st.ex = ex; show(ex, unit);
-        return { id, box, unit, kind, typeKey: ex.typeKey, wrongToo: first };
+        return { id, box, unit, kind, type: isFlashUnit(unit) ? "card" : it.type, typeKey: ex.typeKey, wrongToo: first }; // a vocab pack's card isn't a grammar-unit word
       }
     };
     st.again = () => { const ex = st.ex; delete ex.picked; delete ex.lastSel; delete ex.lastCells; delete ex.lastSlips; show(ex, ex.item.unit); }; // the same exercise once more, to answer wrong
@@ -135,14 +139,14 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
     let shown;
     if (ex.mode === "sort") shown = [...document.querySelectorAll(".sortrow")].every(r => r.querySelectorAll("button.right").length === 1);
     else if (ex.mode === "match") shown = ex.item.pairs.every(p => line.includes(key(p[1])));
-    else if (ex.mode === "flip") shown = !!S.revealed && answers.some(a => all.includes(a)) || !!ex.backHtml;
     else if (ex.mode === "options") shown = !!document.querySelector("[data-opt].right") && answers.some(a => line.includes(a));
     else shown = answers.some(a => line.includes(a));
     return { bad: fb.classList.contains("bad"), title: (fb.querySelector(".fb-title") || {}).textContent || "", shown, line: (fb.querySelector(".fb-answer") || {}).textContent || "",
       why: fb.querySelectorAll(".why").length, facts: fb.querySelectorAll(".facts").length, table: fb.querySelectorAll("table, .conjtable, .preptable").length, rule: fb.querySelectorAll(".fb-rule").length, mean: fb.querySelectorAll(".mean").length, ctx: fb.querySelectorAll(".fb-ctx").length };
   });
 
-  const bad = [], badWrong = [], kindsWrong = {}, noWhy = {};
+  const bad = [], badWrong = [], kindsWrong = {}, noWhy = {}, firstQuiet = [];
+  const REPLACED = ["vocab", "sentence", "transform", "verb", "prep"]; // item types whose first exercise was a self-graded card until 9.34
   let answered = 0, wrongDone = 0;
   for (;;) {
     const job = await page.evaluate(() => window.__plan.next());
@@ -153,15 +157,19 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
     if (r.problem) { bad.push(r.problem); continue; }
     answered++;
     if (!r.done.fb.ok) bad.push(`${tag}, ${r.done.typeKey}: answered “${r.done.correct}”, the right answer, but marked wrong`);
+    else if (job.box === 0 && REPLACED.includes(job.type)) { // a new item's first exercise explains itself, right or wrong (the explain setting is "wrong")
+      const p = await panel();
+      if (p.none || !(p.why || p.facts || p.table)) firstQuiet.push(`${tag}, ${job.kind}: answered right as a new item, and the panel explains nothing`);
+    }
     if (!job.wrongToo) continue;
     // the same exercise, answered wrong
     await page.evaluate(() => window.__plan.again());
     const w = await answer(false, tag);
     if (w.problem) { badWrong.push(w.problem + " (answering wrong)"); continue; }
     wrongDone++; kindsWrong[job.kind] = (kindsWrong[job.kind] || 0) + 1;
-    const p = await panel(), flip = w.done.mode === "flip";
+    const p = await panel();
     if (w.done.fb.ok) badWrong.push(`${tag}, ${job.kind}: a wrong answer (“${w.done.fb.given}”) was marked right`);
-    else if (p.none || !p.bad || p.title !== (flip ? "Marked as missed" : "Not quite")) badWrong.push(`${tag}, ${job.kind}: after a wrong answer the panel says “${p.title || "nothing"}”, not “${flip ? "Marked as missed" : "Not quite"}”`);
+    else if (p.none || !p.bad || p.title !== "Not quite") badWrong.push(`${tag}, ${job.kind}: after a wrong answer the panel says “${p.title || "nothing"}”, not “Not quite”`);
     else if (!p.shown) badWrong.push(`${tag}, ${job.kind}: after a wrong answer the right answer isn't shown (the panel has “${p.line}”)`);
     if (!p.none && !(p.why || p.facts || p.table || p.rule || p.mean || p.ctx)) (noWhy[job.kind] = noWhy[job.kind] || []).push(tag);
   }
@@ -176,9 +184,10 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
   T.check("every wrong answer is marked wrong, with “Not quite” and the right answer shown", !badWrong.length, few(badWrong));
   const unexplained = Object.entries(noWhy).map(([k, tags]) => `${k}: nothing explains the answer (${tags.slice(0, 3).join("; ")}${tags.length > 3 ? "; …" : ""})`);
   T.check("after a wrong answer the panel explains it (a reason, the word's facts, a table, its meaning, a sentence or Read the rule)", !unexplained.length, few(unexplained));
+  T.check("a new word, sentence, rewrite, verb or preposition's first exercise explains itself after a right answer (from 9.34)", !firstQuiet.length, few(firstQuiet));
   T.check("exercises were answered", answered > 0 && wrongDone > 0, `${answered} right, ${wrongDone} wrong`);
   if (SAMPLE && SHARDS === 1) {
-    const WANT = ["intro", "flip", "meaning", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "clock", "transform", "preparticle", "number", "spot", "sort", "match", "reply", "endings", "grammar", "flashcard"];
+    const WANT = ["meaning", "meanType", "transformBank", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "clock", "transform", "preparticle", "number", "spot", "sort", "match", "reply", "endings", "grammar", "flashcard"];
     T.check("every kind of exercise but Listen and type is answered", WANT.every(k => st.kinds[k]), "never built: " + WANT.filter(k => !st.kinds[k]).join(", "));
   }
   T.check("no script errors", !errors.length, errors.slice(0, 5).join("\n"));

@@ -69,7 +69,7 @@ const tally = (from) => console.log(`  ${T.total - from} checks`);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const show = (x) => JSON.stringify(x);
 
-const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? null : verbWhy, agreementDrill, explainFor, Store, vgId, "
+const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? null : verbWhy, agreementDrill, explainFor, Store, vgId, meanTyped: typeof meanTyped === 'undefined' ? null : meanTyped, "
   + "spStart: typeof spStart === 'undefined' ? null : spStart, spCheck: typeof spCheck === 'undefined' ? null : spCheck, spNextForm: typeof spNextForm === 'undefined' ? null : spNextForm, "
   + "spTick: typeof spTick === 'undefined' ? null : spTick, spAbort: typeof spAbort === 'undefined' ? null : spAbort, spPool: typeof spPool === 'undefined' ? null : spPool, spPick: typeof spPick === 'undefined' ? null : spPick, "
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
@@ -538,7 +538,7 @@ function checkerChecks() {
   /* Through answerTyped, for each kind of typed exercise: is a one-letter slip forgiven? Written by hand, kind by kind. */
   section("3b. A one-letter slip, kind by kind, through answerTyped");
   const from2 = T.total;
-  const FORGIVES = { flashcard: true, recall: true, translate: true, reply: true, listen: true,
+  const FORGIVES = { flashcard: true, recall: true, translate: true, reply: true, listen: true, meanType: true, // What does it mean? (9.34): the flashcards' rules
     conjugation: false, cloze: false, clock: false, transform: false, preparticle: false, number: false, plural: false, agreement: false, article: false, spot: false,
     vmeaning: false, vswitch: false, vinf: false, vspot: false, vctx: false, vfit: false };
   // a slip the typo rule would forgive: one letter doubled or dropped inside a word of five letters or more, found by trying
@@ -561,7 +561,7 @@ function checkerChecks() {
   for (const item of pool) for (const box of [1, 2, 3, 5]) {
     if (item.type === "vtense") for (const t of app.VG_TENSES) { const x = content.items[app.vgId(item.it, t)]; if (x) p.items[app.pid(x.id)] = { box: 3, due: T0 + DAY, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 1, lastRight: 0 }; }
     const ex = app.makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
-    if (!ex || ex.mode !== "typed" || !(ex.typeKey in FORGIVES) && ex.typeKey !== "intro") continue;
+    if (!ex || ex.mode !== "typed" || !(ex.typeKey in FORGIVES)) continue;
     if ((seenKinds[ex.typeKey] || 0) >= 25) continue;
     const base = { english: !!ex.english, numWords: !!ex.numWords, itemId: item.id };
     const typed = slipOf(ex, base); if (!typed) continue;
@@ -570,6 +570,15 @@ function checkerChecks() {
     if (forgiven !== FORGIVES[ex.typeKey] || (forgiven && !/^Check the spelling/.test(fb.note || ""))) wrongly.push(`${ex.typeKey} (${item.id}): “${typed}” for “${app.arr(ex.accepted)[0]}” was ${forgiven ? "accepted" + (fb.note ? " (" + fb.note + ")" : "") : "refused"}`);
     delete p.items[app.pid(item.id)];
   }
+  // What does it mean? (from 9.34) comes at random only now and then, so each sampled grammar-unit word is asked it directly
+  if (app.meanTyped) for (const item of pool) {
+    if (item.type !== "vocab" || app.isFlashUnit(item.unit) || (seenKinds.meanType || 0) >= 25) continue;
+    const ex = app.meanTyped({ item, note: "" }, item), base = { english: true, numWords: true, itemId: item.id };
+    const typed = slipOf(ex, base); if (!typed) continue;
+    seenKinds.meanType = (seenKinds.meanType || 0) + 1;
+    const fb = app.answer(ex, typed);
+    if (!fb.ok || !/^Check the spelling/.test(fb.note || "")) wrongly.push(`meanType (${item.id}): “${typed}” for “${app.arr(ex.accepted)[0]}” was ${fb.ok ? "accepted (" + fb.note + ")" : "refused"}`);
+  } else delete FORGIVES.meanType; // a version before 9.34
   const typedKinds = Object.keys(FORGIVES).filter(k => k !== "spot" && k !== "article"); // a mistake's fix and an article are too short for a slip (five letters at least)
   check("spot the mistake and the article never forgive a slip either (their exercises are built with typos off)", pool.concat(content.byUnit.u01).every(item => [2, 3].every(box => { const ex = app.makeExercise(item, { box }); return !ex || !["spot", "article"].includes(ex.typeKey) || !ex.typos; })));
   check("a slip was tried on every kind of typed exercise", typedKinds.every(k => seenKinds[k] >= 3), "too few of: " + typedKinds.filter(k => !(seenKinds[k] >= 3)).map(k => `${k} (${seenKinds[k] || 0})`).join(", "));

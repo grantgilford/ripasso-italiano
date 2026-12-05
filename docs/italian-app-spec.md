@@ -57,7 +57,7 @@ Within any session, a missed exercise is repeated at the end of the session unti
 
 | # | Type | Kind | Generated from | Prompt → answer | Phase |
 |---|---|---|---|---|---|
-| 1 | Flip card | Recognition | vocab | Shows IT (or EN), tap to reveal, self-grade "Missed / Got it" | v1 |
+| 1 | Flip card | Recognition | vocab | Shows IT (or EN), tap to reveal, self-grade "Missed / Got it" (retired in 9.34: every exercise is now checked by the app; see `docs/exercise-types.md`, No self-graded exercises) | v1 |
 | 2 | Multiple choice: meaning | Recognition | vocab | IT word → pick EN (4 options), or EN → pick IT | v1 |
 | 3 | Typed recall | Production | vocab | EN → type IT (with article for nouns) | v1 |
 | 4 | Article drill | Production or recognition | vocab (nouns) | `___ zaino` → type or pick `lo`. Covers definite, indefinite, and plural articles | v1 |
@@ -105,7 +105,7 @@ Leitner-style boxes, tracked **per item**.
 
 From v9.5, a correct answer that sets the next review at box 3 or above moves it by a random amount, up to 10% of the interval either way (a 7-day review comes back between 6.3 and 7.7 days later), so items learned together drift apart instead of all falling due on the same day. Boxes 1 and 2, and the 10 minutes after a wrong answer, are exact.
 
-A correct answer moves the item up one box. A wrong answer moves it down two boxes, to a minimum of box 1, and logs a lapse. A self-graded "Missed" on a flip card counts as wrong. An item in box 5 or higher counts as **learned** for stats and unit progress.
+A correct answer moves the item up one box. A wrong answer moves it down two boxes, to a minimum of box 1, and logs a lapse. A self-graded "Missed" on a flip card counts as wrong (self-graded flip cards were retired in 9.34: every answer is now checked by the app). An item in box 5 or higher counts as **learned** for stats and unit progress.
 
 Per-item record: `{ box, due, lapses, lastSeen, lastWrong, seenCount }`.
 
@@ -199,7 +199,7 @@ Recorded audio, speech recognition, images, animations, sound effects, accounts,
 | Question | Draft default |
 |---|---|
 | Which Collins chapter and Duolingo unit are you on now? | Start at unit 1 |
-| Keep self-graded flip cards, or typed answers only? | Keep flip cards for introducing new words only |
+| Keep self-graded flip cards, or typed answers only? | Keep flip cards for introducing new words only (from 9.34, neither: a new word starts with a meaning choice the app checks) |
 | Accents strict or lenient? | Lenient, with a note |
 | Daily goal and new words per day? | 30 XP, 10 new items |
 | Main device: phone or laptop? | Phone |

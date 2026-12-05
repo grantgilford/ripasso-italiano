@@ -23,10 +23,10 @@
        as whole words, accents ignored, and every sentence offered does.
     4. Meanings (from 9.16). Every exercise of every item (the grammar units, the vocab packs and the Verbs section,
        new to learned, with the Verbs section's other tenses started) either shows the item's English in its prompt
-       (or on a flip card's back), asks for the English, or carries a meaning for the answer panel (ex.meaning) that
-       gives the item's own English: the verb of a conjugation, Which verb?, Which person?, Which tense? and Change
+       (Pick the form, from 9.34, as a hint), asks for the English, or carries a meaning for the answer panel
+       (ex.meaning) that gives the item's own English: the verb of a typed conjugation, Which verb?, Which person?, Which tense? and Change
        the tense, the noun of an article or plural drill, the adjective and noun of an agreement drill, the preposition
-       and noun of a merged form, the English of Listen and type, of a transform's answer and of a reply's line. Only
+       and noun of a merged form, the English of Listen and type, of a transform's answer (typed, or from 9.34 built from tiles) and of a reply's line. Only
        rule questions, sort, match, numbers and clock times have none, and none of those shows a lone Italian word.
        From 9.20 also Verb in a sentence and Which tense fits?, which give the verb's meaning.
     4b. Verbs in a sentence (from 9.20). For every example sentence (VERB_SENTENCES), with every tense started: Verb in
@@ -252,7 +252,7 @@ function nodeChecks() {
     for (const it of Object.values(content.items)) if (it.type === "vtense") progress.items[app.pid(it.id)] = { box: 1, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }; // every tense started: Change the tense and Which tense? can be built
     app.setListen(() => true);
     const NONE = new Set(["grammar", "sort", "match", "number", "clock"]); // a rule question, a sorting or matching of several words, a number or a time: no one English to give
-    const MEANT = new Set(["conjugation", "article", "plural", "agreement", "preparticle", "listen", "transform", "reply", "vswitch", "vinf", "vtenseid", "vperson"].concat(app.verbSentences ? ["vctx", "vfit"] : []));
+    const MEANT = new Set(["conjugation", "article", "plural", "agreement", "preparticle", "listen", "transform", "transformBank", "reply", "vswitch", "vinf", "vtenseid", "vperson"].concat(app.verbSentences ? ["vctx", "vfit"] : []));
     const plain = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
     const bad = [], kinds = {}, missing = [];
     let n = 0, s = 7;
@@ -262,23 +262,23 @@ function nodeChecks() {
       if (!ex) continue;
       n++;
       const ens = arr(item.en).map(String).concat(item.lineEn ? [item.lineEn] : []);
-      const shows = ens.some(e => ex.promptHtml.includes(app.esc(e)) || (ex.backHtml || "").includes(app.esc(e)) || (ex.introHtml || "").includes(app.esc(e)));
+      const shows = ens.some(e => ex.promptHtml.includes(app.esc(e)) || (ex.introHtml || "").includes(app.esc(e)));
       const asks = !!ex.english || (ex.correct != null && arr(item.en).includes(ex.correct));
-      const k2 = ex.typeKey + (ex.mode === "flip" ? " (flip)" : "");
+      const k2 = ex.typeKey + (ex.typeKey === "conjugation" && ex.mode === "options" ? " (options)" : ""); // Pick the form (9.34) shows the verb's English in its prompt
       kinds[k2] = kinds[k2] || { n: 0, meaning: 0 }; kinds[k2].n++;
       if (ex.meaning) {
         kinds[k2].meaning++;
         // the meaning gives the item's own English: all its glosses (enList), or a sentence's English, or a reply line's
-        const m = plain(ex.meaning), own = item.type === "reply" ? [item.lineEn] : ["listen", "transform"].includes(ex.typeKey) ? [arr(item.en)[0]] : [app.enList(item).join(", ")];
+        const m = plain(ex.meaning), own = item.type === "reply" ? [item.lineEn] : ["listen", "transform", "transformBank"].includes(ex.typeKey) ? [arr(item.en)[0]] : [app.enList(item).join(", ")];
         if (!own.every(e => e && m.includes(plain(app.esc(e))))) bad.push(`${item.id} (${ex.typeKey}): the meaning “${m}” isn't its own English (${own.join(" | ")})`);
         if (plain(ex.promptHtml).includes(m)) bad.push(`${item.id} (${ex.typeKey}): the meaning is in the prompt already`);
-      } else if (MEANT.has(ex.typeKey) || !(shows || asks || NONE.has(ex.typeKey))) missing.push(`${item.id} (${ex.type}, box ${box}): “${plain(ex.promptHtml).trim().slice(0, 60)}” shows Italian with no English, before or after the answer`);
+      } else if (MEANT.has(k2) || !(shows || asks || NONE.has(ex.typeKey))) missing.push(`${item.id} (${ex.type}, box ${box}): “${plain(ex.promptHtml).trim().slice(0, 60)}” shows Italian with no English, before or after the answer`);
     }
     progress.items = saved;
     const counted = Object.entries(kinds).filter(([, v]) => v.meaning).map(([k, v]) => `${k} ${v.meaning}`).join(", ");
     check(`every exercise shows its English, asks for it, or gives it in the answer panel (${n} exercises; with a meaning: ${counted})`, n > 100000 && !missing.length, [...new Set(missing)].slice(0, 10).join("\n"));
     check("every meaning is the item's own English (its glosses, a sentence's English, a reply line's), and none repeats the prompt", !bad.length, [...new Set(bad)].slice(0, 10).join("\n"));
-    check(`all ${MEANT.size === 14 ? "fourteen" : "twelve"} kinds that need one give a meaning`, [...MEANT].every(k => kinds[k] && kinds[k].meaning === kinds[k].n), JSON.stringify(Object.fromEntries([...MEANT].map(k => [k, kinds[k]]))));
+    check(`all ${({ 13: "thirteen", 15: "fifteen" })[MEANT.size] || MEANT.size} kinds that need one give a meaning`, [...MEANT].every(k => kinds[k] && kinds[k].meaning === kinds[k].n), JSON.stringify(Object.fromEntries([...MEANT].map(k => [k, kinds[k]]))));
   }
 
   /* 4c. Which preposition? (from 9.33): every example of every verb's takes, chosen and typed */
@@ -382,7 +382,7 @@ const INIT = `(() => {
 // In the page: a session of one exercise, as the item test makes one.
 const ONE = ([ex]) => {
   session = { kind: "unit", unitId: ex.item.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
-  S.screen = "session"; S.feedback = null; S.revealed = false; S.picked = null; S.bankPicked = []; S.retry = null; resetExState(); render();
+  S.screen = "session"; S.feedback = null; S.picked = null; S.bankPicked = []; S.retry = null; resetExState(); render();
 };
 
 async function browserChecks(browser, origin) {
@@ -581,7 +581,7 @@ async function browserChecks(browser, origin) {
     for (let k = 0; k < 200 && !(ex && ex.typeKey === typeKey); k++) ex = makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
     if (!ex || ex.typeKey !== typeKey) return null;
     session = { kind: "unit", unitId: item.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
-    S.screen = "session"; S.feedback = null; S.revealed = false; S.picked = null; S.retry = null; resetExState(); render();
+    S.screen = "session"; S.feedback = null; S.picked = null; S.retry = null; resetExState(); render();
     const tmp = document.createElement("div"); tmp.innerHTML = ex.meaning || "";
     return { right: ex.mode === "options" ? ex.correct : arr(ex.accepted)[0], meaning: tmp.textContent, prompt: document.querySelector(".prompt").textContent, mode: ex.mode };
   }, [id, typeKey, box]);
