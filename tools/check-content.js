@@ -61,7 +61,7 @@ const srcTags = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]
 for (const s of srcTags) if (!/^https:\/\/cdnjs\.cloudflare\.com\//.test(s)) problem("Structure", `script loaded from outside cdnjs: ${s}`);
 
 /* ---------- 2. load the content (and a few of the app's own helpers) ---------- */
-const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin";
+const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, passatoRemoto, PASSATO_REMOTO: typeof PASSATO_REMOTO === 'undefined' ? null : PASSATO_REMOTO, PR_COUNT, PR_EXTRA, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
 const appVersion = (code.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 let app;
 try { app = loadApp(exportsExpr, { html }); } // stops with a message if the boot section is missing
@@ -463,6 +463,270 @@ for (const v of VERB_GYM) {
   });
 }
 
+// (a0) The compound tenses (from 9.33): the app builds them (compoundForms, the one copy) from a verb's auxiliary, participle
+// and pronouns and the auxiliaries' own tables. Built for the passato prossimo, it must give every verb's own table in
+// VERB_GYM exactly, which proves the method on all 500 verbs; and for 15 verbs every form of the five compound tenses must
+// equal the tables below, written out by hand (andarsene, farcela and metterci among them, with their fixed pronouns).
+const COMPOUND_BY_HAND = { // trapassato prossimo | futuro anteriore | condizionale passato | congiuntivo passato | congiuntivo trapassato
+  essere: ["ero stato/a, eri stato/a, era stato/a, eravamo stati/e, eravate stati/e, erano stati/e",
+    "sarò stato/a, sarai stato/a, sarà stato/a, saremo stati/e, sarete stati/e, saranno stati/e",
+    "sarei stato/a, saresti stato/a, sarebbe stato/a, saremmo stati/e, sareste stati/e, sarebbero stati/e",
+    "sia stato/a, sia stato/a, sia stato/a, siamo stati/e, siate stati/e, siano stati/e",
+    "fossi stato/a, fossi stato/a, fosse stato/a, fossimo stati/e, foste stati/e, fossero stati/e"],
+  avere: ["avevo avuto, avevi avuto, aveva avuto, avevamo avuto, avevate avuto, avevano avuto",
+    "avrò avuto, avrai avuto, avrà avuto, avremo avuto, avrete avuto, avranno avuto",
+    "avrei avuto, avresti avuto, avrebbe avuto, avremmo avuto, avreste avuto, avrebbero avuto",
+    "abbia avuto, abbia avuto, abbia avuto, abbiamo avuto, abbiate avuto, abbiano avuto",
+    "avessi avuto, avessi avuto, avesse avuto, avessimo avuto, aveste avuto, avessero avuto"],
+  andare: ["ero andato/a, eri andato/a, era andato/a, eravamo andati/e, eravate andati/e, erano andati/e",
+    "sarò andato/a, sarai andato/a, sarà andato/a, saremo andati/e, sarete andati/e, saranno andati/e",
+    "sarei andato/a, saresti andato/a, sarebbe andato/a, saremmo andati/e, sareste andati/e, sarebbero andati/e",
+    "sia andato/a, sia andato/a, sia andato/a, siamo andati/e, siate andati/e, siano andati/e",
+    "fossi andato/a, fossi andato/a, fosse andato/a, fossimo andati/e, foste andati/e, fossero andati/e"],
+  venire: ["ero venuto/a, eri venuto/a, era venuto/a, eravamo venuti/e, eravate venuti/e, erano venuti/e",
+    "sarò venuto/a, sarai venuto/a, sarà venuto/a, saremo venuti/e, sarete venuti/e, saranno venuti/e",
+    "sarei venuto/a, saresti venuto/a, sarebbe venuto/a, saremmo venuti/e, sareste venuti/e, sarebbero venuti/e",
+    "sia venuto/a, sia venuto/a, sia venuto/a, siamo venuti/e, siate venuti/e, siano venuti/e",
+    "fossi venuto/a, fossi venuto/a, fosse venuto/a, fossimo venuti/e, foste venuti/e, fossero venuti/e"],
+  fare: ["avevo fatto, avevi fatto, aveva fatto, avevamo fatto, avevate fatto, avevano fatto",
+    "avrò fatto, avrai fatto, avrà fatto, avremo fatto, avrete fatto, avranno fatto",
+    "avrei fatto, avresti fatto, avrebbe fatto, avremmo fatto, avreste fatto, avrebbero fatto",
+    "abbia fatto, abbia fatto, abbia fatto, abbiamo fatto, abbiate fatto, abbiano fatto",
+    "avessi fatto, avessi fatto, avesse fatto, avessimo fatto, aveste fatto, avessero fatto"],
+  alzarsi: ["mi ero alzato/a, ti eri alzato/a, si era alzato/a, ci eravamo alzati/e, vi eravate alzati/e, si erano alzati/e",
+    "mi sarò alzato/a, ti sarai alzato/a, si sarà alzato/a, ci saremo alzati/e, vi sarete alzati/e, si saranno alzati/e",
+    "mi sarei alzato/a, ti saresti alzato/a, si sarebbe alzato/a, ci saremmo alzati/e, vi sareste alzati/e, si sarebbero alzati/e",
+    "mi sia alzato/a, ti sia alzato/a, si sia alzato/a, ci siamo alzati/e, vi siate alzati/e, si siano alzati/e",
+    "mi fossi alzato/a, ti fossi alzato/a, si fosse alzato/a, ci fossimo alzati/e, vi foste alzati/e, si fossero alzati/e"],
+  andarsene: ["me n'ero andato/a, te n'eri andato/a, se n'era andato/a, ce n'eravamo andati/e, ve n'eravate andati/e, se n'erano andati/e",
+    "me ne sarò andato/a, te ne sarai andato/a, se ne sarà andato/a, ce ne saremo andati/e, ve ne sarete andati/e, se ne saranno andati/e",
+    "me ne sarei andato/a, te ne saresti andato/a, se ne sarebbe andato/a, ce ne saremmo andati/e, ve ne sareste andati/e, se ne sarebbero andati/e",
+    "me ne sia andato/a, te ne sia andato/a, se ne sia andato/a, ce ne siamo andati/e, ve ne siate andati/e, se ne siano andati/e",
+    "me ne fossi andato/a, te ne fossi andato/a, se ne fosse andato/a, ce ne fossimo andati/e, ve ne foste andati/e, se ne fossero andati/e"],
+  farcela: ["ce l'avevo fatta, ce l'avevi fatta, ce l'aveva fatta, ce l'avevamo fatta, ce l'avevate fatta, ce l'avevano fatta",
+    "ce l'avrò fatta, ce l'avrai fatta, ce l'avrà fatta, ce l'avremo fatta, ce l'avrete fatta, ce l'avranno fatta",
+    "ce l'avrei fatta, ce l'avresti fatta, ce l'avrebbe fatta, ce l'avremmo fatta, ce l'avreste fatta, ce l'avrebbero fatta",
+    "ce l'abbia fatta, ce l'abbia fatta, ce l'abbia fatta, ce l'abbiamo fatta, ce l'abbiate fatta, ce l'abbiano fatta",
+    "ce l'avessi fatta, ce l'avessi fatta, ce l'avesse fatta, ce l'avessimo fatta, ce l'aveste fatta, ce l'avessero fatta"],
+  metterci: ["ci avevo messo, ci avevi messo, ci aveva messo, ci avevamo messo, ci avevate messo, ci avevano messo",
+    "ci avrò messo, ci avrai messo, ci avrà messo, ci avremo messo, ci avrete messo, ci avranno messo",
+    "ci avrei messo, ci avresti messo, ci avrebbe messo, ci avremmo messo, ci avreste messo, ci avrebbero messo",
+    "ci abbia messo, ci abbia messo, ci abbia messo, ci abbiamo messo, ci abbiate messo, ci abbiano messo",
+    "ci avessi messo, ci avessi messo, ci avesse messo, ci avessimo messo, ci aveste messo, ci avessero messo"],
+  finire: ["avevo finito, avevi finito, aveva finito, avevamo finito, avevate finito, avevano finito",
+    "avrò finito, avrai finito, avrà finito, avremo finito, avrete finito, avranno finito",
+    "avrei finito, avresti finito, avrebbe finito, avremmo finito, avreste finito, avrebbero finito",
+    "abbia finito, abbia finito, abbia finito, abbiamo finito, abbiate finito, abbiano finito",
+    "avessi finito, avessi finito, avesse finito, avessimo finito, aveste finito, avessero finito"],
+  passare: ["avevo passato, avevi passato, aveva passato, avevamo passato, avevate passato, avevano passato",
+    "avrò passato, avrai passato, avrà passato, avremo passato, avrete passato, avranno passato",
+    "avrei passato, avresti passato, avrebbe passato, avremmo passato, avreste passato, avrebbero passato",
+    "abbia passato, abbia passato, abbia passato, abbiamo passato, abbiate passato, abbiano passato",
+    "avessi passato, avessi passato, avesse passato, avessimo passato, aveste passato, avessero passato"],
+  nascere: ["ero nato/a, eri nato/a, era nato/a, eravamo nati/e, eravate nati/e, erano nati/e",
+    "sarò nato/a, sarai nato/a, sarà nato/a, saremo nati/e, sarete nati/e, saranno nati/e",
+    "sarei nato/a, saresti nato/a, sarebbe nato/a, saremmo nati/e, sareste nati/e, sarebbero nati/e",
+    "sia nato/a, sia nato/a, sia nato/a, siamo nati/e, siate nati/e, siano nati/e",
+    "fossi nato/a, fossi nato/a, fosse nato/a, fossimo nati/e, foste nati/e, fossero nati/e"],
+  piacere: ["ero piaciuto/a, eri piaciuto/a, era piaciuto/a, eravamo piaciuti/e, eravate piaciuti/e, erano piaciuti/e",
+    "sarò piaciuto/a, sarai piaciuto/a, sarà piaciuto/a, saremo piaciuti/e, sarete piaciuti/e, saranno piaciuti/e",
+    "sarei piaciuto/a, saresti piaciuto/a, sarebbe piaciuto/a, saremmo piaciuti/e, sareste piaciuti/e, sarebbero piaciuti/e",
+    "sia piaciuto/a, sia piaciuto/a, sia piaciuto/a, siamo piaciuti/e, siate piaciuti/e, siano piaciuti/e",
+    "fossi piaciuto/a, fossi piaciuto/a, fosse piaciuto/a, fossimo piaciuti/e, foste piaciuti/e, fossero piaciuti/e"],
+  morire: ["ero morto/a, eri morto/a, era morto/a, eravamo morti/e, eravate morti/e, erano morti/e",
+    "sarò morto/a, sarai morto/a, sarà morto/a, saremo morti/e, sarete morti/e, saranno morti/e",
+    "sarei morto/a, saresti morto/a, sarebbe morto/a, saremmo morti/e, sareste morti/e, sarebbero morti/e",
+    "sia morto/a, sia morto/a, sia morto/a, siamo morti/e, siate morti/e, siano morti/e",
+    "fossi morto/a, fossi morto/a, fosse morto/a, fossimo morti/e, foste morti/e, fossero morti/e"],
+  potere: ["avevo potuto, avevi potuto, aveva potuto, avevamo potuto, avevate potuto, avevano potuto",
+    "avrò potuto, avrai potuto, avrà potuto, avremo potuto, avrete potuto, avranno potuto",
+    "avrei potuto, avresti potuto, avrebbe potuto, avremmo potuto, avreste potuto, avrebbero potuto",
+    "abbia potuto, abbia potuto, abbia potuto, abbiamo potuto, abbiate potuto, abbiano potuto",
+    "avessi potuto, avessi potuto, avesse potuto, avessimo potuto, aveste potuto, avessero potuto"],
+};
+{
+  for (const v of VERB_GYM) {
+    count("verbs whose passato prossimo compoundForms rebuilds");
+    const got = app.compoundForms(v, "passato_prossimo");
+    if (!got || got.join(", ") !== v.f[1].join(", ")) problem("Compound tenses: compoundForms disagrees with the Verbs section", `${v.it} passato prossimo: built “${(got || []).join(", ")}”, the table has “${v.f[1].join(", ")}”`);
+  }
+  for (const [inf, rows] of Object.entries(COMPOUND_BY_HAND)) {
+    if (!vg[inf]) { problem("Compound tenses written by hand", `${inf} is not in VERB_GYM`); continue; }
+    app.COMPOUND_TENSES.forEach((t, k) => {
+      const want = rows[k].split(", "), got = app.compoundForms(vg[inf], t) || [];
+      want.forEach((w, p) => { count("compound forms checked against the hand-written tables"); if (got[p] !== w) problem("Compound tenses: compoundForms disagrees with the hand-written tables", `${inf} ${t.replace(/_/g, " ")} ${P6[p]}: built “${got[p]}”, by hand “${w}”`); });
+    });
+  }
+  if (Object.keys(COMPOUND_BY_HAND).length !== 15) problem("Compound tenses written by hand", `expected 15 verbs, found ${Object.keys(COMPOUND_BY_HAND).length}`);
+  // the units' compound tables (the tenses unit's trapassato, the compound tenses unit's three, the subjunctive unit's
+  // congiuntivo passato) must agree with what the Verbs section builds for the same verb
+  for (const it of allItems.filter(i => i.type === "verb" && vg[i.it])) for (const t of app.COMPOUND_TENSES) {
+    const forms = it.forms && it.forms[t]; if (!Array.isArray(forms)) continue;
+    const got = app.compoundForms(vg[it.it], t);
+    forms.forEach((f, p) => { count("unit compound forms checked against compoundForms"); if (f !== got[p]) problem("Compound tenses: a unit disagrees with compoundForms", `${it.id} (${it.unit}) ${t.replace(/_/g, " ")} ${P6[p]}: the unit has “${f}”, compoundForms builds “${got[p]}”`); });
+  }
+}
+
+const STARE = { presente_progressivo: ["sto", "stai", "sta", "stiamo", "state", "stanno"], passato_progressivo: ["stavo", "stavi", "stava", "stavamo", "stavate", "stavano"] };
+// (a0b) The gerund and stare + gerund (from 9.33): gerundOf builds every gerund on the stem of the verb's imperfetto. Where
+// that differs from the infinitive's stem + -ando or -endo (fare → facendo, and every -rre verb), the gerund must be in the list
+// below, written by hand; the longer sentences unit's progressive tables and its lesson must agree; and progressiveForms must
+// give the tables written out by hand for five verbs, the pronouns before stare and joined to the gerund.
+const GERUND_BY_HAND = { fare: "facendo", rifare: "rifacendo", farcela: "facendocela", dire: "dicendo", disdire: "disdicendo", bere: "bevendo",
+  tradurre: "traducendo", produrre: "producendo", ridurre: "riducendo", introdurre: "introducendo", condurre: "conducendo",
+  proporre: "proponendo", supporre: "supponendo", comporre: "componendo", distrarre: "distraendo", riempire: "riempiendo" };
+const LESSON_GERUNDS = { parlare: "parlando", prendere: "prendendo", dormire: "dormendo", finire: "finendo", capire: "capendo", pulire: "pulendo", fare: "facendo", dire: "dicendo",
+  bere: "bevendo", tradurre: "traducendo", essere: "essendo", avere: "avendo", andare: "andando", uscire: "uscendo", venire: "venendo" }; // the u16 lesson's, The gerund: forms
+const PROGRESSIVE_BY_HAND = { // the presente progressivo, the pronouns before stare | joined to the gerund
+  parlare: "sto parlando, stai parlando, sta parlando, stiamo parlando, state parlando, stanno parlando",
+  alzarsi: "mi sto alzando, ti stai alzando, si sta alzando, ci stiamo alzando, vi state alzando, si stanno alzando | sto alzandomi, stai alzandoti, sta alzandosi, stiamo alzandoci, state alzandovi, stanno alzandosi",
+  andarsene: "me ne sto andando, te ne stai andando, se ne sta andando, ce ne stiamo andando, ve ne state andando, se ne stanno andando | sto andandomene, stai andandotene, sta andandosene, stiamo andandocene, state andandovene, stanno andandosene",
+  farcela: "ce la sto facendo, ce la stai facendo, ce la sta facendo, ce la stiamo facendo, ce la state facendo, ce la stanno facendo | sto facendocela, stai facendocela, sta facendocela, stiamo facendocela, state facendocela, stanno facendocela",
+  metterci: "ci sto mettendo, ci stai mettendo, ci sta mettendo, ci stiamo mettendo, ci state mettendo, ci stanno mettendo | sto mettendoci, stai mettendoci, sta mettendoci, stiamo mettendoci, state mettendoci, stanno mettendoci",
+};
+{
+  for (const v of VERB_GYM) {
+    count("gerunds built");
+    const g = app.gerundOf(v), base = baseInf(v.it);
+    if (!g) { problem("Gerunds", `${v.it}: gerundOf builds none`); continue; }
+    const byStem = /(are|ere|ire)$/.test(base) ? base.slice(0, -3) + (/are$/.test(base) ? "ando" : "endo") : null;
+    if (GERUND_BY_HAND[v.it]) { count("gerunds checked against the hand-written list"); if (g.full !== GERUND_BY_HAND[v.it]) problem("Gerunds that disagree with the hand-written list", `${v.it}: built “${g.full}”, by hand “${GERUND_BY_HAND[v.it]}”`); }
+    else if (g.bare !== byStem) problem("Gerunds off the infinitive's stem, not checked by hand", `${v.it}: “${g.bare}” (the infinitive's stem gives “${byStem || "nothing"}”); if it is right, add it to GERUND_BY_HAND`);
+  }
+  for (const k of Object.keys(GERUND_BY_HAND)) if (!vg[k]) problem("Gerunds that disagree with the hand-written list", `${k} is not in VERB_GYM`);
+  const u16 = JSON.stringify(LESSONS.u16 || {});
+  for (const [inf, ger] of Object.entries(LESSON_GERUNDS)) {
+    count("gerunds checked against the longer sentences unit's lesson");
+    if (!u16.includes(ger)) problem("Gerunds and the longer sentences unit", `the lesson no longer gives ${ger} (${inf}); update LESSON_GERUNDS with it`);
+    if (vg[inf] && app.gerundOf(vg[inf]).full !== ger) problem("Gerunds and the longer sentences unit", `${inf}: the lesson gives “${ger}”, gerundOf builds “${app.gerundOf(vg[inf]).full}”`);
+  }
+  for (const it of allItems.filter(i => i.type === "verb" && i.forms && vg[i.it])) for (const t of Object.keys(STARE)) {
+    const forms = it.forms[t]; if (!Array.isArray(forms)) continue;
+    const ger = app.gerundOf(vg[it.it]).bare, want = t === "presente_progressivo" ? app.progressiveForms(vg[it.it]).map(x => x.main) : STARE[t].map(st => st + " " + ger);
+    forms.forEach((f, p) => { count("unit progressive forms checked against gerundOf"); if (f !== want[p]) problem("Gerunds and the longer sentences unit", `${it.id} ${t} ${P6[p]}: the unit has “${f}”, the gerund built gives “${want[p]}”`); });
+  }
+  for (const [inf, text] of Object.entries(PROGRESSIVE_BY_HAND)) {
+    const [main, alt] = text.split(" | ").map(x => x.split(", ")), got = app.progressiveForms(vg[inf]);
+    main.forEach((w, p) => { count("progressive forms checked against the hand-written tables"); if (got[p].main !== w || (got[p].alt || undefined) !== (alt ? alt[p] : undefined)) problem("stare + gerund: progressiveForms disagrees with the hand-written tables", `${inf} ${P6[p]}: built “${got[p].main}”${got[p].alt ? " | “" + got[p].alt + "”" : ""}, by hand “${w}”${alt ? " | “" + alt[p] + "”" : ""}`); });
+  }
+  for (const k of app.STARE_SKIP) if (!vg[k]) problem("stare + gerund", `STARE_SKIP names ${k}, which is not in VERB_GYM`);
+}
+
+// (a0c) Which preposition a verb takes (from 9.33): each entry of a verb's takes is [a, di, da or "" (none), an Italian example,
+// its English, and the words between the verb and the preposition where there are any (avere bisogno di)]. The preposition
+// stands right after a form of the verb (the app's own takesFind, so the drill blanks exactly what is checked here); for
+// none, the next word is no preposition. Then every claim the grammar units and the Verbs section's notes make about the
+// preposition a verb takes before an infinitive must be one of that verb's entries.
+{
+  const PREPS = ["a", "di", "da", ""], words = (x) => String(x).split(/\s+/).filter(Boolean);
+  let withTakes = 0;
+  for (const v of VERB_GYM) {
+    if (v.takes === undefined) continue;
+    withTakes++;
+    if (!Array.isArray(v.takes) || !v.takes.length) { problem("Prepositions (takes)", `${v.it}: takes must be a list of [preposition, Italian, English]`); continue; }
+    v.takes.forEach((e, k) => {
+      count("preposition examples checked");
+      const tag = `${v.it} takes ${k + 1}`;
+      if (!Array.isArray(e) || e.length < 3 || e.length > 4 || !PREPS.includes(e[0]) || typeof e[1] !== "string" || typeof e[2] !== "string" || (e.length === 4 && typeof e[3] !== "string")) { problem("Prepositions (takes)", `${tag}: write it as ["a", "di", "da" or "", Italian, English] (and the words between, if any)`); return; }
+      const at = app.takesFind(v, e), toks = words(e[1]).map(normalize);
+      if (at < 0) problem("Prepositions (takes): no form of the verb before the preposition", `${tag}: “${e[1]}” has no form of ${v.it}${e[3] ? " + “" + e[3] + "”" : ""} followed by another word`);
+      else if (e[0] && toks[at] !== e[0]) problem("Prepositions (takes): the preposition isn't right after the verb", `${tag}: “${e[1]}” has “${toks[at]}” after the verb, not ${e[0]}`);
+      else if (!e[0] && /^(a|ad|di|da)$/.test(toks[at])) problem("Prepositions (takes): the preposition isn't right after the verb", `${tag}: “${e[1]}” is listed with none, but ${toks[at]} follows the verb`);
+      if (!e[2].trim()) problem("Prepositions (takes)", `${tag}: no English`);
+      else { const m = e[2].match(AMERICAN); if (m && !AMERICAN_OK.test(e[2])) problem("Prepositions (takes): American spelling", `${tag}: “${m[0]}” in “${e[2]}”`); }
+      for (const x of [e[1], e[2]]) if (/"/.test(x)) problem("Straight quotation marks in sentences", `${tag}: ${x}`);
+      if (words(e[1]).length > 9) problem("Prepositions (takes): examples over 9 words", `${tag}: “${e[1]}”`);
+    });
+  }
+  count("verbs with prepositions (takes)", withTakes);
+  if (withTakes < 75) look("Prepositions (takes)", `only ${withTakes} verbs have takes; the aim is about 80`);
+  // the claims elsewhere: [verb, preposition, where]
+  const claims = [], V = "([a-zàèéìòù]+(?:are|ere|ire|rre|rsi))";
+  const say = (verb, prep, where) => { if (vg[verb]) claims.push([verb, prep, where]); };
+  const scan = (text, where) => {
+    for (const m of text.matchAll(new RegExp(`\\b${V} (a|di) \\+ (?:an? )?infinitive`, "g"))) say(m[1], m[2], where);
+    for (const m of text.matchAll(new RegExp(`\\b${V} takes (a|di) before an infinitive`, "g"))) say(m[1], m[2], where);
+    for (const m of text.matchAll(new RegExp(`\\b${V} (?:takes|\\+) (?:a|the) bare infinitive|\\b${V} \\+ infinitive with no link word|\\b${V} takes the infinitive with no link word`, "g"))) say(m[1] || m[2] || m[3], "", where);
+    for (const m of text.matchAll(/\b((?:[a-z]+, )*[a-z]+) and ([a-z]+) take a bare infinitive/g)) for (const x of m[1].split(", ").concat(m[2])) say(x, "", where);
+  };
+  for (const it of allItems) {
+    if (!gramUnits.has(it.unit)) continue;
+    const where = `${it.id} (${it.unit})`;
+    scan(JSON.stringify(it).replace(/\\"/g, '"'), where);
+    if (it.type === "sort" && /before the infinitive/.test(it.prompt || "")) for (const r of it.rows || []) {
+      const grp = { a: "a", di: "di", nothing: "" }[r.group];
+      if (grp === undefined) continue;
+      if (vg[r.it]) say(r.it, grp, where); else { const m = String(r.note || "").match(new RegExp(`^${V} takes (a|di)\\b`)); if (m) say(m[1], m[2], where); }
+    }
+    if (it.type === "grammar_mc") {
+      const q = String(it.prompt || "");
+      let m = q.match(/^Which (?:verb )?(?:takes|needs) (a|di) before an infinitive\?$/);
+      if (m) { say(it.answer, m[1], where); const o = String(it.explanation || "").match(/the others take (a|di)\b/); if (o) for (const x of it.options) if (x !== it.answer) say(x, o[1], where); }
+      m = q.match(/^([a-z]+) \+ infinitive takes:$/); if (m) say(m[1], it.answer === "nothing" ? "" : it.answer, where);
+    }
+  }
+  for (const v of VERB_GYM) if (v.note) scan(v.note, `the Verbs section's note on ${v.it}`);
+  for (const [verb, prep, where] of claims) {
+    count("claims about prepositions checked against takes");
+    const v = vg[verb];
+    if (!v.takes) look("Prepositions: the units name a verb that has no takes", `${where} says ${verb} takes ${prep || "nothing"} before an infinitive`);
+    else if (!v.takes.some(e => e[0] === prep)) problem("Prepositions: a unit and takes disagree", `${where} says ${verb} takes ${prep || "nothing"} before an infinitive; takes has ${v.takes.map(e => e[0] || "nothing").join(", ")}`);
+  }
+}
+
+// (a0d) The passato remoto, for reading (from 9.33): passatoRemoto builds the regular forms; it must give the tables below,
+// written out by hand. Every verb the reference shows it for whose family is irregular (aux, irr, erepp, comp, futs, contr,
+// pron) is either in PASSATO_REMOTO, written by hand, or listed below as regular after all. The hand-written ones follow
+// the 1-3-3 pattern (io, lui/lei and loro on one stem: feci, fece, fecero; tu, noi and voi from the imperfetto's stem:
+// facesti, facemmo, faceste), but for the few named; any not yet reviewed by hand is listed for review.
+const PR_REGULAR_BY_HAND = {
+  parlare: "parlai, parlasti, parlò, parlammo, parlaste, parlarono",
+  cercare: "cercai, cercasti, cercò, cercammo, cercaste, cercarono",
+  mangiare: "mangiai, mangiasti, mangiò, mangiammo, mangiaste, mangiarono",
+  credere: "credei/credetti, credesti, credé/credette, credemmo, credeste, crederono/credettero",
+  ripetere: "ripetei, ripetesti, ripeté, ripetemmo, ripeteste, ripeterono",
+  dovere: "dovei/dovetti, dovesti, dové/dovette, dovemmo, doveste, doverono/dovettero",
+  dormire: "dormii, dormisti, dormì, dormimmo, dormiste, dormirono",
+  finire: "finii, finisti, finì, finimmo, finiste, finirono",
+  alzarsi: "mi alzai, ti alzasti, si alzò, ci alzammo, vi alzaste, si alzarono",
+  andarsene: "me ne andai, te ne andasti, se ne andò, ce ne andammo, ve ne andaste, se ne andarono",
+  farcela: "ce la feci, ce la facesti, ce la fece, ce la facemmo, ce la faceste, ce la fecero",
+};
+const PR_REGULAR_AFTER_ALL = new Set(["andare", "uscire", "potere", "dovere", "salire", "andarsene"]); // irregular families, regular in the passato remoto: checked by hand
+// the hand-written tables reviewed by hand: all 40 at 9.33, by a reviewer who hadn't written them (perdere and bere then gained
+// their less common standard forms, perdei/perdetti and bevetti); a table added later is listed for review until it is added here
+const PR_REVIEWED = new Set(("essere avere fare stare dare venire dire volere sapere prendere mettere scrivere leggere chiudere rispondere chiedere decidere sorridere perdere dispiacere "
+  + "correre spendere bere rimanere tenere scegliere piacere rivedere vincere rifare piangere scendere rompere accendere ridere nascondere discutere vedere nascere vivere").split(" "));
+const PR_NOT_133 = new Set(["essere"]), PR_TU_OWN = new Set(["essere", "stare", "dare"]); // fui, fu, furono; stesti, desti, fosti
+{
+  const PR = app.PASSATO_REMOTO || {}, REG_FAMS = new Set(["are", "cg", "iare", "ere", "ire", "isc", "refl"]);
+  const shown = VERB_GYM.slice(0, app.PR_COUNT).concat(app.PR_EXTRA.map(x => vg[x]).filter(Boolean));
+  for (const [inf, text] of Object.entries(PR_REGULAR_BY_HAND)) {
+    const got = app.passatoRemoto(vg[inf]) || [];
+    text.split(", ").forEach((w, p) => { count("passato remoto forms checked against the hand-written tables"); if (got[p] !== w) problem("Passato remoto: passatoRemoto disagrees with the hand-written tables", `${inf} ${P6[p]}: built “${got[p]}”, by hand “${w}”`); });
+  }
+  for (const v of shown) {
+    count("passato remoto tables shown");
+    const base = baseInf(v.it), fam = v.fam;
+    if (!app.passatoRemoto(v)) problem("Passato remoto", `${v.it}: no table built`);
+    else if (!PR[base] && !REG_FAMS.has(fam) && !PR_REGULAR_AFTER_ALL.has(v.it)) problem("Passato remoto: an irregular family not decided by hand", `${v.it} (${fam}): write its passato remoto in PASSATO_REMOTO, or, if it is regular after all, add it to PR_REGULAR_AFTER_ALL`);
+  }
+  for (const [inf, forms] of Object.entries(PR)) {
+    count("passato remoto tables written by hand");
+    if (!vg[inf] && !VERB_GYM.some(v => baseInf(v.it) === inf)) problem("Passato remoto", `PASSATO_REMOTO has ${inf}, which no verb in VERB_GYM is built on`);
+    else if (!shown.some(v => baseInf(v.it) === inf)) look("Passato remoto: written but never shown", `${inf} is beyond the verbs the reference shows the passato remoto for`);
+    if (!Array.isArray(forms) || forms.length !== 6 || forms.some(f => typeof f !== "string" || !f)) { problem("Passato remoto", `${inf}: six forms, as strings`); continue; }
+    const alts = forms.map(f => f.split("/"));
+    if (!PR_NOT_133.has(inf)) alts[0].forEach((io, k) => { // io, lui/lei and loro on one stem (a regular -ei beside them: perdei, perdé, perderono)
+      const x = io.replace(/i$/, ""), reg = /ei$/.test(io) ? [io.slice(0, -2) + "é", io.slice(0, -2) + "erono"] : [x + "e", x + "ero"];
+      if (alts[2][k] !== reg[0] || alts[5][k] !== reg[1]) problem("Passato remoto: not the 1-3-3 pattern", `${inf}: ${io}, ${alts[2][k]}, ${alts[5][k]} don't share one stem (${x}-: ${x}e, ${x}ero)`);
+    });
+    const impf = vg[inf] && String(vg[inf].f[2][0]).replace(/vo$/, "");
+    if (impf && !PR_TU_OWN.has(inf)) [[1, "sti"], [3, "mmo"], [4, "ste"]].forEach(([p, e]) => { if (forms[p] !== impf + e) problem("Passato remoto: tu, noi or voi not regular", `${inf} ${P6[p]}: “${forms[p]}”, the imperfetto's stem gives “${impf + e}”`); });
+    if (!PR_REVIEWED.has(inf)) look("Passato remoto written by hand, to review", `${inf}: ${forms.join(", ")}`);
+  }
+}
+
 // (a1) The Verbs section's English: the From English drill shows a verb's first gloss and accepts every verb
 // that lists it, so verbs sharing a first gloss must be true synonyms. Pairs checked by hand:
 const SAME_FIRST_GLOSS = new Set(["buttare/lanciare", "capire/comprendere", "chiedere/domandare", "cominciare/iniziare", "credere/ritenere",
@@ -501,7 +765,6 @@ const CONG_IMPF_IRR = { essere: "fo", dare: "de", stare: "ste" };
 // Commands of pronominal verbs other than reflexives, checked by hand: the pronouns join the end of
 // tu, noi and voi (va' + te + ne → vattene) and go before Lei and Loro.
 const PRON_COMMANDS = { andarsene: "—, vattene, se ne vada, andiamocene, andatevene, se ne vadano" };
-const STARE = { presente_progressivo: ["sto", "stai", "sta", "stiamo", "state", "stanno"], passato_progressivo: ["stavo", "stavi", "stava", "stavamo", "stavate", "stavano"] };
 const CONG_AUX = { ho: "abbia", hai: "abbia", ha: "abbia", abbiamo: "abbiamo", avete: "abbiate", hanno: "abbiano", sono: null, sei: "sia", "è": "sia", siamo: "siamo", siete: "siate" };
 
 // Present subjunctive from the present: the io stem + -i (regular -are verbs) or -a (all others),
@@ -704,6 +967,55 @@ if (app.VERB_SENTENCES) {
     if (persons.size < 4 && !/third person/i.test(v.note || "")) look("Verb sentences: few persons", `${inf}: only ${[...persons].map(p => P6[p]).join(", ")}`);
   }
   count("verbs with sentences", Object.keys(VS).length);
+  // (9b2) The compound tenses' sentences (COMPOUND_SENTENCES, from 9.33): the same format and the same checks, the tense
+  // being a place in COMPOUND_TENSES and the form compoundForms's (or its ne kept whole, or a second participle), found by the
+  // app's own vsFind; each verb with sentences has one for every compound tense.
+  const CS = app.COMPOUND_SENTENCES, CT = app.COMPOUND_TENSES;
+  if (CS) for (const [inf, list] of Object.entries(CS)) {
+    const v = vg[inf];
+    if (!v) { problem("Compound sentences", `“${inf}” is not a verb in VERB_GYM`); continue; }
+    if (!Array.isArray(list)) { problem("Compound sentences", `${inf}: its value must be a list of sentences`); continue; }
+    const has = {}, persons = new Set();
+    list.forEach((s, k) => {
+      count("compound sentences checked");
+      const [t, p, itx, en, clue, also] = Array.isArray(s) ? s : [];
+      const where = `${inf} compound sentence ${k + 1}`;
+      if (!Array.isArray(s) || s.length < 5 || s.length > 6 || typeof itx !== "string" || typeof clue !== "string") { problem("Compound sentences", `${where}: write it as [tense, person, Italian, English, clue] or [tense, person, Italian, English, clue, also]`); return; }
+      if (!Number.isInteger(t) || t < 0 || t >= CT.length) { problem("Compound sentences", `${where}: tense ${JSON.stringify(t)} is not 0–${CT.length - 1}`); return; }
+      if (!Number.isInteger(p) || p < 0 || p > 5) { problem("Compound sentences", `${where}: person ${JSON.stringify(p)} is not 0–5`); return; }
+      const tl = CT[t].replace(/_/g, " "), tag = `${inf} ${tl}, ${P6[p]}: “${itx}”`, forms = app.compoundForms(v, CT[t]);
+      has[t] = (has[t] || 0) + 1; persons.add(p);
+      const alt = app.compoundForms(v, CT[t], true), alts = forms.map((f, q) => (alt && alt[q]) || (/\bn'/.test(f) ? f.replace(/\bn'/, "ne ") : null));
+      const hit = app.vsFind({ forms, alts }, p, itx);
+      if (!hit) problem("Compound sentences: the form isn't in the sentence", `${tag}: needs “${forms[p]}” as whole words in a row (no word between the auxiliary and the participle)`);
+      if (typeof en !== "string" || !en.trim()) problem("Compound sentences", `${tag}: no English`);
+      else { const m = en.match(AMERICAN); if (m && !AMERICAN_OK.test(en)) problem("Compound sentences: American spelling", `${tag}: “${m[0]}” in “${en}”`); }
+      for (const x of [itx, en || ""]) if (/"/.test(x)) problem("Straight quotation marks in sentences", `${where}: ${x}`);
+      const toks = words(itx).map(normalize);
+      for (const part of clue.split("…").map(x => x.trim()).filter(Boolean)) {
+        const cw = words(part).map(normalize);
+        if (!toks.some((_, i) => cw.every((w, j) => toks[i + j] === w))) problem("Compound sentences: the clue isn't in the sentence", `${tag}: clue “${part}”`);
+      }
+      if (also !== undefined && (!Array.isArray(also) || !also.length || also.some(a => a === t || !Number.isInteger(a) || a < 0 || a >= CT.length))) problem("Compound sentences: also", `${tag}: also must list other compound tenses by number (leave it out when there are none)`);
+      const n = words(itx).length;
+      if (n > 9) problem("Compound sentences over 9 words", `${tag} (${n} words)`);
+      if (n < 4) look("Compound sentences under 4 words", tag);
+      const key = normalize(itx);
+      if (known.has(key)) problem("Compound sentences repeated", `${tag} is also ${known.get(key)}`);
+      else known.set(key, where);
+      if (t >= 3 && hit && !SUBJ.test(words(itx).slice(0, hit.at).join(" ")) && !/(^|\s)non so (cosa|dove|se|chi|come|quando)(\s|$)/.test(words(itx).slice(0, hit.at).join(" ").toLowerCase())) look("Compound sentences: a subjunctive without che or a conjunction before it", tag);
+      const formW = new Set(hit ? words(hit.variant).map(normalize) : []);
+      words(itx).forEach((w0, wi) => {
+        const w = normalize(w0); if (!w || formW.has(w) || STOP.has(w) || EVERYDAY.has(w.replace(/^\p{L}+'(?=\p{L})/u, "")) || (wi > 0 && /^\p{Lu}/u.test(w0)) || NAMES.has(w0.replace(/[^\p{L}]/gu, ""))) return;
+        if (/^\d+$/.test(w)) return;
+        const r = rank(w); if (r > 5000) look("Compound sentences: rare words", `${tag}: “${w}” (rank ${r >= 19000 ? "beyond 19,000" : r})`);
+      });
+    });
+    const need = CT.map((x, i) => i).filter(i => !has[i]);
+    if (need.length) problem("Compound sentences: tenses without a sentence", `${inf}: no sentence for the ${need.map(i => CT[i].replace(/_/g, " ")).join(", ")}`);
+    if (persons.size < 4) look("Compound sentences: few persons", `${inf}: only ${[...persons].map(q => P6[q]).join(", ")}`);
+  }
+  if (CS) count("verbs with compound sentences", Object.keys(CS).length);
   // From 9.24 every verb in VERB_GYM has its sentences, so a verb without them (a new verb, or one whose line was lost) is a
   // problem, not just worth a look: the New verb card, the answer panel and the two sentence drills all need one
   if (without.length) problem("Verb sentences: verbs without sentences", `${without.length} of ${VERB_GYM.length}: ${without.join(", ")} (in VERB_GYM order)`);

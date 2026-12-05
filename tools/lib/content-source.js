@@ -25,7 +25,7 @@
 "use strict";
 const { BOOT_MARK, appScript } = require("./load-app");
 
-const LESSON_NAMES = ["LESSONS"], VERB_NAMES = ["VERB_GYM"], ALIAS_NAMES = ["ID_ALIASES"], LINK_NAMES = ["ITEM_SECTIONS"], SENTENCE_NAMES = ["VERB_SENTENCES"];
+const LESSON_NAMES = ["LESSONS"], VERB_NAMES = ["VERB_GYM"], ALIAS_NAMES = ["ID_ALIASES"], LINK_NAMES = ["ITEM_SECTIONS"], SENTENCE_NAMES = ["VERB_SENTENCES", "COMPOUND_SENTENCES", "PASSATO_REMOTO"];
 
 // JSON.stringify, made safe inside a <script>: "</script" and "<!--" would end or confuse the
 // script, so they are written with an escape (which JSON.parse and JavaScript read back unchanged).

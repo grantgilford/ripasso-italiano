@@ -36,6 +36,9 @@
        participle is regular and whether it agrees, and what the tense is for.
     3d. The agreement drill (agreementDrill, from 9.29): the adjective form and the gender the answer panel names, for
        a noun whose plural changes gender (il paio → le paia, l'uovo → le uova) and for ordinary ones.
+    3h. Which preposition? (from 9.33): the blank, the right choice and each wrong one's reason, for a few verbs.
+    3g. stare + gerund (from 9.33): the verbs it leaves out, what it accepts, and a wrong answer's parts.
+    3f. Build the compound (from 9.33): when it opens, what it accepts, and a wrong answer's parts, case by case.
     3e. The Verb sprint (from 9.32): the verb tenses it asks (box 2 and up, or box 1 and up while that gives fewer
        than 20; never a new one), never the same verb twice running; its clock (60 seconds, stopped while a wrong
        answer's right form is shown, over at nought); an answer right with or without its pronoun, and the Accents
@@ -70,6 +73,7 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "spStart: typeof spStart === 'undefined' ? null : spStart, spCheck: typeof spCheck === 'undefined' ? null : spCheck, spNextForm: typeof spNextForm === 'undefined' ? null : spNextForm, "
   + "spTick: typeof spTick === 'undefined' ? null : spTick, spAbort: typeof spAbort === 'undefined' ? null : spAbort, spPool: typeof spPool === 'undefined' ? null : spPool, spPick: typeof spPick === 'undefined' ? null : spPick, "
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
+  + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, vgPrepExercise: typeof vgPrepExercise === 'undefined' ? null : vgPrepExercise, "
   + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
@@ -726,6 +730,142 @@ function sprintChecks() {
 }
 function vgPerson(c) { return ["io", "tu", "lui", "noi", "voi", "loro"][c.p]; } // a subject pronoun the answer may start with (lui for lui/lei)
 
+/* ------------------------------------------------------------------ 3h. Which preposition? */
+// Written out by hand (from 9.33): for a few verbs, the example asked, the right choice, and what a wrong choice's reason must say.
+function prepDrillChecks() {
+  section("3h. Which preposition?: the blank, the right choice, and each wrong one's reason (from 9.33)");
+  const from = T.total;
+  if (!app.vgPrepExercise) { check("Which preposition? is in this version", false); return; }
+  try {
+    const build = (verb, k, box) => { const item = content.items[app.vgId(verb, "presente")], ex = { item, note: "" }, n = (app.vgVerbNamed(verb).takes || []).length; app.setRandom(() => (k + 0.5) / n); return app.vgPrepExercise(ex, item, box) ? ex : null; };
+    const plain = (h) => String(h).replace(/<span class="blank">&nbsp;<\/span>/g, "___").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+    const why = (ex, chose) => { const fb = ex.mode === "options" ? app.pick(ex, chose) : app.answer(ex, chose); return { ok: fb.ok, text: plain(app.explainFor(ex, fb).why.join(" ")) }; };
+    // [verb, which example, the prompt's sentence, the right choice, a wrong choice, words its reason must have]
+    const CASES = [
+      ["pensare", 0, "Penso ___ te.", "a", "di", ["pensare + di is for something else (Penso di partire: I'm thinking of leaving)", "pensare takes a here"]],
+      ["pensare", 1, "Penso ___ partire.", "di", "a", ["pensare + a is for something else (Penso a te", "pensare takes di here"]],
+      ["volere", 0, "Voglio ___ partire.", "none", "a", ["volere takes the infinitive straight after it, with no preposition", "The modals"]],
+      ["smettere", 0, "Ho smesso ___ fumare.", "di", "none", ["smettere needs di before an infinitive", "di goes after many verbs of deciding, trying, hoping, stopping"]],
+      ["cominciare", 0, "Comincio ___ capire.", "a", "di", ["cominciare doesn't take di here: it takes a", "Verbs of starting, learning, helping"]],
+      ["avere", 0, "Ho bisogno ___ aiuto.", "di", "da", ["da means from, at someone's place or depending on, which doesn't fit after avere here: it takes di"]],
+      ["cercare", 1, "Cerco ___ le chiavi.", "none", "di", ["cercare + di is for something else (Cerco di dormire: I'm trying to sleep)"]],
+      ["venire", 1, "Vengo ___ una famiglia numerosa.", "da", "a", ["venire + a is for something else (Vengo a trovarti domani"]],
+    ];
+    for (const [verb, k, sentence, right, wrong, must] of CASES) {
+      const ex = build(verb, k, 2), p = ex && plain(ex.promptHtml), w = ex && why(ex, wrong), r = ex && build(verb, k, 2), okR = r && why(r, right);
+      check(`Which preposition?: ${verb}, “${sentence}” → ${right}; ${wrong} is wrong, and says why`, !!ex && p.startsWith(sentence) && ex.correct === right && !w.ok && must.every(m => w.text.includes(m)) && okR.ok, ex ? `prompt: ${p}\n    right: ${ex.correct}\n    says: ${w.text}` : "no exercise");
+    }
+    let ex = build("volere", 0, 4);
+    const ok = (t) => app.checkAnswer(t, ex.accepted, { typos: false }).ok;
+    check("Which preposition?: typed from box 4; for no preposition, none, nothing or niente is right, and a, di and da are wrong", ex.mode === "typed" && ok("none") && ok("nothing") && ok("niente") && !ok("a") && !ok("di") && !ok("da"), show(ex.accepted));
+    ex = build("smettere", 0, 3);
+    check("Which preposition?: chosen at box 3", ex.mode === "options");
+  } finally { app.reset(); app.setRandom(seeded(1)); }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3g. stare + gerund */
+// Written out by hand (from 9.33): which verbs the drill leaves out, what it accepts (both places for the pronouns of a verb
+// that has them), and a wrong answer part by part.
+function stareDrillChecks() {
+  section("3g. stare + gerund: which verbs, what it accepts, and a wrong answer part by part (from 9.33)");
+  const from = T.total;
+  if (!app.vgStareExercise) { check("stare + gerund is in this version", false); return; }
+  try {
+    const at = (verb, p) => { const item = content.items[app.vgId(verb, "presente")], ex = { item, note: "" }; app.setRandom(() => (p + 0.5) / 6); return app.vgStareExercise(ex, item) ? ex : null; };
+    const acc = (x, a) => app.checkAnswer(a, x.accepted, { typos: false }).ok;
+    for (const verb of ["essere", "avere", "stare", "sapere", "conoscere", "potere", "dovere", "volere", "piacere", "sembrare", "costare", "bastare", "servire", "mancare"]) check(`stare + gerund: not for ${verb}, which sounds wrong in the progressive`, !at(verb, 0));
+    let ex = at("mangiare", 3);
+    check("stare + gerund: mangiare · noi → stiamo mangiando, with or without noi, and nothing else", !!ex && ["stiamo mangiando", "noi stiamo mangiando"].every(a => acc(ex, a)) && !acc(ex, "sto mangiando") && !acc(ex, "stiamo mangiato") && !acc(ex, "mangiamo"), ex && show(ex.accepted));
+    ex = at("fare", 4);
+    check("stare + gerund: fare · voi → state facendo (the stem of facevo)", !!ex && acc(ex, "state facendo") && !acc(ex, "state fando"), ex && show(ex.accepted));
+    ex = at("lavarsi", 0);
+    check("stare + gerund: lavarsi · io → mi sto lavando or sto lavandomi", !!ex && acc(ex, "mi sto lavando") && acc(ex, "sto lavandomi") && !acc(ex, "sto lavando") && !acc(ex, "mi sto lavandomi"), ex && show(ex.accepted));
+    ex = at("andarsene", 5);
+    check("stare + gerund: andarsene · loro → se ne stanno andando or stanno andandosene", !!ex && acc(ex, "se ne stanno andando") && acc(ex, "stanno andandosene") && !acc(ex, "si stanno andando"), ex && show(ex.accepted));
+    ex = at("farcela", 1);
+    check("stare + gerund: farcela · tu → ce la stai facendo or stai facendocela", !!ex && acc(ex, "ce la stai facendo") && acc(ex, "stai facendocela"), ex && show(ex.accepted));
+    ex = at("riempire", 2);
+    check("stare + gerund: riempire · lui/lei → sta riempiendo (the i of riempio stays)", !!ex && acc(ex, "sta riempiendo") && !acc(ex, "sta riempendo"), ex && show(ex.accepted));
+    const CASES = [ // [verb, person, typed, the parts ✓ or ✕ in order]
+      ["mangiare", 3, "siamo mangiando", "✕ stare ✓ Gerund"],
+      ["mangiare", 3, "stavamo mangiando", "✕ stare ✓ Gerund"],
+      ["mangiare", 3, "sto mangiando", "✕ stare ✓ Gerund"],
+      ["mangiare", 3, "stiamo mangiato", "✓ stare ✕ Gerund"],
+      ["dire", 0, "sto dicendo", "✓ stare ✓ Gerund"],
+      ["dire", 0, "sto dendo", "✓ stare ✕ Gerund"],
+      ["lavarsi", 5, "stanno lavando", "✓ stare ✓ Gerund ✕ Pronoun"],
+      ["lavarsi", 5, "stanno lavandoti", "✓ stare ✓ Gerund ✕ Pronoun"],
+      ["lavarsi", 5, "si stanno lavando", "✓ stare ✓ Gerund ✓ Pronoun"],
+      ["andarsene", 0, "mi sto andando", "✓ stare ✓ Gerund ✕ Pronoun"],
+    ];
+    for (const [verb, p, typed, want] of CASES) {
+      const parts = app.vgStareParts(app.vgVerbNamed(verb), p, typed).map(x => x.replace(/<[^>]+>/g, "")), got = parts.map(x => x.split(":")[0]).join(" ");
+      check(`stare + gerund: ${verb}, ${["io", "tu", "lui/lei", "noi", "voi", "loro"][p]}, “${typed}”: ${want}`, got === want, "got: " + got + "\n    " + parts.join("\n    "));
+    }
+  } finally { app.setRandom(seeded(1)); }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3f. Build the compound */
+// Written out by hand (from 9.33): when the drill opens (the auxiliaries' matching simple tense started), what it accepts (either
+// ending where the person doesn't show the subject's gender; only lei's where the prompt names lei), and its verdict on a wrong
+// answer, part by part: each part ✓ or ✕.
+function compoundDrillChecks() {
+  section("3f. Build the compound: when it opens, what it accepts, and a wrong answer part by part (from 9.33)");
+  const from = T.total;
+  if (!app.vgCompExercise) { check("Build the compound is in this version", false); return; }
+  try {
+    app.clock.t = T0; app.reset();
+    const put = (verb, tense, box) => { app.progress().items[app.pid(app.vgId(verb, tense))] = { box, due: T0 + DAY, lapses: 0, lastSeen: T0 - DAY, lastWrong: 0, seenCount: 3, lastRight: T0 - DAY }; };
+    check("Build the compound: no compound tense opens before the auxiliaries' simple tenses are started", !app.vgCompOpen("trapassato_prossimo") && !app.vgCompOpen("futuro_anteriore"));
+    put("essere", "imperfetto", 1);
+    check("…nor with only essere's imperfetto started: avere's is needed too", !app.vgCompOpen("trapassato_prossimo"));
+    put("avere", "imperfetto", 2);
+    check("…with both imperfetti started, the trapassato prossimo opens, and only it", app.vgCompOpen("trapassato_prossimo") && !app.vgCompOpen("futuro_anteriore") && !app.vgCompOpen("congiuntivo_trapassato"));
+    // what it accepts: andare, trapassato prossimo (the only tense open); persons by the random draw
+    const pp = content.items[app.vgId("andare", "passato_prossimo")];
+    const build = (rs) => { let k = 0; app.setRandom(() => rs[Math.min(k++, rs.length - 1)]); const ex = { item: pp, note: "" }; return app.vgCompExercise(ex, pp) ? ex : null; };
+    let ex = build([0, 0.55, 0.9]); // tense: the first; person: noi (3 of 6); the ending can't be fixed
+    const acc = (x, a) => app.checkAnswer(a, x.accepted, { typos: false }).ok;
+    check("Build the compound: andare · noi · trapassato prossimo accepts eravamo andati and eravamo andate, with or without noi", !!ex && ex.ctense === "trapassato_prossimo" && ex.person === 3 && ["eravamo andati", "eravamo andate", "noi eravamo andati"].every(a => acc(ex, a)) && !acc(ex, "eravamo andato") && !acc(ex, "siamo andati") && !acc(ex, "avevamo andato"), ex && show(ex.accepted));
+    ex = build([0, 0.4, 0.9]); // person lui/lei; the ending drawn: lei
+    check("Build the compound: andare · lei · trapassato prossimo accepts only era andata", !!ex && ex.person === 2 && ex.fix === 1 && /lei/.test(ex.shownAnswer) && acc(ex, "era andata") && acc(ex, "lei era andata") && !acc(ex, "era andato") && !acc(ex, "lui era andata"), ex && show([ex.shownAnswer, ex.accepted]));
+    // a wrong answer, part by part: [verb, tense, person, lei (1) or lui (0) or neither, typed, the parts ✓ or ✕ in order]
+    const CASES = [
+      ["andare", "trapassato_prossimo", 2, 1, "era andato", "✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
+      ["andare", "futuro_anteriore", 3, null, "avremo andato", "✕ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
+      ["andare", "congiuntivo_passato", 3, null, "siamo andati", "✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["fare", "condizionale_passato", 0, null, "avrò fatto", "✓ Auxiliary ✕ Its tense ✓ Participle ✓ Agreement"],
+      ["fare", "trapassato_prossimo", 4, null, "avevate facuto", "✓ Auxiliary ✓ Its tense ✕ Participle"],
+      ["fare", "trapassato_prossimo", 4, null, "avevi fatto", "✓ Auxiliary ✕ Its person ✓ Participle ✓ Agreement"],
+      ["alzarsi", "congiuntivo_passato", 1, null, "sia alzato", "✕ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["alzarsi", "trapassato_prossimo", 0, null, "mi avevo alzato", "✓ Pronoun ✕ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["farcela", "trapassato_prossimo", 3, null, "ce l'avevamo fatto", "✓ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"],
+      ["andarsene", "trapassato_prossimo", 2, 0, "se ne era andato", "✓ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["metterci", "futuro_anteriore", 5, null, "avranno messo", "✕ Pronoun ✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"],
+      ["finire", "congiuntivo_trapassato", 0, null, "fossi finito", "✓ Auxiliary ✓ Its tense ✓ Participle ✓ Agreement"], // finire takes either: essere is right too (the review at 9.33)
+      ["passare", "trapassato_prossimo", 3, null, "eravamo passato", "✓ Auxiliary ✓ Its tense ✓ Participle ✕ Agreement"], // …and with essere the participle agrees
+    ];
+    for (const [verb, tense, p, fix, typed, want] of CASES) {
+      const parts = app.vgCompParts(app.vgVerbNamed(verb), tense, p, fix, typed).map(x => x.replace(/<[^>]+>/g, ""));
+      const got = parts.map(x => x.split(":")[0]).join(" ");
+      check(`Build the compound: ${verb}, ${fix === 1 ? "lei" : fix === 0 ? "lui" : ["io", "tu", "lui/lei", "noi", "voi", "loro"][p]}, ${tense.replace(/_/g, " ")}, “${typed}”: ${want}`, got === want, "got: " + got + "\n    " + parts.join("\n    "));
+    }
+    // a verb that takes either auxiliary, and a modal: essere is right too (from the review at 9.33)
+    put("avere", "futuro", 1); put("essere", "futuro", 1); put("avere", "condizionale", 1); put("essere", "condizionale", 1);
+    const pass = content.items[app.vgId("passare", "passato_prossimo")], pot = content.items[app.vgId("potere", "passato_prossimo")];
+    const buildFor = (item, rs) => { let k = 0; app.setRandom(() => rs[Math.min(k++, rs.length - 1)]); const ex = { item, note: "" }; return app.vgCompExercise(ex, item) ? ex : null; };
+    ex = buildFor(pass, [0, 0.55, 0.9]); // the first open tense, the trapassato prossimo; noi
+    check("Build the compound: passare · noi · trapassato prossimo accepts avevamo passato and, as passare takes either, eravamo passati or passate, saying when", !!ex && ex.ctense === "trapassato_prossimo" && ["avevamo passato", "eravamo passati", "eravamo passate"].every(a => acc(ex, a)) && !acc(ex, "eravamo passato") && /sono passato da Marco/.test(ex.okLine || ""), ex && show([ex.accepted, ex.okLine]));
+    ex = buildFor(pot, [0.7, 0.05, 0.9]); // condizionale passato; io
+    check("Build the compound: potere · io · condizionale passato accepts avrei potuto and sarei potuto, saying a modal borrows essere before a verb that takes it", !!ex && ex.ctense === "condizionale_passato" && acc(ex, "avrei potuto") && acc(ex, "sarei potuto") && acc(ex, "sarei potuta") && /sarei potuto\/a venire/.test(ex.okLine || ""), ex && show([ex.ctense, ex.accepted, ex.okLine]));
+    const why = app.vgCompParts(app.vgVerbNamed("andare"), "futuro_anteriore", 3, null, "avremo andato").map(x => x.replace(/<[^>]+>/g, "")).join(" ");
+    check("Build the compound: the parts name what is right: essere for andare, the futuro saremo, the participle andato, noi → andati or andate", /andare takes essere/.test(why) && /saremo/.test(why) && /regular, -are → -ato/.test(why) && /andati or andate/.test(why), why);
+  } finally { app.reset(); app.clock.t = null; app.setRandom(seeded(1)); }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 4. in the real app */
 async function browserChecks() {
   section("4. In the real app: the streak, midnight and a change of time zone (Chromium, the clock fixed)");
@@ -797,6 +937,9 @@ async function browserChecks() {
   compoundChecks();
   agreementChecks();
   sprintChecks();
+  compoundDrillChecks();
+  stareDrillChecks();
+  prepDrillChecks();
   if (BROWSER) await browserChecks(); else console.log("\n(--no-browser: the checks in the real app were left out)");
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });

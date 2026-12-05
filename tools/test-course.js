@@ -52,12 +52,12 @@ const file = path.resolve(args.find(a => a.endsWith(".html")) || path.join(__dir
 const BOXES = [0, 1, 3, 5];
 const MIN_ITEMS = 19000; // the course at 9.26 has 19,400; far fewer means the content didn't load
 const KINDS = ["intro", "flip", "meaning", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "listen", "clock", "transform", "preparticle", "number",
-  "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit"];
+  "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp", "vstare", "vprep"];
 const MODES = ["typed", "options", "flip", "vintro", "table", "spot", "sort", "match", "fields", "bank"];
 
 const T = checks({ onlyFailures: true }), { check } = T;
 const t0 = Date.now();
-const app = openApp({ file });
+const app = openApp({ file, names: "compoundForms, vgVerbNamed, progressiveForms" });
 const content = app.content(), { arr, normalize, deaccent, checkAnswer, enForms } = app;
 console.log(`Course sweep for ${path.basename(file)} (version ${app.version}): every item at boxes ${BOXES.join(", ")}, ${REPEATS} times each, seed ${SEED}`);
 
@@ -118,7 +118,14 @@ for (const u of units) {
           if (k === 0) tried.nonsense++;
           if (k === 0) for (const x of NONSENSE) if (checkAnswer(x, ex.accepted, o).ok) fail("nonsense", item, box, ex, `“${x}” is accepted`);
           // every different form of another person in the same tense
-          const forms = ex.typeKey === "conjugation" ? item.forms[ex.tense] : item.type === "vtense" && ex.person != null && ex.typeKey !== "vinf" ? item.forms : null;
+          // (Build the compound, from 9.33: the other persons of the compound tense asked; for lui or lei named, the other ending too)
+          const forms = ex.typeKey === "conjugation" ? item.forms[ex.tense] : ex.typeKey === "vcomp" ? app.compoundForms(app.vgVerbNamed(item.it), ex.ctense) : ex.typeKey === "vstare" ? app.progressiveForms(app.vgVerbNamed(item.it)).map(x => x.main) : item.type === "vtense" && ex.person != null && ex.typeKey !== "vinf" ? item.forms : null;
+          if (ex.typeKey === "vstare") app.progressiveForms(app.vgVerbNamed(item.it)).forEach((x, q) => { // the other placement of the pronouns, for another person (stai lavandoti for loro)
+            if (q !== ex.person && x.alt && !acc.map(normalize).includes(normalize(x.alt)) && checkAnswer(x.alt, ex.accepted, o).ok) fail("other persons", item, box, ex, `“${x.alt}” (${app.PERSONS[q]}) is accepted for ${app.PERSONS[ex.person]}`); });
+          if (ex.typeKey === "vcomp" && ex.fix != null) {
+            const other = app.formVariants(forms[ex.person])[1 - ex.fix];
+            if (checkAnswer(other, ex.accepted, o).ok) fail("other persons", item, box, ex, `“${other}”, the other ending, is accepted though the prompt names ${["lui", "lei"][ex.fix]}`);
+          }
           if (forms) {
             tried["other persons"]++;
             const own = new Set(acc.map(normalize));
