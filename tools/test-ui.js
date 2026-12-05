@@ -1110,7 +1110,9 @@ async function newTypes(browser, origin) {
     check(L("Which preposition?: typed, none is right where nothing goes (Voglio partire)"), ok(p, "Correct"), JSON.stringify(p));
 
     // Build the compound (from 9.33): a compound tense typed from the verb, the person and the tense; a wrong answer explained part by part
-    v = await verb("vg-andare-passato_prossimo", 3, "vcomp");
+    // the passato prossimo is typed below as the wrong answer, so not for noi in the congiuntivo passato, where the two are the same
+    // (siamo andati): drawn again then (found at 9.35, about one run in six across the five layouts; this test isn't seeded)
+    for (let k = 0; k < 50 && (!v || v.key !== "vcomp" || v.accepted.includes(v.pp.replace(/\/[ae]$/, ""))); k++) v = await verb("vg-andare-passato_prossimo", 3, "vcomp");
     check(L("Build the compound: typed, the prompt naming the verb, the person and a compound tense, with the English"), v.key === "vcomp" && v.mode === "typed" && await page.$("#answer") && v.prompt.includes("andare · ") && v.prompt.includes(TENSE_NAMES[v.ctense]) && v.prompt.includes("to go"), JSON.stringify(v));
     await layout(page, L("Build the compound"));
     await page.fill("#answer", v.pp.replace(/\/[ae]$/, "")); await page.press("#answer", "Enter"); p = await panel();

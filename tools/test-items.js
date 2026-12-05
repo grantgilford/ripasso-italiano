@@ -23,7 +23,8 @@
 
   Then, once for each kind of exercise in each unit (from 9.27), the same exercise is answered wrong
   through the screen: a wrong option tapped, nonsense typed, the wrong word tapped, the words sorted
-  and matched wrongly. It must be marked wrong, the panel must say "Not quite", show the right answer,
+  and matched wrongly, a word bank's words in reverse order (from 9.35, or another tapping the exercise
+  doesn't accept: tools/lib/answer.js). It must be marked wrong, the panel must say "Not quite", show the right answer,
   and explain it.
 
   Which exercises:

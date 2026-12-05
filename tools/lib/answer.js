@@ -11,7 +11,10 @@
   sorted and each pair matched, every ending and every cell of a verb table filled in, the sentence's words
   tapped in order. Wrong: a wrong option, nonsense typed, a word that isn't the mistake (or No mistake when there
   is one; or, where the fix is typed, the right word and then nonsense), every word in the wrong group, a slip
-  before the pairs, nonsense in every ending and cell, one word where the sentence wants several. A Verbs New
+  before the pairs, nonsense in every ending and cell; and for word order and Build the rewrite (from 9.35, when
+  "only the last word" turned out to be a one-word rewrite's whole answer), the first of these that the exercise
+  doesn't accept: the words in reverse order, the words with the last one swapped for an extra word, the words
+  with an extra word after them, the last word alone. If it accepts every one, that is a problem. A Verbs New
   verb / New tense card is read, not answered (from 9.34): its Continue is tapped and the next exercise answered.
   There are no self-graded cards to turn over from 9.34; finding one's buttons is a problem.
 */
@@ -25,8 +28,22 @@ const state = (page) => page.evaluate(() => {
     opts: vis("[data-opt]"), input: vis("#answer"), mode: ex.mode, typeKey: ex.typeKey,
     correct: String(ex.correct != null ? ex.correct : (Array.isArray(ex.accepted) ? ex.accepted[0] : ex.shownAnswer || "")).replace(/\u0001/g, "") };
 });
-const tapped = (page) => page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, spotAt: S.spotAt, order: e.order, rows: e.item.rows && e.item.rows.map(r => e.item.groups.indexOf(r.group)), groups: e.item.groups ? e.item.groups.length : 0, n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], tokens: e.tokens, target: e.targetSeqs && e.targetSeqs[0], accepted: e.accepted,
+const tapped = (page) => page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, spotAt: S.spotAt, order: e.order, rows: e.item.rows && e.item.rows.map(r => e.item.groups.indexOf(r.group)), groups: e.item.groups ? e.item.groups.length : 0, n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], tokens: e.tokens, target: e.targetSeqs && e.targetSeqs[0], targets: e.targetSeqs, accepted: e.accepted,
   cells: e.cells, forms: e.mode === "table" ? e.cells.map(p => [].concat(e.accepted[p])[0]) : null }; });
+/* A wrong answer to a word bank, whatever its length: the first of these the exercise doesn't accept (an accepted answer is a
+   tile sequence equal to one of ex.targets, as the app checks it), or null. The right words in reverse order come first, so a
+   check that ignored the order, or only asked that every word tapped be one of the answer's, would be caught; then an extra
+   word in place of the last, the right words with an extra one after them, and the last word alone, for a bank of one word, a
+   sentence whose reverse is also right, or one with no extra word. */
+function wrongPicks(ex, picks) {
+  const spare = ex.tokens.map((t, i) => i).filter(i => !picks.includes(i));
+  const tries = [];
+  if (picks.length > 1) tries.push(picks.slice().reverse());
+  if (spare.length) tries.push(picks.slice(0, -1).concat(spare[0]), picks.concat(spare[0]));
+  if (picks.length > 1) tries.push(picks.slice(-1));
+  const accepted = new Set((ex.targets || [ex.target]).map(t => t.join(" ")));
+  return tries.find(p => p.length && !accepted.has(p.map(i => ex.tokens[i].n).join(" "))) || null;
+}
 const optionsShown = (page) => page.$$eval("[data-opt]", es => es.map(e => e.getAttribute("data-opt")));
 const clickOpt = (page, o) => page.click(`[data-opt="${o.replace(/["\\]/g, "\\$&")}"]`);
 
@@ -53,14 +70,16 @@ async function step(page, st, right, tag) {
     } else if (ex.mode === "fields") {
       for (let i = 0; i < ex.blanks.length; i++) await page.fill(`#fld${i}`, right ? ex.blanks[i] : "zz");
       await page.click('[data-act="checkFields"]');
-    } else { // word order: the words of the first accepted sentence in order; wrong: only the last of them
+    } else { // word order and Build the rewrite: the words of the first accepted answer in order; wrong: see wrongPicks above
       const used = new Set(), picks = [];
       for (const w of ex.target) {
         const i = ex.tokens.findIndex((t, j) => t.n === w && !used.has(j));
         if (i < 0) return `${tag}, word order: the words offered lack “${w}”`;
         used.add(i); picks.push(i);
       }
-      for (const i of right ? picks : picks.slice(-1)) await page.click(`[data-pick="${i}"]`);
+      const taps = right ? picks : wrongPicks(ex, picks);
+      if (!taps) return `${tag}, word order: no wrong answer can be made from the tiles (${ex.tokens.map(t => t.w).join(" · ")})`;
+      for (const i of taps) await page.click(`[data-pick="${i}"]`);
       await page.click('[data-act="checkBank"]');
     }
     return "";
