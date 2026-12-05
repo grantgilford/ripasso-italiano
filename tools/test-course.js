@@ -21,13 +21,23 @@
                    tapping it through answerOption is marked right
     wrong options  no wrong option is one the exercise accepts, and tapping one is marked wrong
     by tapping     a mistake to spot is a word of the sentence; every word to sort has one of the groups;
-                   every pair to match is there once on each side; word order offers every word of the
-                   sentence it wants
+                   every pair to match is there once on each side; word order, and Build the rewrite (from
+                   9.34), offers every word of the answer it wants, and no extra word is a word of any
+                   accepted answer, so none can build one
+    reasons        (from 9.34) every wrong option of a meaning choice, Pick the form and a chosen merged
+                   preposition has its reason, which the answer panel shows as "You chose …"
+    self-graded    (from 9.34) no exercise is a self-graded card (mode "flip", selfGrade), and a Verbs
+                   New verb / New tense card is the only one read rather than answered; a new word, sentence,
+                   rewrite, verb or preposition's first exercise is the one the plan gives it (FIRST below)
+                   and explains itself
     other persons  a conjugation, and every typed form of the Verbs section: each different form of
                    another person in the same tense is refused
     other cards    a flashcard: the answers of a few other cards of its pack are refused, unless the
                    answer is one of the card's own
     nonsense       plain nonsense is refused everywhere something is typed
+
+  Then, from 9.34, over every grammar-unit word, What does it mean? (meanType) built for it accepts every
+  gloss it has, as a vocab pack card would.
 
   One check per unit and rule, with the first few failures listed. It also fails if far fewer exercises
   are built than the course has (items × 4 boxes × repeats), if the course has shrunk below 19,000 items,
@@ -51,13 +61,13 @@ const ONLY = (opt("--units") || "").split(",").filter(Boolean);
 const file = path.resolve(args.find(a => a.endsWith(".html")) || path.join(__dirname, "..", "index.html"));
 const BOXES = [0, 1, 3, 5];
 const MIN_ITEMS = 19000; // the course at 9.26 has 19,400; far fewer means the content didn't load
-const KINDS = ["intro", "flip", "meaning", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "listen", "clock", "transform", "preparticle", "number",
+const KINDS = ["intro", "meaning", "meanType", "transformBank", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "listen", "clock", "transform", "preparticle", "number",
   "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp", "vstare", "vprep"];
-const MODES = ["typed", "options", "flip", "vintro", "table", "spot", "sort", "match", "fields", "bank"];
+const MODES = ["typed", "options", "vintro", "table", "spot", "sort", "match", "fields", "bank"]; // no "flip": self-graded cards were retired in 9.34
 
 const T = checks({ onlyFailures: true }), { check } = T;
 const t0 = Date.now();
-const app = openApp({ file, names: "compoundForms, vgVerbNamed, progressiveForms" });
+const app = openApp({ file, names: "compoundForms, vgVerbNamed, progressiveForms, meanTyped, explainFor" });
 const content = app.content(), { arr, normalize, deaccent, checkAnswer, enForms } = app;
 console.log(`Course sweep for ${path.basename(file)} (version ${app.version}): every item at boxes ${BOXES.join(", ")}, ${REPEATS} times each, seed ${SEED}`);
 
@@ -75,9 +85,20 @@ const STRICT = { typos: false }; // what checkTable and checkFields use
 const key = (s) => deaccent(normalize(s));
 const NONSENSE = ["zzqx kjhq"]; // tried once per item and box: a refusal is the slow path of checkAnswer (it looks for the closest answer)
 
+// What a new item's first exercise must be (from 9.34, where each was a self-graded card before): the kind, with its mode where it
+// is tapped. A word: Meaning, chosen; a sentence of three words or more: Word order; under three, the blank (chosen where it has
+// options, else typed), or the translation where it has no blank; a rewrite: Build the rewrite; a verb: Pick the form; a preposition:
+// the merged form, chosen.
+const FIRST = {
+  vocab: () => "meaning (options)",
+  sentence: (i) => String(arr(i.it)[0]).split(/\s+/).filter(Boolean).length >= 3 ? "bank (bank)" : i.cloze && i.cloze.text ? (Array.isArray(i.cloze.options) && i.cloze.options.length >= 2 ? "cloze (options)" : "cloze") : "translate",
+  transform: () => "transformBank (bank)",
+  verb: () => "conjugation (options)",
+  prep: () => "preparticle (options)",
+};
 const units = content.units.filter(u => !ONLY.length || ONLY.includes(u.id));
 for (const id of ONLY) if (!content.unitById[id]) { console.error(`${id} is not a unit.`); process.exit(1); }
-const RULES = ["built", "right answers", "options", "wrong options", "by tapping", "other persons", "other cards", "nonsense"];
+const RULES = ["built", "self-graded", "right answers", "options", "wrong options", "reasons", "by tapping", "other persons", "other cards", "nonsense"];
 const kinds = {}, modes = {};
 let built = 0, items = 0, compared = 0;
 const drift = [];
@@ -99,7 +120,16 @@ for (const u of units) {
         try { ex = app.makeExercise(item, Object.assign(blank(), { box, seenCount: box ? 3 : 0 })); } catch (e) { fail("built", item, box, null, "makeExercise threw " + (e && e.message)); continue; }
         if (!ex) { fail("built", item, box, null, "no exercise is built"); continue; }
         if (!KINDS.includes(ex.typeKey) || !MODES.includes(ex.mode)) { fail("built", item, box, ex, `a kind or mode this test doesn't know (${ex.typeKey}, ${ex.mode})`); continue; }
-        if (!ex.promptHtml || (ex.mode === "flip" && !ex.backHtml) || (ex.mode === "vintro" && !ex.introHtml)) fail("built", item, box, ex, "nothing to show");
+        tried["self-graded"]++;
+        if (ex.selfGrade || ex.mode === "flip" || "backHtml" in ex) fail("self-graded", item, box, ex, "a self-graded card");
+        if (ex.mode === "vintro" && (item.type !== "vtense" || box !== 0)) fail("self-graded", item, box, ex, "a card to read, not a Verbs tense's introduction");
+        if (!ex.promptHtml || (ex.mode === "vintro" && !ex.introHtml)) fail("built", item, box, ex, "nothing to show");
+        if (box === 0 && FIRST[item.type] && !app.isFlashUnit(item.unit)) { // a new item's first exercise (from 9.34): the plan's, explaining itself
+          tried["self-graded"]++;
+          const want = FIRST[item.type](item);
+          if (want !== ex.typeKey + (ex.mode === "options" || ex.mode === "bank" ? " (" + ex.mode + ")" : "")) fail("self-graded", item, box, ex, `a new ${item.type}'s first exercise is ${ex.typeKey} (${ex.mode}), not ${want}`);
+          if (!ex.showWhy) fail("self-graded", item, box, ex, "a new item's first exercise doesn't explain itself");
+        }
         built++; kinds[ex.typeKey] = (kinds[ex.typeKey] || 0) + 1; modes[ex.mode] = (modes[ex.mode] || 0) + 1;
         const id = app.pid(item.id), saved = progress.items[id];
         const restore = () => { if (saved) progress.items[id] = saved; else delete progress.items[id]; };
@@ -174,6 +204,16 @@ for (const u of units) {
             for (const o of opts) if (o !== ex.correct && checkAnswer(o, right, { english, typos: false }).ok) fail("wrong options", item, box, ex, `the wrong option “${o}” is accepted (the answer is “${ex.correct}”)`);
             progress.settings.accents = "lenient";
           }
+          const reasons = ex.optionNotes || (ex.typeKey === "meaning" ? Object.fromEntries(Object.entries(ex.optionSources || {}).map(([o, i]) => [o, i && arr(i.en).length ? "that is " + arr(i.it)[0] : ""])) : null);
+          if (reasons || ["conjugation", "preparticle", "meaning"].includes(ex.typeKey)) { // every wrong option has its reason (from 9.34: the new exercises' too)
+            tried.reasons++;
+            for (const o of opts) {
+              if (o === ex.correct) continue;
+              const r = reasons && reasons[o];
+              if (!r || !/\S{2,}.*\s.*\S{2,}/.test(r) || /^(no|wrong|not a (form|word))\.?$/i.test(r.trim())) { fail("reasons", item, box, ex, `the wrong option “${o}” has no reason`); continue; }
+              if (k === 0 && box === 0) { const why = app.explainFor(ex, { ok: false, given: o }).why.join(" "); if (!why.includes("You chose " + o.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;"))) fail("reasons", item, box, ex, `choosing “${o}” isn't explained in the answer panel`); }
+            }
+          }
           if (k === 0) { // through answerOption itself
             if (n === 1 && !app.pick(ex, ex.correct).ok) fail("options", item, box, ex, `“${ex.correct}” tapped through answerOption is marked wrong`);
             restore();
@@ -207,8 +247,18 @@ for (const u of units) {
           const have = ex.tokens.map(t => t.n), want = ex.targetSeqs[0];
           const left = have.slice(), missing = want.filter(w => { const i = left.indexOf(w); if (i < 0) return true; left.splice(i, 1); return false; });
           if (missing.length) fail("by tapping", item, box, ex, `the words offered lack “${missing.join(" ")}”`);
-          if (left.length !== 2 && unitHasSpare(u.id)) fail("by tapping", item, box, ex, `${left.length} extra words, not two`);
+          if (left.length !== 2 && unitHasSpare(u.id, ex.typeKey)) fail("by tapping", item, box, ex, `${left.length} extra words, not two`);
           if (left.some(w => ex.targetSeqs.some(t => t.join(" ") === want.concat(w).join(" ")))) fail("by tapping", item, box, ex, "an extra word makes another accepted sentence");
+          // no extra word is a word of any accepted answer, so none can build one (from 9.34; the check compares words exactly,
+          // as the app does, so e beside è or te beside tè is a fair trap)
+          const words = new Set(ex.targetSeqs.flat()), inAnswer = left.filter(w => words.has(w));
+          if (inAnswer.length) fail("by tapping", item, box, ex, `the extra word${inAnswer.length > 1 ? "s" : ""} “${inAnswer.join(" ")}” ${inAnswer.length > 1 ? "are words" : "is a word"} of an accepted answer`);
+          if (ex.typeKey === "transformBank") {
+            if (ex.mode !== "bank" || ex.kind !== "recognition" || box !== 0) fail("by tapping", item, box, ex, "Build the rewrite other than a new transform's tapped exercise");
+            if (ex.targetSeqs.length !== arr(item.answer).length) fail("by tapping", item, box, ex, "not every answer is accepted");
+            const enHtml = String(arr(item.en)[0] || "").replace(/&/g, "&amp;").replace(/'/g, "&#39;"); // the English, unless the task itself quotes it ("Say 'in 2020'")
+            if (enHtml && !String(item.task).includes(arr(item.en)[0]) && String(ex.promptHtml).includes(enHtml)) fail("by tapping", item, box, ex, "its English is in the prompt");
+          }
         }
       }
     }
@@ -219,8 +269,25 @@ for (const u of units) {
   }
   progress = fresh();
 }
-function unitHasSpare(unitId) { // a unit with very few sentences can't always give two extra words
-  return (content.byUnit[unitId] || []).filter(i => i.type === "sentence").length >= 6;
+function unitHasSpare(unitId, kind) { // a unit with very few sentences (or, for Build the rewrite, rewrites and sentences) can't always give two extra words
+  return (content.byUnit[unitId] || []).filter(i => i.type === "sentence" || (kind === "transformBank" && i.type === "transform")).length >= 6;
+}
+
+// What does it mean? (from 9.34): built for every grammar-unit word, it accepts every gloss the word has, typed as the app
+// hands it to checkAnswer, and each with a leading to, the or a dropped and its bracket left out, as a vocab pack card does.
+if (!ONLY.length || ONLY.some(u => !/^(fc|vb)/.test(u))) {
+  const refused = [], gr = Object.values(content.items).filter(i => i.type === "vocab" && !app.isFlashUnit(i.unit) && (!ONLY.length || ONLY.includes(i.unit)));
+  let n = 0;
+  for (const item of gr) {
+    const ex = app.meanTyped({ item, note: "" }, item), o = typedOptions(ex);
+    for (const g of arr(item.en)) {
+      const bare = String(g).replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim(), cut = bare.replace(/^(to|the|a|an) /i, "");
+      const short = /^(to|the|a|an) /i.test(cut) ? bare : cut; // one leading to, the or a is optional (to the right of → the right of is typed with its to)
+      for (const t of new Set([g, bare, short])) { n++; if (!checkAnswer(t, ex.accepted, o).ok) refused.push(`${item.id}: “${t}” (${g})`); }
+    }
+    if (ex.kind !== "recognition" || ex.mode !== "typed" || !ex.english) refused.push(`${item.id}: not a recognition exercise typed in English`);
+  }
+  check(`What does it mean? accepts every gloss of every grammar-unit word (${gr.length.toLocaleString("en-GB")} words, ${n.toLocaleString("en-GB")} answers)`, gr.length > 0 && !refused.length, refused.slice(0, 8).join("\n"));
 }
 
 const secs = Math.round((Date.now() - t0) / 1000), expected = items * BOXES.length * REPEATS;

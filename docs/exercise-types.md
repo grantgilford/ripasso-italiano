@@ -8,11 +8,23 @@ To see which types a unit already uses, run `node tools/unit-items.js --counts`;
 
 Content authors write **items**; the app turns each item into an **exercise** every time it comes up (`makeExercise` in `index.html`). Which exercise depends on the item's type and its box:
 
-- **Box 0 (new):** a recognition exercise: a flip card, a multiple choice, tapping. A new item's first exercise always shows its explanation. If the item also has a production exercise, one follows later in the same session.
+- **Box 0 (new):** a recognition exercise the learner answers and the app checks: a multiple choice or tapping, never a card the learner marks themself (from 9.34; see No self-graded exercises, below). A new item's first exercise always shows its explanation, right or wrong. If the item also has a production exercise, one follows later in the same session. A new grammar-unit word: Meaning (its direction set by Settings › Meaning of new words); a sentence: Word order (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank); a transform: Build the rewrite; a grammar-unit verb: Pick the form; a preposition: Preposition + article, chosen. In the Verbs section a new tense's New verb / New tense card is read, not answered (below).
 - **Box 1:** mostly recognition, some production.
 - **Box 2 and up:** production (typing Italian) wherever the item has it; from box 2, only a production answer promotes an item that has one (`itemHasProduction`). Items with no production exercise (grammar questions, sort, match, a spot item with no mistake or an accent-only one) are promoted by their recognition answer.
 
 A wrong answer puts the item back at the end of the session. Every wrong answer gets a reason in the answer panel; from 9.7 the wrong choices themselves are chosen to teach (Wrong options that teach, below).
+
+### No self-graded exercises (from 9.34)
+
+Until 9.33 a new item often began with a card: a grammar-unit word's **flip card** (`flip`: the word, Show answer, then Got it or Missed, half of a new word's first exercises and 40% of its recognition at box 1), and the **New sentence**, **New pattern**, **New verb** and **New preposition** cards (`intro`: read, then Got it). Their buttons recorded a right answer the app never checked, so a learner could move an item up a box, earn XP and raise their accuracy without knowing it; and a sentence without a blank got its card at every box, never a real exercise. From 9.34 nothing records a right answer the app didn't check:
+
+- a new word's first exercise is **Meaning**, chosen; its box-1 recognition is Meaning (60%) or **What does it mean?** (`meanType`, 40%): the Italian shown and read aloud, its English typed, checked as a flashcard's English is (a leading *to*, *the* or *a*, a bracket, British or American spelling, a one-letter slip), with Accept my answer and Suggest it for everyone;
+- a new sentence's is **Word order** (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank);
+- a new transform's is **Build the rewrite** (`transformBank`);
+- a new grammar-unit verb's is **Pick the form** (`conjugation`, chosen);
+- a new preposition's is **Preposition + article**, chosen (`preparticle`).
+
+Each shows everything the card's back showed, in the answer panel (the word's facts, the sentence's explanation, the rewrite's English and explanation, the verb's whole table, the preposition's table), and every wrong option has its reason. The Verbs section's **New verb / New tense** card stays, as a table to read before the drills: its button is **Continue**, and it takes the tense from box 0 to box 1 (its first review ten minutes away, as before) without counting as an answer: no XP, no accuracy, nothing in the summary's right answers, the weak spots or the mix-ups. Its whole table still follows 3 to 6 exercises later and counts. A tricky item's introduction (Look again) is the same first exercise, and still leaves the record as it was. Stats keeps the old answers as Flip cards (until 9.33) and New-item cards (until 9.33). The one way the learner's word still counts is **Accept my answer**, after an English answer they typed and the app refused: it is kept as an accepted answer for that card on the device, checked from then on, and can be suggested for everyone.
 
 ### Balanced sessions (from v9.5; Verbs sessions from v9.31)
 
@@ -47,16 +59,16 @@ Wherever an exercise shows Italian without its English, and the English isn't wh
 
 | Exercise | The meaning shown |
 |---|---|
-| Conjugation | the verb: **sognare:** to dream (all its glosses, as the glossary lists them) |
+| Conjugation, typed | the verb: **sognare:** to dream (all its glosses, as the glossary lists them); Pick the form (9.34) shows them in its prompt instead |
 | Article, Make it plural / singular | the noun, singular: **zaino:** backpack, rucksack |
 | Agreement | the adjective and the noun: **stanco:** tired · **scuola:** school |
 | Preposition + article | the preposition and the noun: **di:** of, from, 's · **stazione:** station |
 | Which verb?, Which person?, Which tense?, Change the tense, Verb in a sentence, Which tense fits? (Verbs section) | the verb: **andare:** to go (the two sentence drills also show the sentence with its English, from 9.20) |
 | Listen and type | **In English:** the sentence's first English (before 9.16 only after a mistake, as "It means") |
-| Transform (and its New pattern card) | **In English:** the English of the first answer (`en`, from 9.16) |
+| Transform, typed or built from tiles (Build the rewrite, 9.34) | **In English:** the English of the first answer (`en`, from 9.16) |
 | Choose / Write the reply | **Luca:** “the other person's line in English” (`lineEn`, from 9.16) |
 
-Everything else either shows the English already (typed recall, the sentence types, spot the mistake, endings, the other Verbs drills, every flip card) or asks for it (meaning, flashcards); rule questions, sort, match, numbers and clock times have no single English to give. `tools/test-choices.js` builds every exercise of every item and checks that each one is in one of these groups, and that each meaning is the item's own English.
+Everything else either shows the English already (typed recall, the sentence types, spot the mistake, endings, Pick the form, the other Verbs drills) or asks for it (meaning, What does it mean?, flashcards); rule questions, sort, match, numbers and clock times have no single English to give. `tools/test-choices.js` builds every exercise of every item and checks that each one is in one of these groups, and that each meaning is the item's own English.
 
 ## The types
 
@@ -64,20 +76,22 @@ Everything else either shows the English already (typed recall, the sentence typ
 
 | Shown as | Key | Built from | Kind | When | What the learner does |
 |---|---|---|---|---|---|
-| Flip card (New sentence, New verb, New pattern, New preposition) | `flip`, `intro` | vocab, sentence, verb, transform, prep | R | mostly new items | reads, reveals, grades themself |
-| Meaning | `meaning` | vocab | R | box 0–1 | picks the meaning (IT → EN or EN → IT) from four: words it could be mixed up with (from 9.7, below) |
+| ~~Flip card~~, ~~New sentence / New verb / New pattern / New preposition~~ (retired in 9.34) | `flip`, `intro` | | | | self-graded: see No self-graded exercises, above; Stats still shows the old answers |
+| Meaning | `meaning` | vocab | R | box 0 (every new grammar-unit word, the direction from Settings › Meaning of new words), box 1 (60% of its recognition, either way) | picks the meaning (IT → EN or EN → IT) from four: words it could be mixed up with (from 9.7, below) |
+| **What does it mean?** (new, 9.34) | `meanType` | vocab (grammar units) | R | box 1 (40% of its recognition) | sees the Italian (read aloud), types its English; checked as a flashcard's English is, with Accept my answer |
 | Typed recall | `recall` | vocab | P | box 1+ | types the Italian for the English (nouns with their article) |
 | Article drill | `article` | vocab (nouns with all four forms) | P | box 1+ | types *il / lo / un / gli…* for the noun |
 | **Make it plural / Make it singular** (new) | `plural` | vocab (nouns with all four forms) | P | box 1+ | types the noun with its article in the other number: *il lago → i laghi* |
 | Adjective agreement | `agreement` | vocab (adjectives with `forms`) | P | box 1+ | types the adjective agreeing with a noun from the content |
-| Conjugation | `conjugation` | verb | P | box 1+ | types one form: *parlare · noi · presente* |
+| Conjugation | `conjugation` | verb | R at box 0 (**Pick the form**, 9.34), P box 1+ | box 0: chosen; box 1+: typed | box 0: picks one form of four, *parlare · noi · presente*, the other persons of the tense first, then the person in other tenses, each with its reason, the whole table in the panel; box 1+: types it |
 | Fill in the blank | `cloze` | sentence with `cloze` | R or P | R with `options` at box 0–1, else P | picks or types the missing word(s) |
-| Word order | `bank` | sentence (3+ words) | R | mostly box 1–2 | taps the words in order (two extra words, one a near-miss where the data allows, from 9.7) |
+| Word order | `bank` | sentence (3+ words) | R | box 0 (every new sentence of three words or more, from 9.34), then mostly box 1–2 | taps the words in order (two extra words, one a near-miss where the data allows, from 9.7) |
 | Translate | `translate` | sentence | P | mostly box 2+ | types the whole sentence from English |
 | **Listen and type** (new) | `listen` | sentence (up to 9 words) | P | box 1+, about one time in five, only with an Italian voice and Read aloud on | hears the sentence (Play, or Slow), types it; Can't listen now swaps it at no cost |
 | Grammar | `grammar` | grammar_mc | R | always | picks the answer to a rule question; each wrong option has a note |
+| **Build the rewrite** (new, 9.34) | `transformBank` | transform | R | box 0 | sees the sentence and the task (never the English), taps the words of the rewrite in order: the first answer's words and two more (a near-miss where the data allows, else a word from another rewrite or sentence of the unit; never a word of any accepted answer, so no extra word can build one); any answer listed is accepted; the panel gives the rewrite, its English and the explanation |
 | Transform | `transform` | transform | P | box 1+ | rewrites a sentence by an instruction (make it plural, formal, negative, correct the mistake…) |
-| Preposition + article | `preparticle` | prep | P | box 1+ | types the merged form: *in + lo zoo → nello zoo* |
+| Preposition + article | `preparticle` | prep | R at box 0 (9.34), P box 1+ | box 0: chosen; box 1+: typed | box 0: picks the merged form from four, the same preposition with the other articles of the number and the noun's article in the other number, each with its reason, the preposition's table in the panel; box 1+: types it: *in + lo zoo → nello zoo* |
 | Number | `number` | number | P | always | digits → words or words → digits |
 | Clock | `clock` | clock | P | always | time in digits → words, or words → digits |
 | Flashcard | `flashcard` | vocab in a flashcard unit | P | always | types the English (or Italian) for the card; the answer panel then shows the word in a grammar-unit sentence (from 9.7) |
@@ -86,6 +100,7 @@ Everything else either shows the English already (typed recall, the sentence typ
 | **Choose the reply / Write the reply** (new) | `reply` | reply | R, then P | choice at box 0–1 (when it has two or more options), typed after | answers someone's line in a short exchange, from an English cue |
 | **Sort the words** (new) | `sort` | sort | R | always | puts each of 3–6 words in one of 2–4 groups (*il / lo / la / l'*; *tu / Lei*; *-chi / -ci*) |
 | **Match the pairs** (new) | `match` | match | R | always | joins each left-hand item to its partner: question → answer, singular → plural, word → meaning |
+| New verb / New tense card | `intro` (mode `vintro`) | a verb tense, new or tricky (Look again) | read | box 0 | reads the tense's table and use, then Continue: introduced (box 0 → 1), not answered; from 9.34 it counts no XP or accuracy (before, its Got it was a right answer) |
 | Verbs section drills | `vtable`, `vspot`, `vpick`, `vmeaning`, `vswitch`, `vinf`, `vaux`, `vtenseid`, `vperson` | the Verbs section (`VERB_GYM`) | R and P | by tense ladder | full tables, single forms, pick the form, from English, change the tense, which verb, essere or avere, which tense, which person |
 | **Verb in a sentence** (new, 9.20) | `vctx` | a verb-tense item with an example sentence (`VERB_SENTENCES`) | R, then P | about 15% at box 1 (chosen from four), 12% from box 2 (typed) | fills the blank in the sentence with the form, given the infinitive, person and tense, with the English beneath |
 | **Which tense fits?** (new, 9.20) | `vfit` | a verb-tense item whose sentence has a clue, two or more other tenses started | R, then P | about 12% from box 3 (chosen at box 3, typed from box 4); not for commands | fills the blank given only the infinitive and person, the English hidden: the clue in the sentence decides the tense |
@@ -145,15 +160,15 @@ Each new type is ordinary content, so any unit can use it. Units 1 and 2 use all
 |---|---|
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
 
-## Measured mix (9.30)
+## Measured mix (9.34)
 
-What `node tools/variety.js --markdown` printed for version 9.30: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.34: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
 | u01 Essere, subject pronouns & basics | 304 | 18 | `recall` 26% | `grammar` 12% |  |
 | u02 Nouns, gender & articles | 325 | 16 | `recall` 17% | `article` 15% |  |
-| u03 Present tense: regular -are verbs | 366 | 18 | `conjugation` 30% | `grammar` 12% |  |
+| u03 Present tense: regular -are verbs | 366 | 17 | `conjugation` 30% | `grammar` 12% |  |
 | u04 Irregular verbs: present tense | 335 | 12 | `grammar` 17% | `conjugation` 17% |  |
 | u05 Verb tenses: present, past, future and conditional | 390 | 12 | `conjugation` 26% | `grammar` 15% |  |
 | u06 Adjectives | 339 | 16 | `recall` 23% | `agreement` 20% |  |
@@ -164,10 +179,10 @@ What `node tools/variety.js --markdown` printed for version 9.30: the app's own 
 | u10 Prepositions | 270 | 16 | `recall` 31% | `cloze` 11% |  |
 | u11 Conjunctions | 202 | 13 | `recall` 30% | `grammar` 11% |  |
 | u12 The subjunctive (congiuntivo) | 272 | 15 | `recall` 16% | `cloze` 12% |  |
-| u20 The compound tenses | 213 | 16 | `conjugation` 13% | `grammar` 12% |  |
+| u20 The compound tenses | 213 | 15 | `conjugation` 13% | `grammar` 12% |  |
 | u13 Object pronouns, reflexives, ne & ci | 228 | 15 | `transform` 23% | `recall` 14% |  |
-| u21 Quantities and partitives | 225 | 19 | `recall` 22% | `cloze` 10% |  |
-| u14 Formal & informal: register and the imperative | 354 | 17 | `transform` 21% | `recall` 20% |  |
+| u21 Quantities and partitives | 225 | 18 | `recall` 22% | `cloze` 10% |  |
+| u14 Formal & informal: register and the imperative | 354 | 17 | `transform` 21% | `recall` 21% |  |
 | u15 Time: days, months, dates, clock, duration | 388 | 19 | `recall` 33% | `transform` 9% |  |
 | u16 Building longer sentences: relative pronouns, gerund, impersonal si | 167 | 15 | `transform` 15% | `recall` 14% |  |
 | u22 The passive and the causative | 194 | 15 | `transform` 23% | `cloze` 12% |  |
@@ -196,10 +211,9 @@ Over all 22 units (6093 items):
 | `number` | 1% | 2 |
 | `plural` | 1% | 11 |
 | `meaning` | 1% | 20 |
-| `flip` | <1% | 20 |
+| `meanType` | <1% | 20 |
 | `clock` | <1% | 2 |
 | `preparticle` | <1% | 4 |
-| `intro` | <1% | 3 |
 
 No unit is flagged.
 

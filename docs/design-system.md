@@ -93,7 +93,7 @@ The files are variable fonts already cut to Latin plus Latin-1, curly quotes, da
 
 **The serif goes.** Today Italian text is set in a serif (`var(--serif)`). In the new system:
 - Exercise prompts (`.prompt`) use Bricolage Grotesque 500, 30 px, line-height 1.25.
-- Italian words in lists and tables (`.it`, `.lit`, `.flipback`, `.conjtable`, the word bank) use DM Sans 500, so they still stand apart from the English beside them.
+- Italian words in lists and tables (`.it`, `.lit`, `.conjtable`, the word bank; `.flipback`, the flip card's back, until 9.34) use DM Sans 500, so they still stand apart from the English beside them.
 - Italian words in running lesson text (`.itw`) use DM Sans italic.
 
 | Style | Font | Size / line-height | Used for |
@@ -238,7 +238,7 @@ The open unit card (the current unit's, or the one just tapped) has a 2 px `--ac
 
 **Speakers (read aloud, from 8.2).** A speaker icon (the `speaker` icon: a speaker and two sound waves, drawn in the icon style above) beside Italian text reads it in the device's own Italian voice (the browser's speech synthesis) when tapped; nothing plays by itself and nothing is downloaded. While it reads, the icon becomes a small stop square, and a second tap stops it; moving to another screen or the next exercise stops it too.
 - *Inline* (`.say`): in lessons, the glossary, Look up, verb tables, the summary and the tip card. A 44 × 44 px button with a 20 px `--accent` icon, sitting after the text, with negative margins so it takes no more room than a word. The icon is a CSS mask rather than inline SVG, so the Verbs section's thousands of tables stay light.
-- *Round* (`.say.solo`): a 44 px `--tint` circle with a 22 px icon, at the top right of the prompt card and of a flip card's back, and at the right of the answer panel's heading (on `--card` there).
+- *Round* (`.say.solo`): a 44 px `--tint` circle with a 22 px icon, at the top right of the prompt card (and, until 9.34, of a flip card's back), and at the right of the answer panel's heading (on `--card` there).
 - *Where:* every lesson example, each dialogue line (plus **Listen to the dialogue**, which reads the lines in turn and shows **Stop** meanwhile), the right half of each "wrong → right" pair (never the wrong one), every glossary and Look up entry with Italian, every conjugation table (read one person at a time, *io parlo*, *tu parli*…; commands bare), the session summary's missed items and the "Lo sapevi?" card.
 - *In a practice session* a prompt gets a speaker only when it already shows Italian, and the speaker reads only that, so it never gives the answer away (the one exception is **Listen and type**, from 8.6, whose whole prompt is the sound: a 64 px round Play speaker and a **Slow** pill that plays it at the slow rate, never shown with the Italian, never built when there is no Italian voice or Read aloud is Off, and with a quiet **Can't listen now** under Check); the answer panel's speaker reads the Italian answer (the whole sentence for a fill-in-the-blank, the whole table for a verb table). Rule questions get none, as their answers are often English. Tapping a speaker never moves the focus, so the keyboard stays up and Enter still checks.
 - *Setting:* You › Settings › **Read aloud: Off · Normal · Slow** (8.8). Where the browser can't speak (the Android WebView inside some apps) no speakers are drawn; where the device has no Italian voice they are hidden, and the You row says why.
