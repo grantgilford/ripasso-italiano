@@ -23,7 +23,8 @@
     by tapping     a mistake to spot is a word of the sentence; every word to sort has one of the groups;
                    every pair to match is there once on each side; word order, and Build the rewrite (from
                    9.34), offers every word of the answer it wants, and no extra word is a word of any
-                   accepted answer, so none can build one
+                   accepted answer, so none can build one; and (from 9.35) neither is built for an answer of
+                   fewer than three words, where the tiles give it away
     reasons        (from 9.34) every wrong option of a meaning choice, Pick the form and a chosen merged
                    preposition has its reason, which the answer panel shows as "You chose …"
     self-graded    (from 9.34) no exercise is a self-graded card (mode "flip", selfGrade), and a Verbs
@@ -86,13 +87,15 @@ const key = (s) => deaccent(normalize(s));
 const NONSENSE = ["zzqx kjhq"]; // tried once per item and box: a refusal is the slow path of checkAnswer (it looks for the closest answer)
 
 // What a new item's first exercise must be (from 9.34, where each was a self-graded card before): the kind, with its mode where it
-// is tapped. A word: Meaning, chosen; a sentence of three words or more: Word order; under three, the blank (chosen where it has
-// options, else typed), or the translation where it has no blank; a rewrite: Build the rewrite; a verb: Pick the form; a preposition:
-// the merged form, chosen.
+// is tapped. A word: Meaning, chosen; a sentence of three tiles or more: Word order; under three, the blank (chosen where it has
+// options, else typed), or the translation where it has no blank; a rewrite of three tiles or more: Build the rewrite, under three
+// (from 9.35) the typed rewrite; a verb: Pick the form; a preposition: the merged form, chosen. A tile is a word without the
+// punctuation around it (a dash between two lines is none).
+const tiles = (s) => String(s).split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, "")).filter(Boolean).length;
 const FIRST = {
   vocab: () => "meaning (options)",
-  sentence: (i) => String(arr(i.it)[0]).split(/\s+/).filter(Boolean).length >= 3 ? "bank (bank)" : i.cloze && i.cloze.text ? (Array.isArray(i.cloze.options) && i.cloze.options.length >= 2 ? "cloze (options)" : "cloze") : "translate",
-  transform: () => "transformBank (bank)",
+  sentence: (i) => tiles(arr(i.it)[0]) >= 3 ? "bank (bank)" : i.cloze && i.cloze.text ? (Array.isArray(i.cloze.options) && i.cloze.options.length >= 2 ? "cloze (options)" : "cloze") : "translate",
+  transform: (i) => tiles(arr(i.answer)[0]) >= 3 ? "transformBank (bank)" : "transform",
   verb: () => "conjugation (options)",
   prep: () => "preparticle (options)",
 };
@@ -247,6 +250,7 @@ for (const u of units) {
           const have = ex.tokens.map(t => t.n), want = ex.targetSeqs[0];
           const left = have.slice(), missing = want.filter(w => { const i = left.indexOf(w); if (i < 0) return true; left.splice(i, 1); return false; });
           if (missing.length) fail("by tapping", item, box, ex, `the words offered lack “${missing.join(" ")}”`);
+          if (want.length < 3) fail("by tapping", item, box, ex, `only ${want.length} word${want.length === 1 ? "" : "s"} to tap: the tiles give the answer away (three or more, from 9.35)`);
           if (left.length !== 2 && unitHasSpare(u.id, ex.typeKey)) fail("by tapping", item, box, ex, `${left.length} extra words, not two`);
           if (left.some(w => ex.targetSeqs.some(t => t.join(" ") === want.concat(w).join(" ")))) fail("by tapping", item, box, ex, "an extra word makes another accepted sentence");
           // no extra word is a word of any accepted answer, so none can build one (from 9.34; the check compares words exactly,

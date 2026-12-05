@@ -20176,12 +20176,12 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
     case "sentence": {
       const it = arr(item.it)[0], en = arr(item.en)[0];
       const words = it.split(/\s+/).filter(Boolean);
-      const canBank = words.length >= 3, hasCloze = !!(item.cloze && item.cloze.text);
+      const canBank = tileCount(it) >= TILES_MIN, hasCloze = !!(item.cloze && item.cloze.text);
       const cz = hasCloze ? parseCloze(item.cloze.text) : null, multi = !!cz && cz.blanks.length > 1;
       const sameWord = !!cz && cz.blanks.every(b => normalize(b[0]) === normalize(cz.blanks[0][0]));
       const clozeOpts = hasCloze && Array.isArray(item.cloze.options) && item.cloze.options.length >= 2 && box <= 1 && force !== "production" && (!multi || sameWord);
       // the usual chances: a new sentence is word order, its explanation shown (from 9.34; a self-graded card before), or under
-      // three words the blank (chosen from options where it has them) or else the translation; the follow-up to a new sentence types
+      // three tiles (from 9.35: words, not a dash between two lines) the blank (chosen from options where it has them) or else the translation; the follow-up to a new sentence types
       // the blank (at box 3 and up 60%, else the translation); at box 1 word order 40%, else the blank (chosen from options where it
       // has them); at box 2 the blank 50%, word order 25%, translate 25%; then the blank 45%, translate 40%, word order 15%; and a
       // sentence of up to nine words is Listen and type one time in five, but never when new. A sentence without a cloze (three
@@ -20237,8 +20237,10 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
     }
     case "transform": {
       const ans = arr(item.answer);
-      if (introduce) return transformBank(ex, item); // new: Build the rewrite (from 9.34; a self-graded card before)
-      Object.assign(ex, { type: "Transform", typeKey: "transform", kind: "production", mode: "typed", typos: false, say: item.it, sayAnswer: ans[0],
+      // new: Build the rewrite (from 9.34; a self-graded card before) where the rewrite makes three tiles or more, as word order
+      // needs; a rewrite of one or two words is typed from the start instead (from 9.35: its tiles gave it away), explaining itself
+      if (introduce && tileCount(ans[0]) >= TILES_MIN) return transformBank(ex, item);
+      Object.assign(ex, { type: "Transform", typeKey: "transform", kind: "production", mode: "typed", typos: false, showWhy: introduce, say: item.it, sayAnswer: ans[0],
         promptHtml: esc(item.it) + `<div class="hint">${esc(item.task)}</div>`, accepted: ans, shownAnswer: ans[0], meaning: sentenceGloss(arr(item.en)[0]) });
       return ex;
     }
@@ -20421,6 +20423,8 @@ function prepDrill(ex, item, choose) {
     accepted: [answer], shownAnswer: answer, meaning });
 }
 const bareWord = (w) => w.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, ""); // a word of a sentence without the punctuation around it
+const tileCount = (s) => String(s).split(/\s+/).map(bareWord).filter(Boolean).length; // the tiles a sentence makes in word order and Build the rewrite
+const TILES_MIN = 3; // the fewest tiles either is built with (from 9.35 for both; word order's three words before): with one or two, the tiles give the answer away
 const UNIT_WORDS = new WeakMap(); // a unit's item list → the words of its sentences, [word, normalised, sentence id], worked out once
 function unitWords(unitId) {
   const list = content.byUnit[unitId] || [];
@@ -20444,7 +20448,9 @@ function wordBank(ex, item, words) {
    rewrite taken as a sentence with every answer accepted), otherwise words of the unit's other rewrites (or, short of those,
    its sentences). Any answer the tiles can build is right. An extra word is never a word of any answer (accents ignored), nor
    a subject pronoun, which an answer may leave out, so no extra word can make an accepted rewrite or one that would be right
-   unlisted. Apostrophe-joined words (l'ho, un'amica) are one tile, as in word order. */
+   unlisted. Apostrophe-joined words (l'ho, un'amica) are one tile, as in word order. From 9.35 only for a rewrite of three tiles
+   or more (TILES_MIN, as word order): with one or two, the tiles gave it away (Dammelo! was one tile of three), so a shorter
+   rewrite is typed from the start, its explanation shown. */
 const UNIT_REWRITES = new WeakMap(); // a unit's item list → the words of its rewrites (each transform's first answer), as unitWords
 function rewriteWords(unitId) {
   const list = content.byUnit[unitId] || [];
@@ -24882,8 +24888,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.34";
-const CHANGES = "No more cards you mark yourself: a new word, sentence, rewrite, verb or preposition now starts with a question you answer, with its explanation. The Verbs section's New tense card is just read, and no longer counts as a right answer."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.35";
+const CHANGES = "A new rewrite of one or two words (like Dammelo!) now starts with you typing it, with its explanation after: tapping one or two tiles gave the answer away. Longer rewrites still start with Build the rewrite."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());

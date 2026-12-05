@@ -1,4 +1,4 @@
-# Exercise types: the catalogue (v9.33)
+# Exercise types: the catalogue (v9.35)
 
 Every kind of exercise the app can put in front of the learner, where it comes from, and how to add more. Read this before writing content (to choose a good mix of types for a unit) and before building a new type (the checklist at the end lists every place in the code and tests a type touches). The item formats themselves are in `italian-app-content-guide.md`; the look of each exercise is in `design-system.md`.
 
@@ -8,7 +8,7 @@ To see which types a unit already uses, run `node tools/unit-items.js --counts`;
 
 Content authors write **items**; the app turns each item into an **exercise** every time it comes up (`makeExercise` in `index.html`). Which exercise depends on the item's type and its box:
 
-- **Box 0 (new):** a recognition exercise the learner answers and the app checks: a multiple choice or tapping, never a card the learner marks themself (from 9.34; see No self-graded exercises, below). A new item's first exercise always shows its explanation, right or wrong. If the item also has a production exercise, one follows later in the same session. A new grammar-unit word: Meaning (its direction set by Settings › Meaning of new words); a sentence: Word order (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank); a transform: Build the rewrite; a grammar-unit verb: Pick the form; a preposition: Preposition + article, chosen. In the Verbs section a new tense's New verb / New tense card is read, not answered (below).
+- **Box 0 (new):** a recognition exercise the learner answers and the app checks: a multiple choice or tapping, never a card the learner marks themself (from 9.34; see No self-graded exercises, below). A new item's first exercise always shows its explanation, right or wrong. If the item also has a production exercise, one follows later in the same session. A new grammar-unit word: Meaning (its direction set by Settings › Meaning of new words); a sentence: Word order (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank); a transform: Build the rewrite (under three words, from 9.35, the typed rewrite); a grammar-unit verb: Pick the form; a preposition: Preposition + article, chosen. In the Verbs section a new tense's New verb / New tense card is read, not answered (below).
 - **Box 1:** mostly recognition, some production.
 - **Box 2 and up:** production (typing Italian) wherever the item has it; from box 2, only a production answer promotes an item that has one (`itemHasProduction`). Items with no production exercise (grammar questions, sort, match, a spot item with no mistake or an accent-only one) are promoted by their recognition answer.
 
@@ -20,7 +20,7 @@ Until 9.33 a new item often began with a card: a grammar-unit word's **flip card
 
 - a new word's first exercise is **Meaning**, chosen; its box-1 recognition is Meaning (60%) or **What does it mean?** (`meanType`, 40%): the Italian shown and read aloud, its English typed, checked as a flashcard's English is (a leading *to*, *the* or *a*, a bracket, British or American spelling, a one-letter slip), with Accept my answer and Suggest it for everyone;
 - a new sentence's is **Word order** (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank);
-- a new transform's is **Build the rewrite** (`transformBank`);
+- a new transform's is **Build the rewrite** (`transformBank`); from 9.35 only where the rewrite has three words or more, as word order needs (`TILES_MIN`): a rewrite of one or two words (*Lo compro.*, *Dammelo!*, 118 of 502) starts with the typed rewrite instead, explaining itself, since tapping one or two tiles of three or four gave the answer away;
 - a new grammar-unit verb's is **Pick the form** (`conjugation`, chosen);
 - a new preposition's is **Preposition + article**, chosen (`preparticle`).
 
@@ -85,12 +85,12 @@ Everything else either shows the English already (typed recall, the sentence typ
 | Adjective agreement | `agreement` | vocab (adjectives with `forms`) | P | box 1+ | types the adjective agreeing with a noun from the content |
 | Conjugation | `conjugation` | verb | R at box 0 (**Pick the form**, 9.34), P box 1+ | box 0: chosen; box 1+: typed | box 0: picks one form of four, *parlare · noi · presente*, the other persons of the tense first, then the person in other tenses, each with its reason, the whole table in the panel; box 1+: types it |
 | Fill in the blank | `cloze` | sentence with `cloze` | R or P | R with `options` at box 0–1, else P | picks or types the missing word(s) |
-| Word order | `bank` | sentence (3+ words) | R | box 0 (every new sentence of three words or more, from 9.34), then mostly box 1–2 | taps the words in order (two extra words, one a near-miss where the data allows, from 9.7) |
+| Word order | `bank` | sentence (3+ words, counted as tiles: a dash between two lines is none, from 9.35) | R | box 0 (every new sentence of three words or more, from 9.34), then mostly box 1–2 | taps the words in order (two extra words, one a near-miss where the data allows, from 9.7) |
 | Translate | `translate` | sentence | P | mostly box 2+ | types the whole sentence from English |
 | **Listen and type** (new) | `listen` | sentence (up to 9 words) | P | box 1+, about one time in five, only with an Italian voice and Read aloud on | hears the sentence (Play, or Slow), types it; Can't listen now swaps it at no cost |
 | Grammar | `grammar` | grammar_mc | R | always | picks the answer to a rule question; each wrong option has a note |
-| **Build the rewrite** (new, 9.34) | `transformBank` | transform | R | box 0 | sees the sentence and the task (never the English), taps the words of the rewrite in order: the first answer's words and two more (a near-miss where the data allows, else a word from another rewrite or sentence of the unit; never a word of any accepted answer, so no extra word can build one); any answer listed is accepted; the panel gives the rewrite, its English and the explanation |
-| Transform | `transform` | transform | P | box 1+ | rewrites a sentence by an instruction (make it plural, formal, negative, correct the mistake…) |
+| **Build the rewrite** (new, 9.34) | `transformBank` | transform (3+ words, from 9.35) | R | box 0 (a rewrite of one or two words is typed from the start, from 9.35) | sees the sentence and the task (never the English), taps the words of the rewrite in order: the first answer's words and two more (a near-miss where the data allows, else a word from another rewrite or sentence of the unit; never a word of any accepted answer, so no extra word can build one); any answer listed is accepted; the panel gives the rewrite, its English and the explanation |
+| Transform | `transform` | transform | P | box 1+ (box 0 too for a rewrite of one or two words, from 9.35, its explanation shown) | rewrites a sentence by an instruction (make it plural, formal, negative, correct the mistake…) |
 | Preposition + article | `preparticle` | prep | R at box 0 (9.34), P box 1+ | box 0: chosen; box 1+: typed | box 0: picks the merged form from four, the same preposition with the other articles of the number and the noun's article in the other number, each with its reason, the preposition's table in the panel; box 1+: types it: *in + lo zoo → nello zoo* |
 | Number | `number` | number | P | always | digits → words or words → digits |
 | Clock | `clock` | clock | P | always | time in digits → words, or words → digits |
@@ -160,9 +160,9 @@ Each new type is ordinary content, so any unit can use it. Units 1 and 2 use all
 |---|---|
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
 
-## Measured mix (9.34)
+## Measured mix (9.35)
 
-What `node tools/variety.js --markdown` printed for version 9.34: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.35: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
