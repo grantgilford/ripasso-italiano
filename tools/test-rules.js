@@ -74,7 +74,8 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "spTick: typeof spTick === 'undefined' ? null : spTick, spAbort: typeof spAbort === 'undefined' ? null : spAbort, spPool: typeof spPool === 'undefined' ? null : spPool, spPick: typeof spPick === 'undefined' ? null : spPick, "
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
   + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, vgPrepExercise: typeof vgPrepExercise === 'undefined' ? null : vgPrepExercise, "
-  + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }" });
+  + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }, "
+  + "placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, checkPlace: typeof checkPlace === 'undefined' ? null : checkPlace, checkMulti: typeof checkMulti === 'undefined' ? null : checkMulti, checkDialogue: typeof checkDialogue === 'undefined' ? null : checkDialogue" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
 
@@ -539,6 +540,7 @@ function checkerChecks() {
   section("3b. A one-letter slip, kind by kind, through answerTyped");
   const from2 = T.total;
   const FORGIVES = { flashcard: true, recall: true, translate: true, reply: true, listen: true, meanType: true, // What does it mean? (9.34): the flashcards' rules
+    ask: true, place: false, // Ask the question forgives as Reply does; Add it, the typed Where does it go?, never (9.36)
     conjugation: false, cloze: false, clock: false, transform: false, preparticle: false, number: false, plural: false, agreement: false, article: false, spot: false,
     vmeaning: false, vswitch: false, vinf: false, vspot: false, vctx: false, vfit: false };
   // a slip the typo rule would forgive: one letter doubled or dropped inside a word of five letters or more, found by trying
@@ -558,6 +560,7 @@ function checkerChecks() {
   const seenKinds = {}, wrongly = [];
   const pool = [];
   for (const u of content.units) { const items = content.byUnit[u.id] || []; const step = Math.max(1, Math.floor(items.length / (u.id === "vb" ? 400 : 60))); for (let k = 0; k < items.length; k += step) pool.push(items[k]); }
+  for (const it of Object.values(content.items)) if ((it.type === "ask" || it.type === "place") && !pool.includes(it)) pool.push(it); // few yet (four each at 9.36): every one
   for (const item of pool) for (const box of [1, 2, 3, 5]) {
     if (item.type === "vtense") for (const t of app.VG_TENSES) { const x = content.items[app.vgId(item.it, t)]; if (x) p.items[app.pid(x.id)] = { box: 3, due: T0 + DAY, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 1, lastRight: 0 }; }
     const ex = app.makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
@@ -581,7 +584,8 @@ function checkerChecks() {
   } else delete FORGIVES.meanType; // a version before 9.34
   const typedKinds = Object.keys(FORGIVES).filter(k => k !== "spot" && k !== "article"); // a mistake's fix and an article are too short for a slip (five letters at least)
   check("spot the mistake and the article never forgive a slip either (their exercises are built with typos off)", pool.concat(content.byUnit.u01).every(item => [2, 3].every(box => { const ex = app.makeExercise(item, { box }); return !ex || !["spot", "article"].includes(ex.typeKey) || !ex.typos; })));
-  check("a slip was tried on every kind of typed exercise", typedKinds.every(k => seenKinds[k] >= 3), "too few of: " + typedKinds.filter(k => !(seenKinds[k] >= 3)).map(k => `${k} (${seenKinds[k] || 0})`).join(", "));
+  const FEWEST = { place: 2 }; // Add it: two of the four seed items at 9.36 have a word long enough for a slip
+  check("a slip was tried on every kind of typed exercise", typedKinds.every(k => seenKinds[k] >= (FEWEST[k] || 3)), "too few of: " + typedKinds.filter(k => !(seenKinds[k] >= (FEWEST[k] || 3))).map(k => `${k} (${seenKinds[k] || 0})`).join(", "));
   for (const k of typedKinds) check(`${k}: a one-letter slip is ${FORGIVES[k] ? "forgiven, with “Check the spelling”" : "never forgiven"} (${seenKinds[k] || 0} tried)`, !wrongly.some(w => w.startsWith(k + " ")), wrongly.filter(w => w.startsWith(k + " ")).slice(0, 5).join("\n"));
   app.setListen(() => false);
   tally(from2);
@@ -875,6 +879,74 @@ function compoundDrillChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3i. the practice types added in 9.36 */
+// Written out by hand, on items made up here (not the course's, which may change): which exercise each box gives, what a typed
+// question and an added word accept, which gaps are right, that Which ones work? needs exactly the right set and Put it in order
+// exactly the item's order, and that a wrong choice, gap or option is explained.
+function practiceTypesChecks() {
+  section("3i. Ask the question, Where does it go?, Which ones work? and Put it in order: what each accepts (from 9.36)");
+  const from = T.total;
+  if (!app.placeGaps) { check("the practice types added in 9.36 are in this version", false); return; }
+  const at = (box) => ({ box, due: 0, lapses: 0, lastSeen: box ? T0 - DAY : 0, lastWrong: 0, seenCount: box ? 3 : 0, lastRight: 0 });
+  const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const made = [], item = (it) => { content.items[it.id] = it; made.push(it.id); return it; }; // answering one looks it up, as for any item
+  try {
+    app.clock.t = T0; app.reset();
+    const ASK = item({ id: "aq-test-01", unit: "u09", type: "ask", who: "Luca", reply: "Sono di Bologna.", replyEn: "I'm from Bologna.", cue: "Ask Luca (a friend) where he's from.",
+      answer: ["Di dove sei?", "Da dove vieni?"], options: ["Dove sei?", "Di dov'è?", "Da dove sei?"],
+      notes: { "Dove sei?": "That asks where he is now.", "Di dov'è?": "That is the Lei form; Luca is a friend.", "Da dove sei?": "With essere, origin takes di." }, explanation: "Where someone comes from: di dove + essere, or da dove + venire." });
+    const mode = (item, box) => { const ex = app.makeExercise(item, at(box)); return ex.typeKey + " " + ex.mode + (ex.showWhy ? " explained" : ""); };
+    check("Ask the question: chosen at boxes 0 and 1 (explained at 0, as a new item), typed from box 2", [0, 1, 2, 5].map(b => mode(ASK, b)).join(" · ") === "ask options explained · ask options · ask typed · ask typed", [0, 1, 2, 5].map(b => mode(ASK, b)).join(" · "));
+    const one = item(Object.assign({}, ASK, { id: "aq-test-02", options: ["Dove sei?"] }));
+    check("Ask the question: with fewer than two wrong questions, only ever typed", [0, 1].every(b => mode(one, b).startsWith("ask typed")));
+    let ex = app.makeExercise(ASK, at(0));
+    check("Ask the question: the options are the first question and every wrong one", ex.options.slice().sort().join(" | ") === ["Di dove sei?", "Dove sei?", "Di dov'è?", "Da dove sei?"].sort().join(" | ") && ex.correct === "Di dove sei?", ex.options.join(" | "));
+    const chose = app.pick(ex, "Di dov'è?"), why = plain(app.explainFor(ex, chose).why.join(" "));
+    check("Ask the question: a wrong choice is wrong, with its note and the explanation", !chose.ok && why.includes("You chose Di dov'è?: That is the Lei form; Luca is a friend.") && why.includes("di dove + essere"), why);
+    // typed: [answer, right?, the note it must carry, if any]
+    const TYPED = [["Di dove sei?", true], ["di dove sei", true], ["Da dove vieni?", true], ["Tu di dove sei?", true], ["Di dove sei tu?", true], ["Da dove vieni tu", true],
+      ["Da dove vienni?", true, "Check the spelling"], ["Dove sei?", false], ["Di dov'è?", false], ["Da dove sei?", false], ["Lei di dove sei?", false], ["Di dove sei lei?", false], ["Di dove siete?", false]];
+    for (const [typed, right, note] of TYPED) {
+      const fb = app.answer(app.makeExercise(ASK, at(3)), typed);
+      check(`Ask the question, typed: “${typed}” is ${right ? "right" + (note ? " (" + note + ")" : "") : "wrong"}`, !!fb.ok === right && (!note || String(fb.note || "").startsWith(note)), show(fb));
+    }
+    const PLACE = item({ id: "pl-test-01", unit: "u08", type: "place", word: "mai", add: "never", it: "Non sono stato a Roma.", answer: ["Non sono mai stato a Roma.", "Non sono stato mai a Roma."], also: [], en: "I've never been to Rome.",
+      notes: { "0": "mai never comes before non.", "*": "mai goes between the auxiliary and the participle, or straight after the participle." }, explanation: "non … mai wraps round the verb." });
+    check("Where does it go?: the right gaps are found by adding the word (before stato, before a)", app.placeGaps(PLACE).map(g => g.gap + " " + g.answer).join(" · ") === "2 Non sono mai stato a Roma. · 3 Non sono stato mai a Roma.", show(app.placeGaps(PLACE)));
+    check("Where does it go?: tapped at boxes 0 and 1 (explained at 0), Add it typed from box 2", [0, 1, 2, 5].map(b => mode(PLACE, b)).join(" · ") === "place place explained · place place · place typed · place typed", [0, 1, 2, 5].map(b => mode(PLACE, b)).join(" · "));
+    const tap = (g) => { const x = app.makeExercise(PLACE, at(0)); app.show(x); app.S().placeAt = g; app.checkPlace(); const fb = app.S().feedback || { ok: false }; return { fb, why: plain(app.explainFor(x, fb).why.join(" ")) }; };
+    const GAPS = [[0, false, "You put mai before non: mai never comes before non."], [1, false, "You put mai before sono: mai goes between"], [2, true], [3, true], [4, false, "You put mai before roma: mai goes between"], [5, false, "You put mai at the end: mai goes between"]];
+    for (const [g, right, says] of GAPS) { const r = tap(g); check(`Where does it go?: gap ${g} is ${right ? "right" : "wrong, and says so: " + says}`, !!r.fb.ok === right && (!says || r.why.includes(says)), r.why); }
+    const PIU = item({ id: "pl-test-02", unit: "u08", type: "place", word: "più", add: "any more", it: "Mio padre non fuma.", answer: ["Mio padre non fuma più."], en: "My father doesn't smoke any more.", notes: { "*": "più goes after the verb." }, explanation: "non … più." });
+    const ADD = [[PLACE, "Non sono mai stato a Roma", true], [PLACE, "non sono stato mai a roma.", true], [PLACE, "Non sono stato a Roma mai.", false], [PLACE, "Mai non sono stato a Roma.", false],
+      [PLACE, "Non sono mai stato a Rooma.", false], [PIU, "Mio padre non fuma piu", true, "Watch the accent"], [PIU, "Mio padre non fuma.", false]];
+    for (const [item, typed, right, note] of ADD) {
+      const fb = app.answer(app.makeExercise(item, at(3)), typed);
+      check(`Add it, typed: “${typed}” is ${right ? "right" + (note ? " (" + note + ")" : "") : "wrong"} (exact spelling, accents lenient, no slip forgiven)`, !!fb.ok === right && (!note || String(fb.note || "").startsWith(note)), show(fb));
+    }
+    app.progress().settings.accents = "strict";
+    check("Add it, typed: with Accents set to strict, “Mio padre non fuma piu” is wrong", !app.answer(app.makeExercise(PIU, at(3)), "Mio padre non fuma piu").ok);
+    app.progress().settings.accents = "lenient";
+    const MULTI = item({ id: "mu-test-01", unit: "u21", type: "multi", prompt: "Which fill the gap?", it: "Ho comprato ___ mele.", en: "I bought some apples.",
+      options: [{ it: "delle", ok: true, note: "the partitive." }, { it: "alcune", ok: true, note: "alcune agrees with mele." }, { it: "qualche", ok: false, note: "qualche takes a singular noun." }, { it: "dei", ok: false, note: "dei is masculine." }], explanation: "Some with a plural noun." });
+    const tick = (sel) => { const x = app.makeExercise(MULTI, at(2)); app.show(x); app.S().multiSel = sel; app.checkMulti(); const fb = app.S().feedback || { ok: false, none: true }; return { x, fb, why: fb.none ? "" : plain(app.explainFor(x, fb).why.join(" ")) }; };
+    check("Which ones work?: at every box, ticked (recognition), never saying how many", [0, 2, 5].every(b => { const x = app.makeExercise(MULTI, at(b)); return x.mode === "multi" && x.kind === "recognition" && /Tick every one that works/.test(x.promptHtml) && !/\b(two|2)\b/.test(plain(x.promptHtml)); }));
+    const TICKS = [[[0, 1], true], [[1, 0], true], [[0], false, "alcune (you missed it): alcune agrees with mele."], [[0, 1, 2], false, "qualche (you ticked it): qualche takes a singular noun."], [[2, 3], false, "dei (you ticked it): dei is masculine."]];
+    for (const [sel, right, says] of TICKS) { const r = tick(sel); check(`Which ones work?: ticking ${sel.map(i => MULTI.options[i].it).join(" and ")} is ${right ? "right" : "wrong, and says: " + says}`, !!r.fb.ok === right && (!says || r.why.includes(says)) && (!says || MULTI.options.every(o => r.why.includes(o.note))), r.why); }
+    check("Which ones work?: Check does nothing with nothing ticked", tick([]).fb.none === true);
+    const DLG = item({ id: "dl-test-01", unit: "u14", type: "dialogue", prompt: "At the chemist's",
+      lines: [["Farmacista", "Buongiorno, mi dica.", "Good morning, how can I help?"], ["Cliente", "Ha qualcosa per il mal di gola?", "Have you got anything for a sore throat?"], ["Farmacista", "Sì, provi queste pastiglie.", "Yes, try these lozenges."], ["Cliente", "Quante ne devo prendere?", "How many should I take?"]],
+      notes: ["", "answers mi dica.", "answers the request.", "ne stands for the pastiglie."], explanation: "Each line hangs on the one before." });
+    const order = (o) => { const x = app.makeExercise(DLG, at(1)); app.show(x); app.S().dlgOrder = o; app.checkDialogue(); const fb = app.S().feedback || { ok: false, none: true }; return { x, fb, why: fb.none ? "" : plain(app.explainFor(x, fb).why.join(" ")) }; };
+    let never = true; for (let k = 0; k < 60; k++) { app.setRandom(seeded(k)); const x = app.makeExercise(DLG, at(k % 4)); if (x.pool.join() === "1,2,3") never = false; } app.setRandom(seeded(1));
+    check("Put it in order: the lines after the first are never offered already in order (60 draws)", never);
+    const ORDERS = [[[1, 2, 3], true], [[2, 1, 3], false, "Ha qualcosa per il mal di gola? is line 2, not 3: answers mi dica."], [[1, 3, 2], false, "Quante ne devo prendere? is line 4, not 3: ne stands for the pastiglie."]];
+    for (const [o, right, says] of ORDERS) { const r = order(o); check(`Put it in order: lines ${o.map(i => i + 1).join(", ")} after the first is ${right ? "right" : "wrong, and says: " + says}`, !!r.fb.ok === right && (!says || r.why.includes(says)), r.why); }
+    check("Put it in order: Check does nothing until every line is placed", order([1, 2]).fb.none === true);
+  } finally { for (const id of made) delete content.items[id]; app.reset(); app.clock.t = null; app.setRandom(seeded(1)); }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 4. in the real app */
 async function browserChecks() {
   section("4. In the real app: the streak, midnight and a change of time zone (Chromium, the clock fixed)");
@@ -949,6 +1021,7 @@ async function browserChecks() {
   compoundDrillChecks();
   stareDrillChecks();
   prepDrillChecks();
+  practiceTypesChecks();
   if (BROWSER) await browserChecks(); else console.log("\n(--no-browser: the checks in the real app were left out)");
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });

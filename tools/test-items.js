@@ -124,7 +124,7 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
         return { id, box, unit, kind, type: isFlashUnit(unit) ? "card" : it.type, typeKey: ex.typeKey, wrongToo: first }; // a vocab pack's card isn't a grammar-unit word
       }
     };
-    st.again = () => { const ex = st.ex; delete ex.picked; delete ex.lastSel; delete ex.lastCells; delete ex.lastSlips; show(ex, ex.item.unit); }; // the same exercise once more, to answer wrong
+    st.again = () => { const ex = st.ex; delete ex.picked; delete ex.lastSel; delete ex.lastCells; delete ex.lastSlips; delete ex.lastOrder; show(ex, ex.item.unit); }; // the same exercise once more, to answer wrong
     return { items: SAMPLE ? course.reduce((n, u) => n + content.byUnit[u].length, 0) : ids.length, units: SAMPLE || ALL ? course.length : units.length };
   }, [units, extraIds, ALL, SAMPLE, PER, REPEATS, SHARD, SHARDS]);
   if (plan.missing) { console.error("Not found: " + plan.missing.join(", ")); process.exit(1); }
@@ -141,13 +141,16 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
     if (ex.mode === "sort") shown = [...document.querySelectorAll(".sortrow")].every(r => r.querySelectorAll("button.right").length === 1);
     else if (ex.mode === "match") shown = ex.item.pairs.every(p => line.includes(key(p[1])));
     else if (ex.mode === "options") shown = !!document.querySelector("[data-opt].right") && answers.some(a => line.includes(a));
+    else if (ex.mode === "multi") shown = document.querySelectorAll(".mopt.right").length === ex.item.options.filter(o => o.ok).length && ex.item.options.filter(o => o.ok).every(o => line.includes(key(o.it))); // every right option marked, and named
+    else if (ex.mode === "grid") shown = !!fb.querySelector(".gridt.done") && gridFull(ex.item).flat().every(c => line.includes(key(c))); // the finished table
+    else if (ex.mode === "dialogue") shown = !!fb.querySelector(".xchg") && ex.item.lines.every(l => line.includes(key(l[1]))); // the whole exchange
     else shown = answers.some(a => line.includes(a));
     return { bad: fb.classList.contains("bad"), title: (fb.querySelector(".fb-title") || {}).textContent || "", shown, line: (fb.querySelector(".fb-answer") || {}).textContent || "",
       why: fb.querySelectorAll(".why").length, facts: fb.querySelectorAll(".facts").length, table: fb.querySelectorAll("table, .conjtable, .preptable").length, rule: fb.querySelectorAll(".fb-rule").length, mean: fb.querySelectorAll(".mean").length, ctx: fb.querySelectorAll(".fb-ctx").length };
   });
 
   const bad = [], badWrong = [], kindsWrong = {}, noWhy = {}, firstQuiet = [];
-  const REPLACED = ["vocab", "sentence", "transform", "verb", "prep"]; // item types whose first exercise was a self-graded card until 9.34
+  const REPLACED = ["vocab", "sentence", "transform", "verb", "prep", "ask", "place", "multi", "grid", "dialogue"]; // item types whose first exercise was a self-graded card until 9.34, and the practice types added in 9.36
   let answered = 0, wrongDone = 0;
   for (;;) {
     const job = await page.evaluate(() => window.__plan.next());
@@ -185,10 +188,10 @@ const SEEDER = (seed) => { let s = seed; Math.random = () => { s = (s + 0x6D2B79
   T.check("every wrong answer is marked wrong, with “Not quite” and the right answer shown", !badWrong.length, few(badWrong));
   const unexplained = Object.entries(noWhy).map(([k, tags]) => `${k}: nothing explains the answer (${tags.slice(0, 3).join("; ")}${tags.length > 3 ? "; …" : ""})`);
   T.check("after a wrong answer the panel explains it (a reason, the word's facts, a table, its meaning, a sentence or Read the rule)", !unexplained.length, few(unexplained));
-  T.check("a new word, sentence, rewrite, verb or preposition's first exercise explains itself after a right answer (from 9.34)", !firstQuiet.length, few(firstQuiet));
+  T.check("a new word, sentence, rewrite, verb or preposition's first exercise (from 9.34), and a new item of the types added in 9.36, explains itself after a right answer", !firstQuiet.length, few(firstQuiet));
   T.check("exercises were answered", answered > 0 && wrongDone > 0, `${answered} right, ${wrongDone} wrong`);
   if (SAMPLE && SHARDS === 1) {
-    const WANT = ["meaning", "meanType", "transformBank", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "clock", "transform", "preparticle", "number", "spot", "sort", "match", "reply", "endings", "grammar", "flashcard"];
+    const WANT = ["meaning", "meanType", "transformBank", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "clock", "transform", "preparticle", "number", "spot", "sort", "match", "reply", "endings", "ask", "place", "multi", "grid", "dialogue", "grammar", "flashcard"];
     T.check("every kind of exercise but Listen and type is answered", WANT.every(k => st.kinds[k]), "never built: " + WANT.filter(k => !st.kinds[k]).join(", "));
   }
   T.check("no script errors", !errors.length, errors.slice(0, 5).join("\n"));
