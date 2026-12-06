@@ -61,7 +61,7 @@ const srcTags = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]
 for (const s of srcTags) if (!/^https:\/\/cdnjs\.cloudflare\.com\//.test(s)) problem("Structure", `script loaded from outside cdnjs: ${s}`);
 
 /* ---------- 2. load the content (and a few of the app's own helpers) ---------- */
-const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, passatoRemoto, PASSATO_REMOTO: typeof PASSATO_REMOTO === 'undefined' ? null : PASSATO_REMOTO, PR_COUNT, PR_EXTRA, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES";
+const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, passatoRemoto, PASSATO_REMOTO: typeof PASSATO_REMOTO === 'undefined' ? null : PASSATO_REMOTO, PR_COUNT, PR_EXTRA, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES, checkAnswer, placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, gridParse: typeof gridParse === 'undefined' ? null : gridParse, gridFull: typeof gridFull === 'undefined' ? null : gridFull";
 const appVersion = (code.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 let app;
 try { app = loadApp(exportsExpr, { html }); } // stops with a message if the boot section is missing
@@ -208,6 +208,106 @@ for (const it of allItems) {
     if (pc.blanks.length > 4) look("Endings with many blanks", `${where}: ${pc.blanks.length} blanks`);
   }
 }
+
+// The practice types added in 9.36 (docs/exercise-types.md; the authoring rules are the content guide's,
+// "The practice types added in v9.36"): Ask the question, Where does it go?, Which ones work?, Fill the grid and
+// Put it in order. What a machine can hold them to is here; that every right answer is listed, every wrong option
+// or gap really wrong and every dialogue in one order only is for a reviewer.
+const words = (s) => String(s || "").split(/\s+/).filter(Boolean);
+const SAYS_WHO = /\b(friend|friends|stranger|strangers|several|people|both|all|colleague|colleagues|customer|client|guest|guests|teacher|doctor|waiter|shop ?assistant|neighbour|child|children|boss|formal|informal|Lei|tu|voi|him|her|them|someone|a man|a woman|the man|the woman|mum|dad|sister|brother|class|group|family)\b/i;
+const ADDRESSED = /\b(sei|hai|vuoi|puoi|devi|sai|vai|fai|vieni|stai|ti|tuo|tua|tuoi|tue|siete|avete|volete|potete|venite|andate|fate|state|vi|vostro|vostra|Lei|La|Le|è|ha|vuole|può|viene|va|fa|sta)\b/;
+const VG_TABLES = new Map(); // every form of a Verbs section tense → the verb and tense it comes from
+for (const v of VERB_GYM) arr(v.f).forEach((forms, t) => { for (const f of arr(forms)) { const k = normalize(f); if (k && k !== "—") (VG_TABLES.get(k) || VG_TABLES.set(k, new Set()).get(k)).add(v.it + "|" + String(VG_TENSES[t]).replace(/_/g, " ")); } });
+const multiRight = {}; // unit → how many options are right, item by item
+for (const it of allItems) {
+  if (!["ask", "place", "multi", "grid", "dialogue"].includes(it.type)) continue;
+  const where = `${it.id} (${it.unit})`;
+  count("9.36 practice items");
+  if (!it.explanation) problem("Missing explanations", `${where}: ${it.type} has no explanation`);
+  if (it.type === "ask") {
+    for (const k of ["reply", "replyEn", "cue"]) if (!it[k] || !String(it[k]).trim()) problem("Ask the question: a required field is missing", `${where}: add "${k}"`);
+    const ans = arr(it.answer), notes = it.notes || {}, opts = arr(it.options);
+    if (!ans.length) problem("Ask the question: no question", where);
+    for (const s of [it.reply, it.replyEn, ...ans, ...opts]) if (/"/.test(s || "")) problem("Straight quotation marks in sentences", `${where}: ${s}`);
+    if (opts.length === 0) look("Ask the question with no options", `${where}: it is only ever typed (two or three options make Choose the question at boxes 0–1)`);
+    else if (opts.length < 2 || opts.length > 3) problem("Ask the question: options not two or three", `${where}: ${opts.length} option${opts.length === 1 ? "" : "s"}`);
+    for (const o of opts) {
+      count("wrong options checked");
+      if (app.checkAnswer(o, ans, { typos: false, pronounAny: true }).ok) problem("Wrong options that are accepted answers", `${where}: ask option “${o}” is accepted as a question`);
+      checkNote(where, o, notes[o]);
+    }
+    for (const k of Object.keys(notes)) if (!opts.includes(k)) look("Notes for options that no longer exist", `${where}: ask note for “${k}”`);
+    if (ans.some(a => ADDRESSED.test(a)) && !SAYS_WHO.test(it.cue || "")) look("Ask the question: the cue may not say who is asked", `${where}: “${it.cue}” (say a friend, a stranger, several people… where tu, Lei or voi would change the question)`);
+  }
+  if (it.type === "place") {
+    for (const k of ["word", "add", "it", "en"]) if (!it[k] || !String(arr(it[k])[0] || "").trim()) problem("Where does it go?: a required field is missing", `${where}: add "${k}"`);
+    const toks = words(it.it), gaps = app.placeGaps(it), right = new Set(gaps.map(g => g.gap)), notes = it.notes || {};
+    for (const s of [it.it, it.word, ...arr(it.answer), ...arr(it.also), ...arr(it.en)]) if (/"/.test(s || "")) problem("Straight quotation marks in sentences", `${where}: ${s}`);
+    if (toks.length > 9) problem("Where does it go?: a sentence over 9 words", `${where}: “${it.it}” has ${toks.length}`);
+    if (/['’]$/.test(it.word || "") || /^['’]/.test(it.word || "")) problem("Where does it go?: a word that is elided or joined", `${where}: “${it.word}” (elision and joined forms belong in transforms)`);
+    for (const a of arr(it.answer)) if (!gaps.some(g => g.answer === a)) problem("Where does it go?: an answer that isn't the sentence with the word added", `${where}: “${a}” isn't “${it.it}” with “${it.word}” at one gap`);
+    for (const a of arr(it.also)) if (arr(it.answer).some(x => normalize(x) === normalize(a))) look("Where does it go?: also repeats an answer", `${where}: “${a}”`);
+    for (const k of Object.keys(notes)) {
+      if (k !== "*" && !(/^\d+$/.test(k) && Number(k) <= toks.length)) problem("Where does it go?: notes keyed by something other than a gap", `${where}: “${k}” (gaps are 0 to ${toks.length}, and "*" for the rest)`);
+      else if (k !== "*" && right.has(Number(k))) look("Where does it go?: a note for a right gap", `${where}: gap ${k} is right, so its note is never shown`);
+    }
+    for (let g = 0; g <= toks.length; g++) if (!right.has(g) && notes[g] == null && notes["*"] == null) { problem("Where does it go?: a wrong gap without a reason", `${where}: gap ${g}, and there is no "*" note`); break; }
+    for (const [k, v] of Object.entries(notes)) if (!String(v || "").trim()) problem("Where does it go?: an empty note", `${where}: “${k}”`);
+  }
+  if (it.type === "multi") {
+    const opts = arr(it.options), n = opts.filter(o => o && o.ok).length;
+    if (!arr(it.en).length) problem("Which ones work?: no English", where);
+    for (const s of [it.it || "", ...arr(it.en), ...opts.map(o => o && o.it)]) if (/"/.test(s || "")) problem("Straight quotation marks in sentences", `${where}: ${s}`);
+    if (opts.length < 4 || opts.length > 5) problem("Which ones work?: options not four or five", `${where}: ${opts.length}`);
+    if (!n || n === opts.length) problem("Which ones work?: no right or no wrong option", `${where}: ${n} of ${opts.length} right`);
+    (multiRight[it.unit] = multiRight[it.unit] || []).push(n);
+    const seen = new Set();
+    for (const o of opts) {
+      count("multi options checked");
+      if (seen.has(normalize(o.it))) problem("Repeated options", `${where}: “${o.it}”`);
+      seen.add(normalize(o.it));
+      const len = words(o.it).length, most = it.it ? 4 : 9;
+      if (len > most) problem("Which ones work?: an option too long", `${where}: “${o.it}” is ${len} words (at most ${most} ${it.it ? "to fill a gap" : "for a sentence"})`);
+      if (o.ok && !String(o.note || "").trim()) problem("Which ones work?: a right option without a reason", `${where}: “${o.it}” needs a note saying why it works`);
+      if (!o.ok) checkNote(where, o.it, o.note);
+    }
+    if (it.it && words(it.it).length > 9) problem("Which ones work?: a sentence over 9 words", `${where}: “${it.it}”`);
+  }
+  if (it.type === "grid") {
+    const head = arr(it.head), rows = arr(it.rows), P = app.gridParse(it), full = app.gridFull(it), notes = it.notes || {};
+    if (!it.prompt) problem("Fill the grid: no prompt", where);
+    if (head.length < 3 || head.length > 4) problem("Fill the grid: not a label column and 2 or 3 columns", `${where}: ${head.length} columns in all`);
+    if (rows.length < 3 || rows.length > 6) problem("Fill the grid: not 3 to 6 rows", `${where}: ${rows.length}`);
+    const nb = P.boxes.length, cells = P.rows.flat(), given = cells.filter(cz => !cz.blanks.length).length;
+    if (nb < 3 || nb > 8) problem("Fill the grid: not 3 to 8 boxes", `${where}: ${nb}`);
+    if (given * 3 < cells.length) problem("Fill the grid: fewer than a third of the cells given", `${where}: ${given} of ${cells.length} (give enough for the pattern to show)`);
+    if (P.boxes.some(b => b.accepted.some(x => !String(x).trim()))) problem("Fill the grid: an empty box", where);
+    full.forEach((r, ri) => r.forEach(c => { if (c.length > 16) problem("Fill the grid: a cell too wide for a phone", `${where}: “${c}” (${c.length} characters; about 16 fit at 360 px)`); }));
+    for (const r of rows) if (String(r[0]).length > 12) look("Fill the grid: a long row label", `${where}: “${r[0]}”`);
+    const forms = new Set(P.boxes.flatMap(b => b.accepted.map(normalize)));
+    for (const k of Object.keys(notes)) if (!forms.has(normalize(k))) look("Fill the grid: a note for no box", `${where}: “${k}” isn't the answer of any box`);
+    for (let c = 0; c < head.length - 1; c++) { // a column that is one verb's tense repeats the Verbs section's table
+      const col = full.map(r => normalize(r[c])), shared = col.map(x => VG_TABLES.get(x) || new Set());
+      const one = [...(shared[0] || [])].find(vt => shared.every(s => s.has(vt)));
+      if (one && col.length >= 3) problem("Fill the grid: a verb table", `${where}: column ${c + 1} is ${one.replace("|", "'s ")} (verb tables are the Verbs section's)`);
+    }
+  }
+  if (it.type === "dialogue") {
+    const lines = arr(it.lines), notes = arr(it.notes);
+    if (!it.prompt) problem("Put it in order: no prompt", where);
+    if (lines.length < 4 || lines.length > 6) problem("Put it in order: not 4 to 6 lines", `${where}: ${lines.length}`);
+    lines.forEach((l, i) => {
+      count("dialogue lines checked");
+      if (!Array.isArray(l) || l.length !== 3 || l.some(x => !String(x || "").trim())) { problem("Put it in order: a line without speaker, Italian and English", `${where}: line ${i + 1}`); return; }
+      if (l[1].length > 60) problem("Put it in order: a line over 60 characters", `${where}: line ${i + 1}, “${l[1]}”`);
+      if (/"/.test(l[1] + l[2])) problem("Straight quotation marks in sentences", `${where}: ${l[1]}`);
+      if (i && !String(notes[i] || "").trim()) problem("Put it in order: a line without a note", `${where}: line ${i + 1}, “${l[1]}” needs a note naming what ties it to its place`);
+    });
+    if (new Set(lines.map(l => normalize(l[1]))).size !== lines.length) problem("Repeated options", `${where}: two lines are the same`);
+    if (notes.length && notes.length !== lines.length) problem("Put it in order: notes not one per line", `${where}: ${notes.length} notes for ${lines.length} lines`);
+  }
+}
+for (const [u, ns] of Object.entries(multiRight)) if (ns.length >= 3 && new Set(ns).size === 1) look("Which ones work?: the same number right in every item", `${u}: ${ns.length} items, each with ${ns[0]} right (vary it, so the count never gives the answer away)`);
 
 // The same English sentence in two units gets the same accepted Italian, so an answer is never right in one unit and wrong in the other.
 // (A leading subject pronoun is ignored: translations accept one added or left out wherever the verb fits.)
@@ -368,7 +468,11 @@ for (const it of allItems) {
   for (const k of ["explanation", "note", "prompt", "task", "cue", "lineEn"]) if (it[k]) british(where, it[k]);
   for (const v of Object.values(it.distractorNotes || {})) british(where, v);
   for (const v of Object.values((it.cloze && it.cloze.notes) || {})) british(where, v);
-  if (["spot", "reply"].includes(it.type)) for (const v of Object.values(it.notes || {})) british(where, v);
+  if (["spot", "reply", "ask", "place", "grid"].includes(it.type)) for (const v of Object.values(it.notes || {})) british(where, v);
+  if (it.type === "ask") british(where, it.replyEn || "");
+  if (it.type === "place") british(where, it.add || "");
+  if (it.type === "multi") for (const o of arr(it.options)) british(where, o.note || "");
+  if (it.type === "dialogue") { for (const l of arr(it.lines)) british(where, l[2] || ""); for (const n of arr(it.notes)) british(where, n || ""); }
   for (const r of arr(it.rows)) british(where, r.note || "");
   if (it.type === "match" && it.right === "en") for (const p of arr(it.pairs)) british(where, p[1]);
 }

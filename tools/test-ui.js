@@ -894,7 +894,7 @@ async function newTypes(browser, origin) {
       const ex = how === "listen" ? listenDrill({ item, note: "" }, item) : how === "plural" ? pluralDrill({ item, note: "" }, item) : how === "meanType" ? meanTyped({ item, note: "" }, item) : makeExercise(item, r);
       session = { kind: "unit", queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
       S.screen = "session"; S.feedback = null; S.retry = null; S.picked = null; S.bankPicked = []; resetExState(); render(); window.scrollTo(0, 0); // as continueSession does
-      return { mode: ex.mode, typeKey: ex.typeKey, at: ex.at, fix: ex.fix, accepted: ex.accepted, order: ex.order, n: item.pairs ? item.pairs.length : 0, rows: item.rows ? item.rows.map(r => item.groups.indexOf(r.group)) : [],
+      return { mode: ex.mode, typeKey: ex.typeKey, at: ex.at, fix: ex.fix, accepted: ex.accepted, order: ex.order, n: item.pairs ? item.pairs.length : 0, rows: item.rows && item.groups ? item.rows.map(r => item.groups.indexOf(r.group)) : [],
         options: ex.options, correct: ex.correct, tokens: ex.tokens, target: ex.targetSeqs && ex.targetSeqs[0], prompt: document.querySelector(".prompt") ? document.querySelector(".prompt").textContent.replace(/\s+/g, " ") : "" };
     }, [id, box, how]);
     const panel = async () => { await settle(page); return page.evaluate(() => { const fb = document.querySelector(".fb"), c = document.querySelector('.fb [data-act="continue"]'); if (!fb || !c) return null; const r = c.getBoundingClientRect(); return { title: fb.querySelector(".fb-title").textContent, onScreen: r.top >= 0 && r.bottom <= window.innerHeight + 0.5, text: fb.textContent.replace(/\s+/g, " ") }; }); };
@@ -1121,6 +1121,95 @@ async function newTypes(browser, origin) {
     await page.fill("#answer", v.accepted[0]); await page.press("#answer", "Enter"); p = await panel();
     card = await sentenceCard();
     check(L("Build the compound: the right form gives Correct, with an example sentence of that compound tense"), ok(p, "Correct") && card && !!card.bold && !!card.en, JSON.stringify({ p, card }));
+
+    // The practice types added in 9.36, each answered right and wrong by tapping and typing
+    const cur = () => page.evaluate(() => { const e = current().ex, it = e.item; return { gaps: e.gaps && e.gaps.map(g => g.gap), n: e.tokens ? e.tokens.length : 0, oks: it.options && it.type === "multi" ? it.options.map(o => !!o.ok) : null,
+      boxes: e.boxes ? e.boxes.map(b => b.accepted[0]) : null, slots: e.slots || 0, lines: it.lines || null }; });
+    const focused = () => page.evaluate(() => document.activeElement && document.activeElement.id);
+    // Ask the question: chosen when new, written later; the exchange in full after the answer
+    ex = await one("aq-u09-z01", 0);
+    check(L("Ask the question: a new one shows the reply and the cue, and offers questions to choose from"), ex.typeKey === "ask" && ex.mode === "options" && ex.options.length === 4 && /Luca answers\s*Sono di Bologna\./.test(ex.prompt) && /Ask Luca \(a friend\)/.test(ex.prompt), JSON.stringify(ex));
+    await layout(page, L("Choose the question"));
+    await page.click('[data-opt="Dove sei?"]'); p = await panel();
+    check(L("Ask the question: a wrong choice gives Not quite, with its note, the right question and the reply with its English"), ok(p, "Not quite") && /You chose Dove sei\?/.test(p.text) && /Di dove sei\?/.test(p.text) && /Sono di Bologna\./.test(p.text) && /I'm from Bologna\./.test(p.text), JSON.stringify(p));
+    await layout(page, L("Choose the question, answered"));
+    ex = await one("aq-u09-z01", 3);
+    check(L("Ask the question: written from box 3"), ex.mode === "typed" && !!(await page.$("#answer")) && /write the question in Italian/.test(ex.prompt), JSON.stringify(ex));
+    await layout(page, L("Write the question"));
+    await page.fill("#answer", "Tu di dove sei"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Ask the question: written with a subject pronoun added and no question mark, it gives Correct, with what was typed and the reply"), ok(p, "Correct") && /You: tu di dove sei/i.test(p.text) && /Sono di Bologna/.test(p.text), JSON.stringify(p));
+    ex = await one("aq-u09-z01", 3);
+    await page.fill("#answer", "Dove sei?"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Ask the question: a wrong question written gives Not quite, with the right one and the explanation"), ok(p, "Not quite") && /Di dove sei\?/.test(p.text) && /di dove \+ essere/.test(p.text), JSON.stringify(p));
+
+    // Where does it go?: a gap tapped when new, the whole sentence typed later
+    ex = await one("pl-u08-z04", 0);
+    let c = await cur();
+    check(L("Where does it go?: the word above the sentence, a 44 px gap before each word and at the end, the English beneath"), ex.mode === "place" && (await page.$$(".plgap")).length === c.n + 1 && /mai\s*tap where it goes/.test(ex.prompt) && /I've never been to Rome/.test(ex.prompt), JSON.stringify(ex));
+    check(L("Where does it go?: Check waits for a gap"), await page.$eval('[data-act="checkPlace"]', b => b.disabled));
+    await layout(page, L("Where does it go?"));
+    await tap(page, `[data-gap="${c.n}"]`);
+    check(L("Where does it go?: a tapped gap shows the word in place, pressed"), await page.$eval(`[data-gap="${c.n}"]`, b => b.textContent.trim() === "mai" && b.getAttribute("aria-pressed") === "true") && !(await page.$eval('[data-act="checkPlace"]', b => b.disabled)));
+    await tap(page, '[data-act="checkPlace"]'); p = await panel();
+    check(L("Where does it go?: a wrong gap gives Not quite, the finished sentence with a tick, the learner's with a cross, and the gap's note"), ok(p, "Not quite") && /You put mai at the end/.test(p.text) && (await page.$$(".plin.ok")).length === 1 && (await page.$$(".plin.bad")).length === 1 && /also right: Non sono stato mai a Roma/.test(p.text), JSON.stringify(p));
+    await layout(page, L("Where does it go?, answered"));
+    ex = await one("pl-u08-z04", 0); c = await cur();
+    await tap(page, `[data-gap="${c.gaps[0]}"]`); await tap(page, '[data-act="checkPlace"]'); p = await panel();
+    check(L("Where does it go?: the right gap gives Correct"), ok(p, "Correct"), JSON.stringify(p));
+    ex = await one("pl-u08-z04", 3);
+    check(L("Add it: from box 3 the sentence and its English, with the word's English to add, typed"), ex.mode === "typed" && /Add: never/.test(ex.prompt) && !/Add: mai/.test(ex.prompt) && !!(await page.$("#answer")), JSON.stringify(ex));
+    await layout(page, L("Add it"));
+    await page.fill("#answer", "Non sono stato mai a Roma"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Add it: the other right place, typed, gives Correct"), ok(p, "Correct"), JSON.stringify(p));
+
+    // Which ones work?: tick every one that works
+    ex = await one("mu-u21-z01", 0); c = await cur();
+    check(L("Which ones work?: the sentence with its gap, the English and Tick every one that works, never how many"), ex.mode === "multi" && /Ho comprato\s*gap\s*mele\./.test(ex.prompt) && /I bought some apples/.test(ex.prompt) && /Tick every one that works/.test(ex.prompt) && (await page.$$("[data-multi]")).length === c.oks.length, JSON.stringify(ex));
+    check(L("Which ones work?: Check waits for a tick"), await page.$eval('[data-act="checkMulti"]', b => b.disabled));
+    await layout(page, L("Which ones work?"));
+    for (let i = 0; i < c.oks.length; i++) if (c.oks[i]) await tap(page, `[data-multi="${i}"]`);
+    check(L("Which ones work?: a ticked option is pressed, with its box ticked"), await page.evaluate(() => [...document.querySelectorAll("[data-multi]")].every(b => (b.getAttribute("aria-pressed") === "true") === !!b.querySelector(".mbox svg"))));
+    await tap(page, '[data-act="checkMulti"]'); p = await panel();
+    check(L("Which ones work?: exactly the right ones gives Correct"), ok(p, "Correct"), JSON.stringify(p));
+    ex = await one("mu-u21-z01", 0); c = await cur();
+    await tap(page, `[data-multi="${c.oks.indexOf(true)}"]`); await tap(page, `[data-multi="${c.oks.indexOf(false)}"]`); await tap(page, '[data-act="checkMulti"]'); p = await panel();
+    check(L("Which ones work?: one right, one wrong ticked gives Not quite, every option with a tick or cross, the one ticked wrongly and the one missed marked, and every note"), ok(p, "Not quite") && (await page.$$(".mopt .omark")).length === c.oks.length && (await page.$$(".mopt.right.missed")).length === 1 && (await page.$$(".mopt.wrong")).length === 1 && /\(you ticked it\)/.test(p.text) && /\(you missed it\)/.test(p.text), JSON.stringify(p));
+    await layout(page, L("Which ones work?, answered"));
+
+    // Fill the grid: typed box by box, Enter moving on
+    ex = await one("gr-u06-z02", 1); c = await cur();
+    check(L("Fill the grid: a table with its boxes, the first box focused"), ex.mode === "grid" && (await page.$$(".gridt input[data-gbx]")).length === c.boxes.length && (await focused()) === "gbx0", JSON.stringify(ex));
+    await layout(page, L("Fill the grid"));
+    for (let i = 0; i < c.boxes.length; i++) { await page.keyboard.type(c.boxes[i]); if (i < c.boxes.length - 1) { await page.keyboard.press("Enter"); if ((await focused()) !== "gbx" + (i + 1)) break; } }
+    check(L("Fill the grid: Enter moves to the next box"), (await focused()) === "gbx" + (c.boxes.length - 1));
+    await page.keyboard.press("Enter"); p = await panel();
+    check(L("Fill the grid: every box right gives Correct, with the finished table and a speaker for each row"), ok(p, "Correct") && (await page.$$(".fb .gridt.done tbody tr")).length === 6 && (await page.$$(".fb .gridt.done [data-say]")).length === 6, JSON.stringify(p));
+    await layout(page, L("Fill the grid, answered"));
+    ex = await one("gr-u06-z02", 1); c = await cur();
+    for (let i = 0; i < c.boxes.length; i++) await page.fill(`#gbx${i}`, i === 1 ? "quel" : c.boxes[i]);
+    await tap(page, '[data-act="checkGrid"]'); p = await panel();
+    check(L("Fill the grid: a wrong box gives Not quite, crossed with the cell as it should be beneath, the others ticked, and its note"), ok(p, "Not quite") && (await page.$$(".gridt .gmark.bad")).length === 1 && (await page.$$(".gridt .gfix")).length === 1 && /quello zaino/.test(await page.$eval(".gridt .gfix", e => e.textContent)) && /zaino takes lo/.test(p.text), JSON.stringify(p));
+    await layout(page, L("Fill the grid, a box wrong"));
+
+    // Put it in order: the first line in place, the others tapped into numbered places, speakers hidden until the answer
+    ex = await one("dl-u14-z01", 0); c = await cur();
+    const speakers = [...new Set(c.lines.map(l => l[0]))];
+    const shownBefore = ex.prompt + (await page.textContent(".dslots")) + (await page.textContent(".dpool"));
+    check(L("Put it in order: the first line in place, a numbered place for each of the others, no speaker named"), ex.mode === "dialogue" && (await page.$$(".dslot")).length === c.lines.length && (await page.$$(".dpool .dcard")).length === c.slots && !speakers.some(sp => shownBefore.includes(sp)), JSON.stringify(ex));
+    check(L("Put it in order: Check waits until every line is placed"), await page.$eval('[data-act="checkDialogue"]', b => b.disabled));
+    await layout(page, L("Put it in order"));
+    await tap(page, '[data-dpick="2"]');
+    check(L("Put it in order: a tapped line goes to the next place"), (await page.$$(".dslot .dcard.placed")).length === 1);
+    await tap(page, '[data-dunpick="2"]');
+    check(L("Put it in order: tapping a placed line takes it back"), (await page.$$(".dslot .dcard.placed")).length === 0 && (await page.$$(".dpool .dcard")).length === c.slots);
+    for (let i = 1; i <= c.slots; i++) await tap(page, `[data-dpick="${i}"]`);
+    await tap(page, '[data-act="checkDialogue"]'); p = await panel();
+    check(L("Put it in order: the item's order gives Correct, with the whole exchange, speakers and English"), ok(p, "Correct") && (await page.$$(".fb .xchg .xl")).length === c.lines.length && speakers.every(sp => p.text.includes(sp)) && c.lines.every(l => p.text.includes(l[2])), JSON.stringify(p));
+    await layout(page, L("Put it in order, answered"));
+    ex = await one("dl-u14-z01", 0); c = await cur();
+    for (let i = c.slots; i >= 1; i--) await tap(page, `[data-dpick="${i}"]`);
+    await tap(page, '[data-act="checkDialogue"]'); p = await panel();
+    check(L("Put it in order: another order gives Not quite, each misplaced line crossed and its note naming its place"), ok(p, "Not quite") && (await page.$$(".dslot.wrong")).length >= 2 && /is line \d, not \d/.test(p.text), JSON.stringify(p));
 
     check(L("no script errors"), !page.errors.length, page.errors.join("\n"));
     await context.close();
@@ -1487,7 +1576,8 @@ async function readAloud(browser, origin) {
     const words = (x) => normalize(x).replace(/'/g, "' ").split(" ").filter(Boolean); // l'amico is l' + amico
     const dataWords = (item, ex) => {
       const own = [item, ex.noun].filter(Boolean).flatMap(i => [i.it, i.forms, i.allForms, i.plural, i.art, i.indef, i.artPl, i.answer, i.alt, i.cloze && i.cloze.text,
-        i.fix, i.line, i.type === "endings" ? endingsFull(i) : null, i.rows && i.rows.map(r => [r.it, r.say]), i.pairs && i.pairs.map(p => i.right === "en" ? p[0] : p)]) // the v8.6 types
+        i.fix, i.line, i.type === "endings" ? endingsFull(i) : null, i.rows && i.rows.map(r => [r.it, r.say]), i.pairs && i.pairs.map(p => i.right === "en" ? p[0] : p), // the v8.6 types
+        i.reply, i.word, i.also, i.type === "multi" ? i.options.map(o => o.it) : null, i.type === "grid" ? gridFull(i) : null, i.type === "dialogue" ? i.lines.map(l => l[1]) : null]) // the types of 9.36
         .concat(item.type === "prep" ? [PREP_TABLE[item.it]] : []) // a preposition's merged forms (della, nello…) come from the app's table
         .concat(item.type === "vtense" && typeof VERB_SENTENCES !== "undefined" ? (VERB_SENTENCES[item.it] || []).map(x => x[2]) : []) // a verb's example sentences (from 9.20)
         .concat(item.type === "vtense" && typeof compoundForms === "function" ? (() => { const v = vgVerbNamed(item.it); // from 9.33: what the new drills read, built from the verb's own data
@@ -1778,6 +1868,20 @@ async function readAloud(browser, origin) {
         session = null; S.screen = "home"; render();
         return out;
       }, KEYBOARD_TOP);
+      const rq = await page.evaluate((limit) => { // Write the question and Add it, typed (from 9.36), on every item of the two
+        const out = { n: 0, worst: [] };
+        for (const item of Object.values(content.items)) {
+          if (item.type !== "ask" && item.type !== "place") continue;
+          const ex = makeExercise(item, { box: 3, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 });
+          session = { kind: "unit", queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
+          S.screen = "session"; S.feedback = null; S.retry = null; render(); window.scrollTo(0, 0);
+          const bottom = Math.max(...[...document.querySelectorAll('[data-act="giveup"], [data-act="check"]')].map(b => b.getBoundingClientRect().bottom));
+          out.n++; if (bottom > limit) out.worst.push(`${item.id} (${ex.type}) ends at ${Math.round(bottom)} px`);
+        }
+        session = null; S.screen = "home"; render();
+        return out;
+      }, KEYBOARD_TOP);
+      check(`Keyboard room: Write the question and Add it keep Don't know and Check within the top ${KEYBOARD_TOP} px on every item (${rq.n})`, rq.n >= 8 && !rq.worst.length, rq.worst.slice(0, 5).join("\n"));
       if (rm.n) check(`Keyboard room: What does it mean? keeps Don't know and Check within the top ${KEYBOARD_TOP} px on every grammar-unit word (${rm.n})`, rm.n > 1000 && !rm.worst.length, rm.worst.slice(0, 5).join("\n"));
       check("Keyboard room: the answer box says \"Your answer\" inside it, and keeps it as its label", r.placeholder);
       check("Keyboard room: no script errors", !page.errors.length, page.errors.join("\n"));

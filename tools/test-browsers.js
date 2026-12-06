@@ -136,7 +136,8 @@ async function inBrowser(name, origin) {
       new MutationObserver((_, obs) => { if (document.body) { window.__themeAtBody = document.documentElement.getAttribute("data-theme"); obs.disconnect(); } }).observe(document, { childList: true, subtree: true });
     });
     await page.reload(); await page.waitForFunction(ready);
-    check(`${B}: after a reload Dark is set before the page is drawn, and kept`, (await page.evaluate(() => window.__themeAtBody)) === "dark" && (await bg()) === dark && (await stored(page, "itapp.theme.v1")) === "dark", String(await page.evaluate(() => window.__themeAtBody)));
+    const reloaded = { atBody: await page.evaluate(() => window.__themeAtBody), bg: await bg(), stored: await stored(page, "itapp.theme.v1") };
+    check(`${B}: after a reload Dark is set before the page is drawn, and kept`, reloaded.atBody === "dark" && reloaded.bg === dark && reloaded.stored === "dark", JSON.stringify(reloaded));
     await page.click('.tab[data-go="you"]'); await page.click('[data-appearance="light"]');
     check(`${B}: Light switches back`, (await bg()) === light && (await page.evaluate(() => document.documentElement.getAttribute("data-theme"))) === "light", await bg());
 

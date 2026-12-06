@@ -209,6 +209,8 @@ function REFERENCE() {
     for (const x of Object.values(content.items)) {
       if (x.type !== "grammar_mc") {
         const own = x.type === "spot" ? [spotAnswer(x), x.fix] : x.type === "endings" ? [endingsFull(x)]
+          : x.type === "multi" ? [String(x.it || "").replace(/_{3,}/g, " "), arr(x.options).filter(o => o.ok).map(o => o.it)] // the practice types added in 9.36: what is wrong on purpose left out
+          : x.type === "grid" ? gridFull(x) : x.type === "dialogue" ? arr(x.lines).map(l => l[1]) : x.type === "ask" ? [x.reply, x.answer] : x.type === "place" ? [x.it, x.answer, x.also]
           : [x.it, x.answer, x.alt, x.plural, x.cloze && x.cloze.text, x.line, arr(x.rows).map(r => r.say || r.it), arr(x.pairs).map(p => x.right === "en" ? p[0] : p)];
         own.flat(2).forEach(v => arr(v).forEach(addIt));
         if (x.forms) (Array.isArray(x.forms) ? [x.forms] : Object.values(x.forms)).forEach(fs => arr(fs).forEach(addIt));

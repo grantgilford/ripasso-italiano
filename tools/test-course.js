@@ -63,12 +63,13 @@ const file = path.resolve(args.find(a => a.endsWith(".html")) || path.join(__dir
 const BOXES = [0, 1, 3, 5];
 const MIN_ITEMS = 19000; // the course at 9.26 has 19,400; far fewer means the content didn't load
 const KINDS = ["intro", "meaning", "meanType", "transformBank", "article", "plural", "agreement", "recall", "conjugation", "bank", "cloze", "translate", "listen", "clock", "transform", "preparticle", "number",
-  "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp", "vstare", "vprep"];
-const MODES = ["typed", "options", "vintro", "table", "spot", "sort", "match", "fields", "bank"]; // no "flip": self-graded cards were retired in 9.34
+  "spot", "sort", "match", "reply", "endings", "grammar", "flashcard", "vtable", "vpick", "vspot", "vmeaning", "vswitch", "vinf", "vtenseid", "vperson", "vaux", "vctx", "vfit", "vcomp", "vstare", "vprep",
+  "ask", "place", "multi", "grid", "dialogue"]; // the practice types added in 9.36
+const MODES = ["typed", "options", "vintro", "table", "spot", "sort", "match", "fields", "bank", "place", "multi", "grid", "dialogue"]; // no "flip": self-graded cards were retired in 9.34
 
 const T = checks({ onlyFailures: true }), { check } = T;
 const t0 = Date.now();
-const app = openApp({ file, names: "compoundForms, vgVerbNamed, progressiveForms, meanTyped, explainFor" });
+const app = openApp({ file, names: "compoundForms, vgVerbNamed, progressiveForms, meanTyped, explainFor, esc" });
 const content = app.content(), { arr, normalize, deaccent, checkAnswer, enForms } = app;
 console.log(`Course sweep for ${path.basename(file)} (version ${app.version}): every item at boxes ${BOXES.join(", ")}, ${REPEATS} times each, seed ${SEED}`);
 
@@ -81,7 +82,7 @@ const fresh = () => { const p = app.reset(); p.settings.fcDir = "both"; Object.a
 let progress = fresh();
 
 // The options answerTyped hands checkAnswer, written out once; compared below with what the app really uses.
-const typedOptions = (ex) => ({ typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" });
+const typedOptions = (ex) => ({ typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask" });
 const STRICT = { typos: false }; // what checkTable and checkFields use
 const key = (s) => deaccent(normalize(s));
 const NONSENSE = ["zzqx kjhq"]; // tried once per item and box: a refusal is the slow path of checkAnswer (it looks for the closest answer)
@@ -98,6 +99,9 @@ const FIRST = {
   transform: (i) => tiles(arr(i.answer)[0]) >= 3 ? "transformBank (bank)" : "transform",
   verb: () => "conjugation (options)",
   prep: () => "preparticle (options)",
+  // the practice types added in 9.36: a question chosen where it has two wrong ones or more, a gap tapped, the rest as at every box
+  ask: (i) => arr(i.options).filter(o => !arr(i.answer).some(a => normalize(a) === normalize(o))).length >= 2 ? "ask (options)" : "ask",
+  place: () => "place", multi: () => "multi", grid: () => "grid", dialogue: () => "dialogue",
 };
 const units = content.units.filter(u => !ONLY.length || ONLY.includes(u.id));
 for (const id of ONLY) if (!content.unitById[id]) { console.error(`${id} is not a unit.`); process.exit(1); }
@@ -245,6 +249,37 @@ for (const u of units) {
           const all = item.pairs.map((p, i) => i).join();
           if (ex.left.slice().sort((a, b) => a - b).join() !== all || ex.right.slice().sort((a, b) => a - b).join() !== all) fail("by tapping", item, box, ex, "not every pair is shown once on each side");
           for (const side of [0, 1]) if (new Set(item.pairs.map(p => normalize(p[side]))).size !== item.pairs.length) fail("by tapping", item, box, ex, "two pairs have the same " + (side ? "right" : "left") + " side, so either could be tapped");
+        } else if (ex.mode === "place") { // Where does it go?: each right gap makes an answer; at least one gap is wrong, and has its reason
+          tried["by tapping"]++; tried.reasons++;
+          const n = ex.tokens.length, right = new Set(ex.gaps.map(g => g.gap)), notes = item.notes || {};
+          if (!ex.gaps.length) fail("by tapping", item, box, ex, `no gap of “${item.it}” makes an answer with “${item.word}”`);
+          if (right.size > n) fail("by tapping", item, box, ex, "every gap is right");
+          for (const g of ex.gaps) if (!arr(item.answer).includes(g.answer)) fail("by tapping", item, box, ex, `gap ${g.gap} makes “${g.answer}”, not an answer`);
+          if (k === 0) for (let g = 0; g <= n; g++) {
+            const wrong = !right.has(g), r = wrong && (notes[g] != null ? notes[g] : notes["*"]);
+            if (wrong && !String(r || "").trim()) fail("reasons", item, box, ex, `gap ${g} is wrong and has no reason`);
+            if (wrong && box === 0) { ex.picked = g; const why = app.explainFor(ex, { ok: false, given: "" }).why.join(" "); delete ex.picked; if (!why.includes("You put ")) fail("reasons", item, box, ex, `tapping gap ${g} isn't explained in the answer panel`); }
+          }
+        } else if (ex.mode === "multi") { // Which ones work?: every option shown once, at least one right and one wrong, each with its reason in the panel
+          tried["by tapping"]++; tried.reasons++;
+          const opts = item.options, right = opts.filter(o => o.ok).length;
+          if (ex.order.slice().sort((a, b) => a - b).join() !== opts.map((o, i) => i).join()) fail("by tapping", item, box, ex, "not every option is shown once");
+          if (!right || right === opts.length) fail("by tapping", item, box, ex, `${right} of ${opts.length} options right`);
+          if (k === 0) { ex.lastSel = []; const why = app.explainFor(ex, { ok: false, given: "" }).why.join(" "); delete ex.lastSel;
+            for (const o of opts) if (!o.note || !why.includes(app.esc(o.note))) fail("reasons", item, box, ex, `“${o.it}” has no reason in the answer panel`); }
+        } else if (ex.mode === "grid") { // Fill the grid: every box's forms accepted as checkGrid checks them, nonsense refused
+          tried["right answers"]++; tried.nonsense++;
+          if (ex.boxes.length < 1) fail("right answers", item, box, ex, "no boxes");
+          for (const b of ex.boxes) {
+            for (const a of b.accepted) if (!checkAnswer(a, b.accepted, STRICT).ok) fail("right answers", item, box, ex, `its own form “${a}” is refused`);
+            for (const x of NONSENSE) if (checkAnswer(x, b.accepted, STRICT).ok) fail("nonsense", item, box, ex, `“${x}” is accepted`);
+          }
+        } else if (ex.mode === "dialogue") { // Put it in order: every line after the first offered once, never already in order
+          tried["by tapping"]++;
+          const rest = item.lines.map((l, i) => i).slice(1);
+          if (ex.pool.slice().sort((a, b) => a - b).join() !== rest.join()) fail("by tapping", item, box, ex, "not every line after the first is offered once");
+          if (ex.pool.join() === rest.join()) fail("by tapping", item, box, ex, "the lines are offered already in order");
+          if (ex.slots !== rest.length) fail("by tapping", item, box, ex, `${ex.slots} places for ${rest.length} lines`);
         } else if (ex.mode === "bank") {
           tried["by tapping"]++;
           const have = ex.tokens.map(t => t.n), want = ex.targetSeqs[0];

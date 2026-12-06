@@ -43,6 +43,12 @@ function line(i) {
     case "match": return `${id} ${i.prompt || ""}: ${i.pairs.map(p => p.join(" = ")).join("; ")}`;
     case "reply": return `${id} ${i.who ? i.who + ": " : ""}${i.line} → ${arr(i.answer).join(" / ")}${i.cue ? "  (" + i.cue + ")" : ""}`;
     case "endings": return `${id} ${i.text} = ${arr(i.en)[0]}`;
+    // the practice types added in 9.36
+    case "ask": return `${id} ${i.who ? i.who + ": " : ""}${i.reply} ← ${arr(i.answer).join(" / ")}  (${i.cue})  [${arr(i.options).join(" | ")}]`;
+    case "place": return `${id} ${i.it} + ${i.word} (${i.add}) → ${arr(i.answer).join(" / ")}${arr(i.also).length ? "  also " + arr(i.also).join(" / ") : ""} = ${arr(i.en)[0]}`;
+    case "multi": return `${id} ${i.prompt}${i.it ? " " + i.it : ""} = ${arr(i.en)[0]}: ${arr(i.options).map(o => (o.ok ? "✓ " : "✕ ") + o.it).join(", ")}`;
+    case "grid": return `${id} ${i.prompt} [${arr(i.head).join(" | ")}]: ${arr(i.rows).map(r => r.join(" · ")).join("; ")}`;
+    case "dialogue": return `${id} ${i.prompt}: ${arr(i.lines).map(l => l[0] + ": " + l[1]).join(" / ")}`;
     case "verb": return `${id} ${i.it} = ${arr(i.en).join(", ")} [${i.group}] ${Object.keys(i.forms).join(", ")}`;
     default: return `${id} ${JSON.stringify(i)}`;
   }
@@ -71,8 +77,8 @@ for (const w of words) {
   if (uses.length > 12) console.log(`  … and ${uses.length - 12} more`);
 }
 if (args.includes("--counts")) { // how many items of each type every grammar unit has: where a type is used, and where it could be
-  const T = ["vocab", "verb", "sentence", "transform", "grammar_mc", "spot", "endings", "reply", "sort", "match", "number", "prep", "clock"];
-  const short = { vocab: "vocab", verb: "verb", sentence: "sent", transform: "trans", grammar_mc: "mc", spot: "spot", endings: "end", reply: "reply", sort: "sort", match: "match", number: "num", prep: "prep", clock: "clock" };
+  const T = ["vocab", "verb", "sentence", "transform", "grammar_mc", "spot", "endings", "reply", "sort", "match", "ask", "place", "multi", "grid", "dialogue", "number", "prep", "clock"];
+  const short = { vocab: "vocab", verb: "verb", sentence: "sent", transform: "trans", grammar_mc: "mc", spot: "spot", endings: "end", reply: "reply", sort: "sort", match: "match", ask: "ask", place: "place", multi: "multi", grid: "grid", dialogue: "dlg", number: "num", prep: "prep", clock: "clock" };
   console.log("unit  " + T.map(t => short[t].padStart(6)).join("") + "   total");
   for (const u of content.units.filter(u => !u.mode)) {
     const items = content.byUnit[u.id] || [];

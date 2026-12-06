@@ -1,4 +1,4 @@
-# Exercise types: the catalogue (v9.35)
+# Exercise types: the catalogue (v9.36)
 
 Every kind of exercise the app can put in front of the learner, where it comes from, and how to add more. Read this before writing content (to choose a good mix of types for a unit) and before building a new type (the checklist at the end lists every place in the code and tests a type touches). The item formats themselves are in `italian-app-content-guide.md`; the look of each exercise is in `design-system.md`.
 
@@ -8,9 +8,9 @@ To see which types a unit already uses, run `node tools/unit-items.js --counts`;
 
 Content authors write **items**; the app turns each item into an **exercise** every time it comes up (`makeExercise` in `index.html`). Which exercise depends on the item's type and its box:
 
-- **Box 0 (new):** a recognition exercise the learner answers and the app checks: a multiple choice or tapping, never a card the learner marks themself (from 9.34; see No self-graded exercises, below). A new item's first exercise always shows its explanation, right or wrong. If the item also has a production exercise, one follows later in the same session. A new grammar-unit word: Meaning (its direction set by Settings › Meaning of new words); a sentence: Word order (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank); a transform: Build the rewrite (under three words, from 9.35, the typed rewrite); a grammar-unit verb: Pick the form; a preposition: Preposition + article, chosen. In the Verbs section a new tense's New verb / New tense card is read, not answered (below).
+- **Box 0 (new):** a recognition exercise the learner answers and the app checks: a multiple choice or tapping, never a card the learner marks themself (from 9.34; see No self-graded exercises, below). A new item's first exercise always shows its explanation, right or wrong. If the item also has a production exercise, one follows later in the same session. A new grammar-unit word: Meaning (its direction set by Settings › Meaning of new words); a sentence: Word order (under three words, the blank, chosen where it has options, else typed; the translation where it has no blank); a transform: Build the rewrite (under three words, from 9.35, the typed rewrite); a grammar-unit verb: Pick the form; a preposition: Preposition + article, chosen; from 9.36 a question to ask: Choose the question (typed where it has fewer than two wrong options); a word to place: Where does it go?; and Which ones work?, Fill the grid and Put it in order, their one exercise. In the Verbs section a new tense's New verb / New tense card is read, not answered (below).
 - **Box 1:** mostly recognition, some production.
-- **Box 2 and up:** production (typing Italian) wherever the item has it; from box 2, only a production answer promotes an item that has one (`itemHasProduction`). Items with no production exercise (grammar questions, sort, match, a spot item with no mistake or an accent-only one) are promoted by their recognition answer.
+- **Box 2 and up:** production (typing Italian) wherever the item has it; from box 2, only a production answer promotes an item that has one (`itemHasProduction`). Items with no production exercise (grammar questions, sort, match, Which ones work?, Put it in order, a spot item with no mistake or an accent-only one) are promoted by their recognition answer.
 
 A wrong answer puts the item back at the end of the session. Every wrong answer gets a reason in the answer panel; from 9.7 the wrong choices themselves are chosen to teach (Wrong options that teach, below).
 
@@ -67,8 +67,9 @@ Wherever an exercise shows Italian without its English, and the English isn't wh
 | Listen and type | **In English:** the sentence's first English (before 9.16 only after a mistake, as "It means") |
 | Transform, typed or built from tiles (Build the rewrite, 9.34) | **In English:** the English of the first answer (`en`, from 9.16) |
 | Choose / Write the reply | **Luca:** “the other person's line in English” (`lineEn`, from 9.16) |
+| Choose / Write the question (9.36) | **Luca:** *Sono di Bologna.* “I'm from Bologna.”: the reply and its English (`replyEn`), after the question |
 
-Everything else either shows the English already (typed recall, the sentence types, spot the mistake, endings, Pick the form, the other Verbs drills) or asks for it (meaning, What does it mean?, flashcards); rule questions, sort, match, numbers and clock times have no single English to give. `tools/test-choices.js` builds every exercise of every item and checks that each one is in one of these groups, and that each meaning is the item's own English.
+Everything else either shows the English already (typed recall, the sentence types, spot the mistake, endings, Where does it go? and Add it, Which ones work?, Pick the form, the other Verbs drills) or asks for it (meaning, What does it mean?, flashcards); Put it in order gives every line's English in its panel; rule questions, sort, match, Fill the grid, numbers and clock times have no single English to give. `tools/test-choices.js` builds every exercise of every item and checks that each one is in one of these groups, and that each meaning is the item's own English.
 
 ## The types
 
@@ -100,6 +101,11 @@ Everything else either shows the English already (typed recall, the sentence typ
 | **Choose the reply / Write the reply** (new) | `reply` | reply | R, then P | choice at box 0–1 (when it has two or more options), typed after | answers someone's line in a short exchange, from an English cue |
 | **Sort the words** (new) | `sort` | sort | R | always | puts each of 3–6 words in one of 2–4 groups (*il / lo / la / l'*; *tu / Lei*; *-chi / -ci*) |
 | **Match the pairs** (new) | `match` | match | R | always | joins each left-hand item to its partner: question → answer, singular → plural, word → meaning |
+| **Choose the question / Write the question** (new, 9.36) | `ask` | ask | R, then P | choice at box 0–1 (when it has two or more options), typed from box 2 and in the follow-up | sees someone's answer and an English cue, and asks the question that gets it: *Sono di Bologna.* ← *Di dove sei?* |
+| **Where does it go? / Add it** (new, 9.36) | `place` | place | R, then P | tapped at box 0–1, typed from box 2 and in the follow-up | taps the gap where a word belongs (*più* in *Mio padre non fuma.*); then types the whole sentence with it, from its English |
+| **Which ones work?** (new, 9.36) | `multi` | multi | R | always | ticks every option of four or five that works, never told how many: *Ho comprato ___ mele.* → *delle*, *alcune* |
+| **Fill the grid** (new, 9.36) | `grid` | grid | P | always | types the boxes of a small table of forms: *bello* before *ragazzo*, *zaino*, *albero*… |
+| **Put it in order** (new, 9.36) | `dialogue` | dialogue | R | always | taps the lines of a short conversation into order, the first given, the speakers hidden until the answer |
 | New verb / New tense card | `intro` (mode `vintro`) | a verb tense, new or tricky (Look again) | read | box 0 | reads the tense's table and use, then Continue: introduced (box 0 → 1), not answered; from 9.34 it counts no XP or accuracy (before, its Got it was a right answer) |
 | Verbs section drills | `vtable`, `vspot`, `vpick`, `vmeaning`, `vswitch`, `vinf`, `vaux`, `vtenseid`, `vperson` | the Verbs section (`VERB_GYM`) | R and P | by tense ladder | full tables, single forms, pick the form, from English, change the tense, which verb, essere or avere, which tense, which person |
 | **Verb in a sentence** (new, 9.20) | `vctx` | a verb-tense item with an example sentence (`VERB_SENTENCES`) | R, then P | about 15% at box 1 (chosen from four), 12% from box 2 (typed) | fills the blank in the sentence with the form, given the infinitive, person and tense, with the English beneath |
@@ -118,6 +124,16 @@ Everything else either shows the English already (typed recall, the sentence typ
 - **Match the pairs** (`match` items). Two shuffled columns of 4–5; tap one side then the other. A wrong pair flashes with a cross and counts as a slip; matched pairs lock with a number. Any slip makes it "Not quite", naming the slip. The right column can be English (`"right": "en"`). Good for: question → answer, informal → formal, singular → plural, word → meaning, man → woman.
 - **Listen and type** (generated). Plays a unit's sentence in the device's Italian voice; nothing is shown. Built only when an Italian voice exists and Read aloud isn't Off; **Can't listen now** replaces every listening exercise left in the session, without touching progress. One-letter slips are forgiven as in translations, with a note.
 - **Make it plural / singular** (generated). Every noun with full article data gets it, in every grammar unit; 70% of the time towards the plural. The panel explains the article, and the gender switch for *il dito → le dita*.
+
+### The types added in v9.36, in more detail
+
+Five types for practice the earlier ones couldn't give: asking rather than answering, placing a word, choosing every right answer rather than one, completing a table of forms and following a conversation. Each item gives one exercise at a given box, so none needs a `pickKey` table: a balanced session counts their kinds towards its variety and keeps them from coming three times running, but it has no other exercise of the item to swap one for. At v9.36 each has four items, as a pattern for adding more to every unit (below).
+
+- **Ask the question** (`ask` items, in Questions). The reverse of Reply: the other person's answer is shown, with a speaker, and an English cue says what to ask and whom (*Ask Luca (a friend) where he's from.*). At boxes 0–1 the learner chooses the question from the first listed answer and two or three wrong ones (**Choose the question**, each with its note); from box 2, and in the follow-up, types it (**Write the question**): every listed question is accepted, one-letter slips are forgiven as in Reply, the question mark is optional, and a subject pronoun may be added at the start or at the end (*Tu di dove sei?*, *Di dove sei tu?*) wherever the verb's person fits it. The panel gives the exchange in full: the question, then the reply with its English. Good for: question words and the preposition before them (*Di dove*, *Da quanto tempo*, *A che ora*), *quanto* agreeing, *tu*, *Lei* or *voi*, the verb that the reply answers with.
+- **Where does it go?** (`place` items, in Adverbs). A sentence and a word (or a short phrase that stays together) to add; the learner taps one of the gaps, before each word and at the end, each a 44 px target. The app finds the right gaps itself, those where the word gives a listed answer, so a word with two right places (*Non sono mai stato* / *Non sono stato mai*) has both. A wrong tap gets the note for that gap, or the item's note for every other gap. From box 2 the learner types the whole sentence with the word added (**Add it**), from the sentence, its English and the word's English, exactly, accents lenient; `also` lists right versions that aren't a simple insertion, accepted only when typed. Good for: adverbs and their place (*mai*, *già*, *ancora*, *più*, *sempre*, *anche*), *non*, object pronouns before the verb, adjectives before or after the noun.
+- **Which ones work?** (`multi` items, in Quantities and partitives). A sentence with a gap, or a prompt with whole sentences, and four or five options to tick; Check counts it right only when exactly the right ones are ticked, and the prompt never says how many. The panel lists every option with a tick or a cross and its note, marking those ticked wrongly and those missed. No typed exercise, so its answers promote it. Good for: the places where Italian has more than one right answer (*del* / *dei* / *alcuni* / *un po' di*, *da* / *per* with time, the tenses that fit, word orders that are all right).
+- **Fill the grid** (`grid` items, in Adjectives). A small table of one pattern, a label column and two or three more, three to six rows, three to eight boxes, at least a third of the cells given. Typed at every box, as Complete the endings, with Enter moving from box to box; a wrong box gets a cross and its cell as it should be beneath it. The panel shows the finished table, a speaker on each row. Good for: the forms the Verbs section's tables don't cover: articles with nouns, *bello*, *quello*, *buono*, possessives, combined pronouns, merged prepositions, the partitive, ordinals, *scorso* / *prossimo*, commands across *tu* / *Lei* / *noi* / *voi*, the compound passive. A column that is one verb's tense is refused.
+- **Put it in order** (`dialogue` items, in Formal & informal). A conversation of four to six lines; the first stands in place, the rest are cards in an order that is never the right one, tapped into numbered places (a placed card tapped again goes back). The speakers stay hidden until the answer, since speakers taking turns would give the order away. Right only in the item's order; the panel gives the whole exchange with speakers and English, a speaker on each line, and the note for each line out of place. No typed exercise, so its answers promote it. Good for: what ties one line to the next (a question and its answer, *ne* or *lo* pointing back, a greeting and a goodbye, *quindi*, *però*, a tense that places an event, *tu* offered before it is used).
 
 ### The Verbs section's sentence drills (from 9.20)
 
@@ -159,10 +175,15 @@ Each new type is ordinary content, so any unit can use it. Units 1 and 2 use all
 | Type | Fits |
 |---|---|
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
+| ask (9.36) | u01 (*Come ti chiami?*, *Di dove sei?*), u03 and u04 (the verb the reply answers with), u14 (*tu* or *Lei*), u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*), u21 (*Quanto ne vuole?*) |
+| place (9.36) | u01 (*non*), u06 (an adjective before or after the noun), u11 (*anche*, *neanche*), u13 (an object pronoun before the verb), u20 (*già*, *appena* in a compound tense) |
+| multi (9.36) | u05 and u20 (the tenses that fit), u09 (*che* / *quale* / *cosa*), u10 (*da* / *per* / *fa* with time), u12 (indicative or subjunctive), u16 (*che* / *cui*), u18 (the registers that fit) |
+| grid (9.36) | u02 (articles with nouns), u10 (merged prepositions), u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u19 (possessives), u21 (the partitive), u22 (the compound passive) |
+| dialogue (9.36) | u01 (greetings and introductions), u09 (questions and answers), u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.35)
+## Measured mix (9.36)
 
-What `node tools/variety.js --markdown` printed for version 9.35: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.36: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -171,25 +192,25 @@ What `node tools/variety.js --markdown` printed for version 9.35: the app's own 
 | u03 Present tense: regular -are verbs | 366 | 17 | `conjugation` 30% | `grammar` 12% |  |
 | u04 Irregular verbs: present tense | 335 | 12 | `grammar` 17% | `conjugation` 17% |  |
 | u05 Verb tenses: present, past, future and conditional | 390 | 12 | `conjugation` 26% | `grammar` 15% |  |
-| u06 Adjectives | 339 | 16 | `recall` 23% | `agreement` 20% |  |
+| u06 Adjectives | 343 | 17 | `recall` 23% | `agreement` 20% |  |
 | u19 Possessives | 246 | 14 | `transform` 16% | `spot` 12% |  |
 | u07 Numbers | 236 | 17 | `number` 32% | `recall` 11% |  |
-| u08 Adverbs | 320 | 14 | `recall` 33% | `cloze` 11% |  |
-| u09 Questions | 257 | 14 | `recall` 28% | `cloze` 14% |  |
+| u08 Adverbs | 324 | 15 | `recall` 33% | `cloze` 11% |  |
+| u09 Questions | 261 | 15 | `recall` 28% | `cloze` 13% |  |
 | u10 Prepositions | 270 | 16 | `recall` 31% | `cloze` 11% |  |
 | u11 Conjunctions | 202 | 13 | `recall` 30% | `grammar` 11% |  |
 | u12 The subjunctive (congiuntivo) | 272 | 15 | `recall` 16% | `cloze` 12% |  |
 | u20 The compound tenses | 213 | 15 | `conjugation` 13% | `grammar` 12% |  |
 | u13 Object pronouns, reflexives, ne & ci | 228 | 15 | `transform` 23% | `recall` 14% |  |
-| u21 Quantities and partitives | 225 | 18 | `recall` 22% | `cloze` 10% |  |
-| u14 Formal & informal: register and the imperative | 354 | 17 | `transform` 21% | `recall` 21% |  |
+| u21 Quantities and partitives | 229 | 19 | `recall` 21% | `cloze` 10% |  |
+| u14 Formal & informal: register and the imperative | 358 | 18 | `transform` 21% | `recall` 20% |  |
 | u15 Time: days, months, dates, clock, duration | 388 | 19 | `recall` 33% | `transform` 9% |  |
 | u16 Building longer sentences: relative pronouns, gerund, impersonal si | 167 | 15 | `transform` 15% | `recall` 14% |  |
 | u22 The passive and the causative | 194 | 15 | `transform` 23% | `cloze` 12% |  |
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (6093 items):
+Over all 22 units (6113 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
@@ -214,16 +235,18 @@ Over all 22 units (6093 items):
 | `meanType` | <1% | 20 |
 | `clock` | <1% | 2 |
 | `preparticle` | <1% | 4 |
+| `grid` | <1% | 1 |
+| `place` | <1% | 1 |
+| `ask` | <1% | 1 |
+| `multi` | <1% | 1 |
+| `dialogue` | <1% | 1 |
 
 No unit is flagged.
 
 ## Ideas not yet built
 
 - **Listen and choose**: the sentence is played, the learner picks its meaning from four (an easier step before Listen and type).
-- **Dialogue order**: the lines of a short exchange, shuffled, put back in order.
 - **Generated sort and match**: built from a unit's own nouns and words (an article sort from its nouns, a meaning match from its vocabulary), for endless variety at no authoring cost.
-- **Answer → question**: the reverse of Reply: given *Sono di Bologna*, write the question.
-- **Two-word mistakes**: Spot the mistake for word order (*Sono non stanco*), tapping where *non* should go.
 - **Odd one out** as its own type (today it is a grammar question whose prompt starts "Odd one out").
 
 ## Adding a new exercise type: the checklist
@@ -239,4 +262,4 @@ Every new item type touches the same places. In `index.html`:
 7. The glossary (`PRACTICE_TYPES`, `rowHtml`), Look up and the glossary filter (`itemFields`), the summary line, `itemLabel`, the Stats names (`typeName`) and `knownWords` (what the typo rule treats as real words; leave out text that is wrong on purpose).
 8. CSS beside the other session styles: 44 px targets, the ok / bad tokens, never colour alone (a ✓ or ✕ goes with each colour).
 
-Then the tools: a section for it in `tools/check-content.js` (explanations, a note for every wrong option, anything else that can be wrong in the data), a block in `newTypes` in `tools/test-ui.js` (answered right and wrong by tapping, in light and dark at 360 px and at 120% text) plus its fields in the read-aloud `dataWords`, a branch in `runSession` in `tools/test-progress.js` so practice sessions answer it as a learner would, and one in `tools/test-items.js` if it has a new `mode`, so every item of the type is answered right through the screen (for a Verbs section drill, `tools/test-verbs.js` builds every kind it can and answers each, so add the new key to its `KINDS`). Finally the item format in the content guide, the look in the design system, and a row in the table above.
+Then the tools: a section for it in `tools/check-content.js` (explanations, a note for every wrong option, anything else that can be wrong in the data), a block in `newTypes` in `tools/test-ui.js` (answered right and wrong by tapping, in light and dark at 360 px and at 120% text) plus its fields in the read-aloud `dataWords`, a branch in `runSession` in `tools/test-progress.js` so practice sessions answer it as a learner would, and one in `tools/test-items.js` and `tools/lib/answer.js` if it has a new `mode`, so every item of the type is answered right and wrong through the screen (for a Verbs section drill, `tools/test-verbs.js` builds every kind it can and answers each, so add the new key to its `KINDS`). Add it to the course sweep (`KINDS`, `MODES` and its `FIRST` exercise in `tools/test-course.js`, with a branch for a new mode), the rules test where it checks answers its own way (`tools/test-rules.js`), the choices test wherever it builds options or shows Italian without its English (`tools/test-choices.js`), `tools/add-items.js`, `tools/edit-items.js`, `tools/unit-items.js` and `tools/link-sections.js`, and a fault for it in `tools/test-the-tests.js` that the new checks catch. Finally the item format in the content guide, the look in the design system, and a row in the table above.

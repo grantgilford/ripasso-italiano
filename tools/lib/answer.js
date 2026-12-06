@@ -9,7 +9,9 @@
 
   Right: the right option, the first accepted answer typed, the wrong word tapped and its fix typed, each word
   sorted and each pair matched, every ending and every cell of a verb table filled in, the sentence's words
-  tapped in order. Wrong: a wrong option, nonsense typed, a word that isn't the mistake (or No mistake when there
+  tapped in order; from 9.36, a right gap tapped (Where does it go?), every right option ticked (Which ones work?),
+  every box of a grid filled in, and a dialogue's lines tapped in order. Wrong, for those: a gap that isn't right,
+  every wrong option ticked, nonsense in every box, the lines in reverse order. Wrong: a wrong option, nonsense typed, a word that isn't the mistake (or No mistake when there
   is one; or, where the fix is typed, the right word and then nonsense), every word in the wrong group, a slip
   before the pairs, nonsense in every ending and cell; and for word order and Build the rewrite (from 9.35, when
   "only the last word" turned out to be a one-word rewrite's whole answer), the first of these that the exercise
@@ -28,8 +30,10 @@ const state = (page) => page.evaluate(() => {
     opts: vis("[data-opt]"), input: vis("#answer"), mode: ex.mode, typeKey: ex.typeKey,
     correct: String(ex.correct != null ? ex.correct : (Array.isArray(ex.accepted) ? ex.accepted[0] : ex.shownAnswer || "")).replace(/\u0001/g, "") };
 });
-const tapped = (page) => page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, spotAt: S.spotAt, order: e.order, rows: e.item.rows && e.item.rows.map(r => e.item.groups.indexOf(r.group)), groups: e.item.groups ? e.item.groups.length : 0, n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], tokens: e.tokens, target: e.targetSeqs && e.targetSeqs[0], targets: e.targetSeqs, accepted: e.accepted,
-  cells: e.cells, forms: e.mode === "table" ? e.cells.map(p => [].concat(e.accepted[p])[0]) : null }; });
+const tapped = (page) => page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, spotAt: S.spotAt, order: e.order, rows: e.mode === "sort" ? e.item.rows.map(r => e.item.groups.indexOf(r.group)) : null, groups: e.item.groups ? e.item.groups.length : 0, n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], tokens: e.tokens, target: e.targetSeqs && e.targetSeqs[0], targets: e.targetSeqs, accepted: e.accepted,
+  cells: e.cells, forms: e.mode === "table" ? e.cells.map(p => [].concat(e.accepted[p])[0]) : null,
+  gaps: e.gaps && e.gaps.map(g => g.gap), nGaps: e.tokens && e.mode === "place" ? e.tokens.length + 1 : 0, oks: e.mode === "multi" ? e.item.options.map(o => !!o.ok) : null,
+  boxes: e.mode === "grid" ? e.boxes.map(b => b.accepted[0]) : null, slots: e.mode === "dialogue" ? e.slots : 0 }; });
 /* A wrong answer to a word bank, whatever its length: the first of these the exercise doesn't accept (an accepted answer is a
    tile sequence equal to one of ex.targets, as the app checks it), or null. The right words in reverse order come first, so a
    check that ignored the order, or only asked that every word tapped be one of the answer's, would be caught; then an extra
@@ -51,9 +55,23 @@ const clickOpt = (page, o) => page.click(`[data-opt="${o.replace(/["\\]/g, "\\$&
 async function step(page, st, right, tag) {
   if (st.has.introDone) { await page.click('[data-act="introDone"]'); return ""; } // a Verbs card to read: on to the next exercise
   if (st.has.reveal || st.has.gotit || st.has.missed) return `${tag}, ${st.typeKey}: a self-graded card (Show answer, Got it or Missed), retired in 9.34`;
-  if (["spot", "sort", "match", "fields", "bank", "table"].includes(st.mode)) {
+  if (["spot", "sort", "match", "fields", "bank", "table", "place", "multi", "grid", "dialogue"].includes(st.mode)) {
     const ex = await tapped(page);
-    if (ex.mode === "table") { // a verb table: every cell
+    if (ex.mode === "place") { // Where does it go?: a right gap; wrong, the first gap that isn't right
+      const g = right ? ex.gaps[0] : [...Array(ex.nGaps).keys()].find(k => !ex.gaps.includes(k));
+      if (g == null) return `${tag}, place: ${right ? "no gap is right" : "every gap is right"}`;
+      await page.click(`[data-gap="${g}"]`); await page.click('[data-act="checkPlace"]');
+    } else if (ex.mode === "multi") { // Which ones work?: every right option ticked; wrong, every wrong one
+      for (const i of ex.oks.map((ok, i) => ok === right ? i : -1).filter(i => i >= 0)) await page.click(`[data-multi="${i}"]`);
+      await page.click('[data-act="checkMulti"]');
+    } else if (ex.mode === "grid") { // Fill the grid: every box
+      for (let i = 0; i < ex.boxes.length; i++) await page.fill(`#gbx${i}`, right ? ex.boxes[i] : "zz");
+      await page.click('[data-act="checkGrid"]');
+    } else if (ex.mode === "dialogue") { // Put it in order: the lines in order; wrong, in reverse
+      const order = [...Array(ex.slots).keys()].map(k => k + 1);
+      for (const li of right ? order : order.reverse()) await page.click(`[data-dpick="${li}"]`);
+      await page.click('[data-act="checkDialogue"]');
+    } else if (ex.mode === "table") { // a verb table: every cell
       for (let i = 0; i < ex.cells.length; i++) await page.fill(`#vt${ex.cells[i]}`, right ? ex.forms[i] : "zzqx");
       await page.click('[data-act="checkTable"]');
     } else if (ex.mode === "spot") {

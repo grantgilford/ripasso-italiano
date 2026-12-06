@@ -195,8 +195,8 @@ async function timeSave(page, runs = 7) {
 const saveTime = t => `${Math.round(t.ms)} ms (median of ${t.runs}, slowest ${Math.round(t.max)} ms), and it is in the storage ${Math.round(t.landed)} ms after the answer`;
 
 /* ---------- drive a practice session through the screen, as a learner would ---------- */
-async function runSession(page, start, maxSteps = 200) {
-  await page.click(`[data-start="${start}"]`);
+async function runSession(page, start, maxSteps = 200) { // start: a Today button, or null for a session already on the screen
+  if (start) await page.click(`[data-start="${start}"]`);
   let answered = 0;
   for (let step = 0; step < maxSteps; step++) {
     const st = await page.evaluate(() => {
@@ -214,7 +214,7 @@ async function runSession(page, start, maxSteps = 200) {
     else if (st.has.introDone) await page.click('[data-act="introDone"]'); // a Verbs card, read rather than answered (from 9.34)
     else if (st.has.reveal || st.has.gotit) return { answered, screen: "a self-graded card" }; // retired in 9.34: the session isn't finished
     else if (st.mode && ["spot", "sort", "match", "fields"].includes(st.mode)) { // the v8.6 exercise types, answered right or wrong through the screen
-      const ex = await page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, order: e.order, rows: e.item.rows && e.item.rows.map(r => e.item.groups.indexOf(r.group)), n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], spotAt: S.spotAt }; });
+      const ex = await page.evaluate(() => { const e = current().ex; return { mode: e.mode, at: e.at, fix: e.fix, order: e.order, rows: e.mode === "sort" ? e.item.rows.map(r => e.item.groups.indexOf(r.group)) : null, n: e.item.pairs ? e.item.pairs.length : 0, blanks: e.cz ? e.cz.blanks.map(b => b[0]) : [], spotAt: S.spotAt }; });
       if (ex.mode === "spot") {
         if (ex.spotAt != null) { await page.fill("#answer", right ? [].concat(await page.evaluate(() => current().ex.accepted))[0] : "zzzz"); await page.click('[data-act="check"]'); }
         else if (!right) await page.click('[data-act="giveup"]');
@@ -229,6 +229,24 @@ async function runSession(page, start, maxSteps = 200) {
       } else {
         for (let i = 0; i < ex.blanks.length; i++) await page.fill(`#fld${i}`, right ? ex.blanks[i] : "zz");
         await page.click('[data-act="checkFields"]');
+      }
+      answered++;
+    }
+    else if (st.mode && ["place", "multi", "grid", "dialogue"].includes(st.mode)) { // the practice types added in 9.36, right or wrong through the screen
+      const ex = await page.evaluate(() => { const e = current().ex; return { mode: e.mode, gaps: e.gaps && e.gaps.map(g => g.gap), n: e.tokens ? e.tokens.length : 0, oks: e.mode === "multi" ? e.item.options.map(o => !!o.ok) : null, boxes: e.boxes ? e.boxes.map(b => b.accepted[0]) : null, slots: e.slots || 0 }; });
+      if (ex.mode === "place") { // a right gap, or the first wrong one
+        const g = right ? ex.gaps[0] : [...Array(ex.n + 1).keys()].find(k => !ex.gaps.includes(k));
+        await page.click(`[data-gap="${g}"]`); await page.click('[data-act="checkPlace"]');
+      } else if (ex.mode === "multi") { // the right options ticked, or the wrong ones
+        for (let i = 0; i < ex.oks.length; i++) if (ex.oks[i] === right) await page.click(`[data-multi="${i}"]`);
+        await page.click('[data-act="checkMulti"]');
+      } else if (ex.mode === "grid") {
+        for (let i = 0; i < ex.boxes.length; i++) await page.fill(`#gbx${i}`, right ? ex.boxes[i] : "zz");
+        await page.click('[data-act="checkGrid"]');
+      } else { // the lines in order, or in reverse
+        const order = [...Array(ex.slots).keys()].map(k => k + 1);
+        for (const li of right ? order : order.reverse()) await page.click(`[data-dpick="${li}"]`);
+        await page.click('[data-act="checkDialogue"]');
       }
       answered++;
     }
@@ -368,6 +386,17 @@ async function runSession(page, start, maxSteps = 200) {
         const r = await runSession(page, kind);
         runs.push(`${kind}: ${r.answered} answers`);
         check(`a ${kind} session runs to the end (${r.answered} answers)`, r.answered > 0 && r.screen === "summary", JSON.stringify(r));
+        await page.evaluate(() => { S.screen = "home"; render(); });
+      }
+      // a session of the practice types added in 9.36 (their items, as a grammar session plans them), through the screen
+      const types936 = await page.evaluate(() => { const ids = Object.values(content.items).filter(i => ["ask", "place", "multi", "grid", "dialogue"].includes(i.type)).map(i => i.id);
+        if (!ids.length) return 0;
+        session = buildQueue("unit", "u09", ids); S.screen = "session"; S.feedback = null; S.picked = null; S.bankPicked = []; resetExState(); render();
+        return session.queue.map(q => q.ex.typeKey).filter((k, i, a) => a.indexOf(k) === i).length; });
+      if (types936) {
+        const r = await runSession(page, null);
+        runs.push(`the 9.36 types: ${r.answered} answers`);
+        check(`a session of the practice types added in 9.36 (${types936} kinds) runs to the end through the screen (${r.answered} answers)`, types936 === 5 && r.answered >= 20 && r.screen === "summary", JSON.stringify(r));
         await page.evaluate(() => { S.screen = "home"; render(); });
       }
       const after = await stored(page);

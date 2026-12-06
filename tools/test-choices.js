@@ -76,7 +76,8 @@ function nodeChecks() {
     setConfusions: m => { CONFUSIONS = m; }, confKey, esc, enList,
     VG_TENSES, TENSE_LABEL, verbSentences: typeof verbSentences === "undefined" ? null : verbSentences, vgCtxExercise: typeof vgCtxExercise === "undefined" ? null : vgCtxExercise,
     vgFitExercise: typeof vgFitExercise === "undefined" ? null : vgFitExercise, vsAccepted: typeof vsAccepted === "undefined" ? null : vsAccepted,
-    vgPrepExercise: typeof vgPrepExercise === "undefined" ? null : vgPrepExercise, takesFind: typeof takesFind === "undefined" ? null : takesFind`, { html: fs.readFileSync(file, "utf8") });
+    vgPrepExercise: typeof vgPrepExercise === "undefined" ? null : vgPrepExercise, takesFind: typeof takesFind === "undefined" ? null : takesFind,
+    placeGaps: typeof placeGaps === "undefined" ? null : placeGaps`, { html: fs.readFileSync(file, "utf8") });
   app.buildContent();
   const content = app.getContent(), { arr, normalize, deaccent, enForms, checkAnswer } = app;
   const grammar = Object.values(content.items).filter(i => !app.isSideUnit(i.unit));
@@ -215,11 +216,43 @@ function nodeChecks() {
       // an option is checked exactly as tapped, so accents count (ventitrè is a wrong option beside ventitré), and in a grammar
       // question capitals too (te-LE-fo-na-no beside te-le-fo-NA-no); elsewhere case and punctuation don't make another answer
       const same = item.type === "grammar_mc" ? (x) => String(x).trim() : (x) => normalize(String(x));
-      const right = new Set([ex.correct].concat(item.type === "grammar_mc" ? [item.answer] : [], ex.typeKey === "meaning" ? [] : arr(ex.accepted)).map(same));
+      const right = new Set([ex.correct].concat(item.type === "grammar_mc" ? [item.answer] : [], item.type === "ask" ? arr(item.answer) : [], ex.typeKey === "meaning" ? [] : arr(ex.accepted)).map(same));
       for (const o of ex.options) if (o !== ex.correct && right.has(same(o))) bad2.push(`${item.id} (${ex.type}): the wrong option “${o}” is an answer`);
       if (!ex.options.includes(ex.correct)) bad2.push(`${item.id} (${ex.type}): the right answer isn't offered`);
     }
     check(`no option of any multiple choice is one of the exercise's answers (${n} exercises, every grammar-unit item, new and half-learned)`, n > 2000 && !bad2.length, bad2.slice(0, 8).join("\n"));
+
+    // the practice types added in 9.36: a wrong question is refused typed too (Write the question forgives a slip, so a wrong
+    // option one letter from an answer would pass there); every option of Which ones work? is different, and the answer panel
+    // gives each its tick or cross and its note; Put it in order's panel gives every line with its speaker and English
+    const bad3 = [];
+    let asks = 0, multis = 0, dialogues = 0;
+    for (const item of grammar) {
+      if (item.type === "ask") {
+        asks++;
+        for (const o of arr(item.options)) {
+          const typed = app.makeExercise(item, { box: 3, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 }), fb = checkAnswer(o, typed.accepted, { typos: !!typed.typos, pronounAny: true, question: true, itemId: item.id }); // as answerTyped checks it
+          if (fb.ok) bad3.push(`${item.id}: the wrong question “${o}” is accepted when typed${fb.note ? " (" + fb.note + ")" : ""}`); }
+      }
+      if (item.type === "multi") {
+        multis++;
+        const ex = app.makeExercise(item, { box: 1, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 }), keys = item.options.map(o => normalize(o.it));
+        if (new Set(keys).size !== keys.length) bad3.push(`${item.id}: two options are the same`);
+        ex.lastSel = [item.options.findIndex(o => !o.ok)];
+        const why = app.explainFor(ex, { ok: false, given: "" }).why;
+        item.options.forEach(o => { const line = why.find(w => w.includes(`<b>${app.esc(o.it)}</b>`)) || "";
+          if (!line.includes(o.ok ? "works" : "doesn't work") || !line.includes(app.esc(o.note || "\u0000"))) bad3.push(`${item.id}: “${o.it}” isn't in the answer panel with its ${o.ok ? "tick" : "cross"} and note`); });
+        if (!why.some(w => w.includes("(you ticked it)"))) bad3.push(`${item.id}: a wrong option ticked isn't marked “you ticked it”`);
+        if (!why.some(w => w.includes("(you missed it)"))) bad3.push(`${item.id}: a right option not ticked isn't marked “you missed it”`);
+      }
+      if (item.type === "dialogue") {
+        dialogues++;
+        const ex = app.makeExercise(item, { box: 1, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 });
+        for (const [who, it, en] of item.lines) if (![who, it, en].every(x => ex.answerLine.includes(app.esc(x)))) bad3.push(`${item.id}: “${it}” isn't in the answer panel with ${who} and its English`);
+        if (item.lines.some(l => ex.promptHtml.includes(app.esc(l[0])))) bad3.push(`${item.id}: a speaker is named before the answer, which gives the order away`);
+      }
+    }
+    check(`the practice types added in 9.36: no wrong question is accepted typed (${asks} questions), every option of Which ones work? is in the answer panel with its tick or cross and note (${multis}), and every line of Put it in order with its speaker and English, none named before (${dialogues})`, asks && multis && dialogues && !bad3.length, bad3.slice(0, 8).join("\n"));
   }
 
   /* 3. Flashcards in context */
@@ -251,8 +284,8 @@ function nodeChecks() {
     progress.items = {};
     for (const it of Object.values(content.items)) if (it.type === "vtense") progress.items[app.pid(it.id)] = { box: 1, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }; // every tense started: Change the tense and Which tense? can be built
     app.setListen(() => true);
-    const NONE = new Set(["grammar", "sort", "match", "number", "clock"]); // a rule question, a sorting or matching of several words, a number or a time: no one English to give
-    const MEANT = new Set(["conjugation", "article", "plural", "agreement", "preparticle", "listen", "transform", "transformBank", "reply", "vswitch", "vinf", "vtenseid", "vperson"].concat(app.verbSentences ? ["vctx", "vfit"] : []));
+    const NONE = new Set(["grammar", "sort", "match", "number", "clock", "grid"]); // a rule question, a sorting or matching of several words, a number, a time or a table of forms: no one English to give
+    const MEANT = new Set(["conjugation", "article", "plural", "agreement", "preparticle", "listen", "transform", "transformBank", "reply", "vswitch", "vinf", "vtenseid", "vperson"].concat(app.verbSentences ? ["vctx", "vfit"] : [], app.placeGaps ? ["ask"] : []));
     const plain = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
     const bad = [], kinds = {}, missing = [];
     let n = 0, s = 7;
@@ -263,13 +296,15 @@ function nodeChecks() {
       n++;
       const ens = arr(item.en).map(String).concat(item.lineEn ? [item.lineEn] : []);
       const shows = ens.some(e => ex.promptHtml.includes(app.esc(e)) || (ex.introHtml || "").includes(app.esc(e)));
-      const asks = !!ex.english || (ex.correct != null && arr(item.en).includes(ex.correct));
+      const asks = !!ex.english || (ex.correct != null && arr(item.en).includes(ex.correct))
+        || (ex.typeKey === "multi" && normalize(plain(ex.promptHtml)).includes(normalize(arr(item.en)[0]))) // Which ones work?: the English in its question (Which of these say: …?)
+        || (ex.typeKey === "dialogue" && item.lines.every(l => ex.answerLine.includes(app.esc(l[2])))); // Put it in order: every line's English in the answer panel
       const k2 = ex.typeKey + (ex.typeKey === "conjugation" && ex.mode === "options" ? " (options)" : ""); // Pick the form (9.34) shows the verb's English in its prompt
       kinds[k2] = kinds[k2] || { n: 0, meaning: 0 }; kinds[k2].n++;
       if (ex.meaning) {
         kinds[k2].meaning++;
         // the meaning gives the item's own English: all its glosses (enList), or a sentence's English, or a reply line's
-        const m = plain(ex.meaning), own = item.type === "reply" ? [item.lineEn] : ["listen", "transform", "transformBank"].includes(ex.typeKey) ? [arr(item.en)[0]] : [app.enList(item).join(", ")];
+        const m = plain(ex.meaning), own = item.type === "reply" ? [item.lineEn] : item.type === "ask" ? [item.replyEn] : ["listen", "transform", "transformBank"].includes(ex.typeKey) ? [arr(item.en)[0]] : [app.enList(item).join(", ")];
         if (!own.every(e => e && m.includes(plain(app.esc(e))))) bad.push(`${item.id} (${ex.typeKey}): the meaning “${m}” isn't its own English (${own.join(" | ")})`);
         if (plain(ex.promptHtml).includes(m)) bad.push(`${item.id} (${ex.typeKey}): the meaning is in the prompt already`);
       } else if (MEANT.has(k2) || !(shows || asks || NONE.has(ex.typeKey))) missing.push(`${item.id} (${ex.type}, box ${box}): “${plain(ex.promptHtml).trim().slice(0, 60)}” shows Italian with no English, before or after the answer`);

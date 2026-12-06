@@ -212,6 +212,37 @@ function itemQuery(item) {
       if (item.explanation) explain(item.explanation, EXPL);
       Object.values(item.notes || {}).forEach(s => explain(s, NOTE));
       break;
+    // the practice types added in 9.36
+    case "ask":
+      it(item.reply, CONTEXT); en(item.replyEn, ENG); en(item.cue, 1);
+      arr(item.answer).slice(0, 2).forEach(s => it(s, FOCUS * 0.7));
+      arr(item.options).forEach(s => it(s, CONTEXT * 0.7));
+      if (item.explanation) explain(item.explanation, EXPL);
+      Object.values(item.notes || {}).forEach(s => explain(s, NOTE));
+      break;
+    case "place":
+      it(item.word, FOCUS); it(item.it, CONTEXT); arr(item.answer).slice(0, 1).forEach(s => it(s, CONTEXT));
+      arr(item.en).forEach(s => en(s, ENG)); if (item.add) en(item.add, 1);
+      if (item.explanation) explain(item.explanation, EXPL);
+      Object.values(item.notes || {}).forEach(s => explain(s, NOTE));
+      break;
+    case "multi":
+      en(item.prompt, 1.2); if (item.it) it(String(item.it).replace(/_{3,}/g, " "), CONTEXT); arr(item.en).forEach(s => en(s, ENG));
+      arr(item.options).forEach(o => { it(o.it, o.ok ? FOCUS * 0.7 : CONTEXT * 0.7); if (o.note) explain(o.note, NOTE); });
+      if (item.explanation) explain(item.explanation, EXPL);
+      break;
+    case "grid":
+      en(item.prompt, 1.2); explain(item.prompt, 1.5);
+      arr(item.rows).forEach(r => r.slice(1).forEach(c => { const cell = String(c); it(cell.replace(/\{([^}|]*)[^}]*\}/g, "$1"), CONTEXT); [...cell.matchAll(/\{([^}]*)\}/g)].forEach(m => m[1].split("|").forEach(s => it(s, FOCUS))); }));
+      if (item.explanation) explain(item.explanation, EXPL);
+      Object.values(item.notes || {}).forEach(s => explain(s, NOTE));
+      break;
+    case "dialogue":
+      en(item.prompt, 1);
+      arr(item.lines).forEach(l => { it(l[1], CONTEXT); en(l[2], ENG * 0.5); });
+      arr(item.notes).forEach(s => s && explain(s, NOTE));
+      if (item.explanation) explain(item.explanation, EXPL);
+      break;
     case "sort":
       en(item.prompt, 1.2); explain(item.prompt, 1.5);
       arr(item.groups).forEach(s => it(s, FOCUS));
@@ -265,6 +296,9 @@ const short = (item) => {
   const t = item.type, s = (x) => String(x || "").replace(/\s+/g, " ");
   const text = t === "sentence" ? (item.cloze ? item.cloze.text : arr(item.it)[0]) : t === "grammar_mc" ? `${item.prompt} → ${item.answer}` : t === "transform" ? `${item.it} [${item.task}] → ${arr(item.answer)[0]}`
     : t === "spot" ? `${item.it} (${item.wrong ? item.wrong + " → " + arr(item.fix)[0] : "no mistake"})` : t === "endings" ? item.text : t === "reply" ? `${item.line} [${item.cue}] → ${arr(item.answer)[0]}`
+    : t === "ask" ? `${item.reply} [${item.cue}] → ${arr(item.answer)[0]}` : t === "place" ? `${item.it} + ${item.word} → ${arr(item.answer)[0]}`
+    : t === "multi" ? `${item.prompt}${item.it ? " " + item.it : ""}: ${arr(item.options).map(o => (o.ok ? "✓" : "✕") + o.it).join(", ")}` : t === "grid" ? `${item.prompt}: ${arr(item.rows).map(r => r.slice(1).join(" ")).join(" / ")}`
+    : t === "dialogue" ? `${item.prompt}: ${arr(item.lines).map(l => l[1]).join(" / ")}`
     : t === "sort" ? `${item.prompt}: ${arr(item.groups).join(" / ")}` : t === "match" ? `${item.prompt}: ${arr(item.pairs).map(p => p.join("=")).join(", ")}`
     : t === "vocab" ? `${arr(item.it)[0]} (${arr(item.en)[0]})${item.note ? " · " + item.note : ""}` : t === "verb" ? `${item.it} (${Object.keys(item.forms || {}).join(", ")})` : t === "number" ? `${item.value} ${item.it}` : t === "clock" ? `${item.value} ${arr(item.it)[0]}` : `${item.it}`;
   return s(text).slice(0, 150) + (item.explanation ? `  — ${s(item.explanation).slice(0, 110)}` : "");
