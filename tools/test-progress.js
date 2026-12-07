@@ -389,7 +389,8 @@ async function runSession(page, start, maxSteps = 200) { // start: a Today butto
         await page.evaluate(() => { S.screen = "home"; render(); });
       }
       // a session of the practice types added in 9.36 (their items, as a grammar session plans them), through the screen
-      const types936 = await page.evaluate(() => { const ids = Object.values(content.items).filter(i => ["ask", "place", "multi", "grid", "dialogue"].includes(i.type)).map(i => i.id);
+      const types936 = await page.evaluate(() => { const T = ["ask", "place", "multi", "grid", "dialogue"]; // four of each, as many as 9.36 had, whatever the units hold now
+        const ids = T.flatMap(t => Object.values(content.items).filter(i => i.type === t).slice(0, 4).map(i => i.id));
         if (!ids.length) return 0;
         session = buildQueue("unit", "u09", ids); S.screen = "session"; S.feedback = null; S.picked = null; S.bankPicked = []; resetExState(); render();
         return session.queue.map(q => q.ex.typeKey).filter((k, i, a) => a.indexOf(k) === i).length; });
