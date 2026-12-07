@@ -910,6 +910,12 @@ function practiceTypesChecks() {
       const fb = app.answer(app.makeExercise(ASK, at(3)), typed);
       check(`Ask the question, typed: “${typed}” is ${right ? "right" + (note ? " (" + note + ")" : "") : "wrong"}`, !!fb.ok === right && (!note || String(fb.note || "").startsWith(note)), show(fb));
     }
+    const ANCHE = item({ id: "aq-test-03", unit: "u01", type: "ask", who: "Luca", reply: "Sì, anch'io!", replyEn: "Yes, me too!", cue: "Ask Luca (a friend) if he's from Rome too.",
+      answer: ["Sei di Roma anche tu?"], options: ["Sei anche di Roma?"], notes: { "Sei anche di Roma?": "That asks whether he's from Rome as well as somewhere else." }, explanation: "After anche the pronoun is always said." });
+    for (const [typed, right] of [["Sei di Roma anche tu?", true], ["Sei di Roma anche?", false], ["Tu sei di Roma anche?", false]]) {
+      const fb = app.answer(app.makeExercise(ANCHE, at(3)), typed);
+      check(`Ask the question, typed: “${typed}” is ${right ? "right" : "wrong"} (the pronoun after anche is never left out, from 9.37)`, !!fb.ok === right, show(fb));
+    }
     const PLACE = item({ id: "pl-test-01", unit: "u08", type: "place", word: "mai", add: "never", it: "Non sono stato a Roma.", answer: ["Non sono mai stato a Roma.", "Non sono stato mai a Roma."], also: [], en: "I've never been to Rome.",
       notes: { "0": "mai never comes before non.", "*": "mai goes between the auxiliary and the participle, or straight after the participle." }, explanation: "non … mai wraps round the verb." });
     check("Where does it go?: the right gaps are found by adding the word (before stato, before a)", app.placeGaps(PLACE).map(g => g.gap + " " + g.answer).join(" · ") === "2 Non sono mai stato a Roma. · 3 Non sono stato mai a Roma.", show(app.placeGaps(PLACE)));
