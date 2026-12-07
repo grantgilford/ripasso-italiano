@@ -174,7 +174,7 @@ Each new type is ordinary content, so any unit can use it. Units 1 and 2 use all
 
 From v9.37 the essere unit (u01) is the first to use the five types added in 9.36 beyond their seed items: 70 of them, beside 76 new items in its older types. Ask the question for *Di dov'è?* to a stranger, *Come ti chiami?* beside *Come si chiama?*, *Com'è Sara?* beside *Come sta?*, *C'è la signora Bianchi?* and *Perché sei a casa?* (answered *Perché sono stanco*); Where does it go? for *non* (*Non mi chiamo Luca*, *Anna non c'è oggi*, *No, non sono italiano*), *anche* (*Anche noi siamo di Roma* against *Noi siamo anche di Roma*, *Marco parla anche inglese*), *molto* before an adjective, a nationality after its noun, the *ci* of *ci sono*, and a subject before the verb or at the end (*Sara è italiana?*, *È italiana Sara?*); Which ones work? for the several right ways to say one thing (*Anche lei è italiana*, *È italiana anche lei*; *Sono insegnante*, *Faccio l'insegnante*; *grazie mille*, *grazie molte*) and the forms *Lei* or *voi* need, with one, two or three right; Fill the grid for nationalities, the forms of an adjective, titles before a surname, *tu* or *Lei*, question words and two subjects that add up to a plural; Put it in order for meeting someone at a party, at a hotel desk, at a neighbour's door and before a lesson, each line tied to the last by a question and its answer, *E tu?*, *anche tu* or *Piacere mio*. Its older types gained 26 sentences, 14 transforms, 17 spot the mistake (*Si, sono di Roma*, *E vero*, *Il libro è a Marco*, *Chi è le ragazze?*, *Scusa, signora*, and right ones such as *Ecco la signora Bianchi* and *Luca e Emma sono inglesi*), 7 endings, 7 replies, 3 sorts (*sì* or *si*; the pronoun said or left out; *chi*, *dove* or *come*) and 2 matches. Typed recall, 26% of what the unit gave, is now 17%, and it gives 23 kinds of exercise, up from 18.
 
-From v9.38 the nouns and articles unit (u02) has 102 of them, beside 139 new items in its older types. Fill the grid suits it best (39): *il*, *i* and *un* with each noun, the article with an adjective in front (*il nuovo studente*, *una bella isola*), men and women (*l'attore, l'attrice*; *il dentista, la dentista*), each spelling change in the plural (*-co*, *-go*, *-ca*, *-ga*, *-io*, *-cia*, *-gia*), the plurals that turn feminine (*il braccio, le braccia*), compound nouns and suffixes (*libretto*, *librone*); Which ones work? (40) asks which articles fit a gap, which nouns are feminine or take *lo*, and the several right ways to say one thing (*La moto è nuova*, *La motocicletta è nuova*), with one, two or three right; Where does it go? (11) puts an adjective after its noun so that *lo* and *uno* stay (*Lo zaino nuovo è nero*, against *Il nuovo zaino*); Ask the question (12) asks about a thing by its article (*Dov'è lo zaino?*, *Quante uova vuole?*, *Quanto costano gli occhiali?*). Put it in order is left out: the order of a conversation never turns on a noun's gender or its article. Its older types gained 38 sentences, 25 transforms, 35 spot the mistake (*Il zio di Marco*, *Sara è un amica*, *Le uove*, *La gente sono*, and right ones such as *Le ginocchia sono stanche* and *Il tacchino è grande*), 11 endings, 12 replies, 11 sorts (*il*, *lo* or *l'*; the article or nothing; one *i* or two) and 7 matches. Typed recall, 17% of what the unit gave, is now 10%, and it gives 20 kinds of exercise, up from 16.
+From v9.38 the nouns and articles unit (u02) has 102 of them, beside 139 new items in its older types. Fill the grid suits it best (39): *il*, *i* and *un* with each noun, the article with an adjective in front (*il nuovo studente*, *una bella isola*), men and women (*l'attore, l'attrice*; *il dentista, la dentista*), each spelling change in the plural (*-co*, *-go*, *-ca*, *-ga*, *-io*, *-cia*, *-gia*), the plurals that turn feminine (*il braccio, le braccia*), compound nouns and suffixes (*la casetta* or *la casina*, *il librone*, *il ragazzaccio*); Which ones work? (40) asks which articles fit a gap, which nouns are feminine or take *lo*, and the several right ways to say one thing (*La moto è nuova*, *La motocicletta è nuova*), with one, two or three right; Where does it go? (11) puts an adjective after its noun so that *lo* and *uno* stay (*Lo zaino nuovo è nero*, against *Il nuovo zaino*), and an article where English has none (*il sabato*, *il mio libro*, *Ho i capelli lunghi*); Ask the question (12) asks about a thing by its article (*Dov'è lo zaino?*, *Quante uova vuole?*, *Quanto costano gli occhiali?*). Put it in order is left out: the order of a conversation never turns on a noun's gender or its article. Its older types gained 38 sentences, 25 transforms, 35 spot the mistake (*Il zio di Marco*, *Vorrei un arancia*, *Le uove*, *La gente sono*, and right ones such as *Le ginocchia sono stanche* and *Il tacchino è grande*), 11 endings, 12 replies, 11 sorts (*il*, *lo* or *l'*; the article or nothing; one *i* or two) and 7 matches. Typed recall, 17% of what the unit gave, is now 10%, and it gives 20 kinds of exercise, up from 16.
 
 Ideas for the other units:
 
@@ -187,14 +187,14 @@ Ideas for the other units:
 | grid (9.36) | u10 (merged prepositions), u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u19 (possessives), u21 (the partitive), u22 (the compound passive) |
 | dialogue (9.36) | u09 (questions and answers), u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.37)
+## Measured mix (9.38)
 
-What `node tools/variety.js --markdown` printed for version 9.37: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.38: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
 | u01 Essere, subject pronouns & basics | 450 | 23 | `recall` 17% | `cloze` 9% |  |
-| u02 Nouns, gender & articles | 325 | 16 | `recall` 17% | `article` 15% |  |
+| u02 Nouns, gender & articles | 566 | 20 | `recall` 10% | `spot` 10% |  |
 | u03 Present tense: regular -are verbs | 366 | 17 | `conjugation` 30% | `grammar` 12% |  |
 | u04 Irregular verbs: present tense | 335 | 12 | `grammar` 17% | `conjugation` 17% |  |
 | u05 Verb tenses: present, past, future and conditional | 390 | 12 | `conjugation` 26% | `grammar` 15% |  |
@@ -216,35 +216,35 @@ What `node tools/variety.js --markdown` printed for version 9.37: the app's own 
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (6259 items):
+Over all 22 units (6500 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
-| `recall` | 17% | 20 |
+| `recall` | 16% | 20 |
 | `cloze` | 10% | 22 |
 | `grammar` | 10% | 22 |
-| `spot` | 8% | 22 |
+| `spot` | 9% | 22 |
 | `transform` | 8% | 17 |
-| `conjugation` | 7% | 13 |
+| `conjugation` | 6% | 13 |
 | `translate` | 5% | 22 |
 | `endings` | 5% | 22 |
 | `listen` | 5% | 22 |
+| `reply` | 5% | 22 |
 | `bank` | 4% | 22 |
-| `reply` | 4% | 22 |
-| `match` | 3% | 22 |
 | `sort` | 3% | 22 |
+| `match` | 3% | 22 |
 | `agreement` | 2% | 7 |
 | `article` | 2% | 11 |
 | `number` | 1% | 2 |
 | `plural` | 1% | 11 |
+| `multi` | 1% | 3 |
+| `grid` | 1% | 3 |
 | `meaning` | 1% | 20 |
+| `ask` | 1% | 3 |
+| `place` | <1% | 3 |
 | `meanType` | <1% | 20 |
 | `clock` | <1% | 2 |
-| `ask` | <1% | 2 |
-| `multi` | <1% | 2 |
-| `place` | <1% | 2 |
 | `dialogue` | <1% | 2 |
-| `grid` | <1% | 2 |
 | `preparticle` | <1% | 4 |
 
 No unit is flagged.
