@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.32)
+# Italian Practice App: Content Pack Guide (v3.33)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.38, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.40, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -178,7 +178,7 @@ Four or five `pairs`, short enough to fit half a phone's width (about 28 charact
 
 ### The practice types added in v9.36
 
-Five more item types for the places where a unit's rule is best practised by doing something other than translating: asking the question rather than answering it, placing a word, choosing every right answer rather than one, completing a table of forms and following a conversation. Each is described, with what it looks like and where it fits, in `docs/exercise-types.md`. At v9.36 each has four items (Questions, Adverbs, Quantities and partitives, Adjectives and Formal & informal), as a pattern for adding more to every unit; from v9.37 the essere unit (u01) has 70 more (18 ask, 15 place, 17 multi, 6 grid and 14 dialogue), the first unit to use them in quantity, and from v9.38 the nouns and articles unit (u02) 102 (12 ask, 11 place, 40 multi and 39 grid). As for every item: an `explanation`, a reason for every wrong choice it offers, and a lesson section in `ITEM_SECTIONS` (`tools/add-items.js` takes it as `"section"`). A new item's first exercise shows its explanation, right or wrong. `tools/check-content.js` holds them to the rules below that a machine can check; a reviewer checks the rest (that every right answer is listed, every wrong option or gap really wrong, and every dialogue in one order only).
+Five more item types for the places where a unit's rule is best practised by doing something other than translating: asking the question rather than answering it, placing a word, choosing every right answer rather than one, completing a table of forms and following a conversation. Each is described, with what it looks like and where it fits, in `docs/exercise-types.md`. At v9.36 each has four items (Questions, Adverbs, Quantities and partitives, Adjectives and Formal & informal), as a pattern for adding more to every unit; from v9.37 the essere unit (u01) has 70 more (18 ask, 15 place, 17 multi, 6 grid and 14 dialogue), the first unit to use them in quantity, and from v9.38 the nouns and articles unit (u02) 102 (12 ask, 11 place, 40 multi and 39 grid), and from v9.40 the present tense unit (u03) 128 (27 ask, 16 place, 44 multi, 12 grid and 29 dialogue). As for every item: an `explanation`, a reason for every wrong choice it offers, and a lesson section in `ITEM_SECTIONS` (`tools/add-items.js` takes it as `"section"`). A new item's first exercise shows its explanation, right or wrong. `tools/check-content.js` holds them to the rules below that a machine can check; a reviewer checks the rest (that every right answer is listed, every wrong option or gap really wrong, and every dialogue in one order only).
 
 **ask** (Ask the question: the reverse of Reply)
 ```json
@@ -220,6 +220,7 @@ The learner ticks every option that works, then Check; the answer is right only 
 - Four or five `options`, at least one right and one wrong; vary how many are right (one, two or three) across a unit, so the count never gives the answer away (the content check asks for a look when every item of a unit has the same number).
 - Every option has a `note`: a right one's says why it works, a wrong one's whether it is wrong or means something else. A right option is correct Italian that means what `en` says.
 - Options are short: a fill of up to four words, a sentence of up to nine; `it` has at most nine words.
+- `en` is one line, never a list (only a list's first entry would be shown, and the content check refuses one). Where the prompt sorts forms rather than asking for a meaning (*Which of these take di before an infinitive?*), it is the options' English in order (*to hope, to try, to start, to forget, to learn*) where that doesn't give the answer away, or else the prompt itself (*Which of these are infinitives?*), which the app then doesn't repeat.
 
 **grid** (Fill the grid)
 ```json
