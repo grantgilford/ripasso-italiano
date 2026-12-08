@@ -214,7 +214,7 @@ for (const it of allItems) {
 // Put it in order. What a machine can hold them to is here; that every right answer is listed, every wrong option
 // or gap really wrong and every dialogue in one order only is for a reviewer.
 const words = (s) => String(s || "").split(/\s+/).filter(Boolean);
-const SAYS_WHO = /\b(friend|friends|stranger|strangers|several|people|both|all|colleague|colleagues|customer|client|guest|guests|teacher|doctor|waiter|shop ?assistant|neighbour|child|children|boss|formal|informal|Lei|tu|voi|him|her|them|someone|a man|a woman|the man|the woman|mum|dad|sister|brother|class|group|family)\b/i;
+const SAYS_WHO = /\b(friend|friends|stranger|strangers|several|people|both|all|colleague|colleagues|customer|client|guest|guests|teacher|doctor|waiter|shop ?assistant|neighbour|child|children|boss|formal|formally|informal|informally|Lei|tu|voi|him|her|them|someone|a man|a woman|the man|the woman|mum|dad|sister|brother|class|group|family)\b/i;
 const ADDRESSED = /\b(sei|hai|vuoi|puoi|devi|sai|vai|fai|vieni|stai|ti|tuo|tua|tuoi|tue|siete|avete|volete|potete|venite|andate|fate|state|vi|vostro|vostra|Lei|La|Le|è|ha|vuole|può|viene|va|fa|sta)\b/;
 const VG_TABLES = new Map(); // every form of a Verbs section tense → the verb and tense it comes from
 for (const v of VERB_GYM) arr(v.f).forEach((forms, t) => { for (const f of arr(forms)) { const k = normalize(f); if (k && k !== "—") (VG_TABLES.get(k) || VG_TABLES.set(k, new Set()).get(k)).add(v.it + "|" + String(VG_TENSES[t]).replace(/_/g, " ")); } });
@@ -257,6 +257,7 @@ for (const it of allItems) {
   if (it.type === "multi") {
     const opts = arr(it.options), n = opts.filter(o => o && o.ok).length;
     if (!arr(it.en).length) problem("Which ones work?: no English", where);
+    if (arr(it.en).length > 1) problem("Which ones work?: English as a list", `${where}: only the first entry is shown (“${arr(it.en)[0]}”); give one line: the options' English in order where that doesn't give the answer away, or else the prompt itself, which the app then doesn't repeat`);
     for (const s of [it.it || "", ...arr(it.en), ...opts.map(o => o && o.it)]) if (/"/.test(s || "")) problem("Straight quotation marks in sentences", `${where}: ${s}`);
     if (opts.length < 4 || opts.length > 5) problem("Which ones work?: options not four or five", `${where}: ${opts.length}`);
     if (!n || n === opts.length) problem("Which ones work?: no right or no wrong option", `${where}: ${n} of ${opts.length} right`);
