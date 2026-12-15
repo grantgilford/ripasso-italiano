@@ -180,6 +180,8 @@ From v9.40 the present tense unit (u03) has 128 of them, beside 141 new items in
 
 From v9.41 the irregular verbs unit (u04) has 125 of them, beside 158 new items in its older types. Which ones work? (44) asks which verbs take *avere*, *fare*, *sapere* or *conoscere*, which forms are right (*dite* against *dicete*, *sappiamo* against *sapiamo*), which verbs work like *tenere*, and the several right ways to say one thing (*Non posso venire domani*, *Domani non posso venire*; *Ho bisogno di un taxi*, *Mi serve un taxi*; *Le zanzare mi danno fastidio*, *mi fanno fastidio*), with one, two or three right; Ask the question (31) asks with the irregular verb the reply answers in, to a friend, formally or to several people (*Che fai sabato?*, *Che fate stasera?*, *Mi dà una mano?*, *Sa dov'è il museo?*, *Le dispiace se chiudo la porta?*); Put it in order (27) follows invitations accepted and turned down, the doctor's, the bar, the phone and asking the way, each line tied to the last by a question and its answer, *Peccato!*, *Allora…* or *Davvero?*, so that only one order works; Where does it go? (13) places *non* before a modal, a small pronoun before *posso* or *va*, the *a* of *riesco a*, the *per* of *sta per* and the *via* of *andare via*; Fill the grid (10) the *-go* verbs, the old stems (*dico*, *bevo*, *traduco*), the vowels that change under stress, the special *noi* forms, hot and cold three ways (*ho caldo*, *fa caldo*, *è caldo*) and *andare a* beside *uscire da*. Its older types gained 41 sentences, 33 transforms, 30 spot the mistake (*Noi sapiamo la risposta*, *I miei cugini anno vent'anni*, *Mi fa male i piedi*, *Vengo di Milano*, *Non so venire stasera*, and right ones such as *Esco dall'ufficio alle sei* and *Mi fai vedere le foto?*), 19 endings, 16 replies, 10 sorts (*ha* or *a*; *ho*, *o*, *hai* or *ai*; *fare* or *dare*; *riu-* or *rie-*) and 9 matches. Grammar questions and conjugation, 17% each of what the unit gave, are now 9%, and it gives 17 kinds of exercise, up from 12.
 
+From v9.42 the verb tenses unit (u05) has 142 of them, beside 168 new items in its older types, the most of any unit so far. Which ones work? suits it best (53): which sentences talk about the future, a past habit or a guess about now, which tenses fill a gap (*Luca mi ha scritto che ___ l'aereo*: *aveva perso*, *aveva perduto*), which forms are right (*Ho salito sul treno* against *Sono salito*), which give advice or politely order a coffee, and the several right ways to say one thing, with one, two or three right; Ask the question (33) asks in the tense the reply answers in (*Cosa hai fatto ieri?*, *Che lavoro facevi, nonno?*, *Sarete a Roma domenica?*, *Avevi mai mangiato il sushi prima?*), to a friend, formally or to several people; Put it in order (25) tells a story in tenses (back from holiday, a childhood in the country, giving up smoking, the lost keys, after university), each line tied to the last by a question and its answer, so that only one order works; Where does it go? (19) places *già*, *mai*, *ancora*, *appena* and *non* in the *passato prossimo* and *trapassato*, *bene* after the participle, *prima* in *il giorno prima* and *volentieri* with the *condizionale*; Fill the grid (12) one stem for the *futuro* and *condizionale*, the participle's agreement, the *imperfetto*'s exceptions, families of irregular participles, *-isc-*, *noi* will or would (*-emo*, *-emmo*), *have done → had done* and a fact or a guess (*è a casa*, *sarà a casa*). Its older types gained 50 sentences, 33 transforms, 34 spot the mistake (*Ho passato da Giulia ieri*, *Sapevo la notizia ieri dalla radio*, *Al tuo posto, comprerò la macchina rossa*, and right ones such as *Mia sorella è cambiata molto* and *La sera prima avevamo dormito poco*), 18 endings, 15 replies, 9 sorts (*ho* or *sono*, *knew* or *met, found out*, a guess, the future or *would*, *ho mangiato* or *avevo mangiato*) and 9 matches. Conjugation, 26% of what the unit gave, is now 15%, and it gives 17 kinds of exercise, up from 12.
+
 Ideas for the other units:
 
 | Type | Fits |
@@ -187,13 +189,13 @@ Ideas for the other units:
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
 | ask (9.36) | u14 (*tu* or *Lei*), u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*), u21 (*Quanto ne vuole?*) |
 | place (9.36) | u06 (an adjective before or after the noun), u11 (*anche*, *neanche*), u13 (an object pronoun before the verb), u20 (*già*, *appena* in a compound tense) |
-| multi (9.36) | u05 and u20 (the tenses that fit), u09 (*che* / *quale* / *cosa*), u10 (*da* / *per* / *fa* with time), u12 (indicative or subjunctive), u16 (*che* / *cui*), u18 (the registers that fit) |
+| multi (9.36) | u20 (the tenses that fit), u09 (*che* / *quale* / *cosa*), u10 (*da* / *per* / *fa* with time), u12 (indicative or subjunctive), u16 (*che* / *cui*), u18 (the registers that fit) |
 | grid (9.36) | u10 (merged prepositions), u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u19 (possessives), u21 (the partitive), u22 (the compound passive) |
 | dialogue (9.36) | u09 (questions and answers), u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.41)
+## Measured mix (9.42)
 
-What `node tools/variety.js --markdown` printed for version 9.41: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.42: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -201,7 +203,7 @@ What `node tools/variety.js --markdown` printed for version 9.41: the app's own 
 | u02 Nouns, gender & articles | 566 | 20 | `recall` 10% | `spot` 10% |  |
 | u03 Present tense: regular -are verbs | 635 | 22 | `conjugation` 17% | `cloze` 9% |  |
 | u04 Irregular verbs: present tense | 618 | 17 | `cloze` 11% | `grammar` 9% |  |
-| u05 Verb tenses: present, past, future and conditional | 390 | 12 | `conjugation` 26% | `grammar` 15% |  |
+| u05 Verb tenses: present, past, future and conditional | 700 | 17 | `conjugation` 15% | `cloze` 11% |  |
 | u06 Adjectives | 343 | 17 | `recall` 23% | `agreement` 20% |  |
 | u19 Possessives | 246 | 14 | `transform` 16% | `spot` 12% |  |
 | u07 Numbers | 236 | 17 | `number` 32% | `recall` 11% |  |
@@ -220,32 +222,32 @@ What `node tools/variety.js --markdown` printed for version 9.41: the app's own 
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (7052 items):
+Over all 22 units (7362 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
-| `recall` | 15% | 20 |
+| `recall` | 14% | 20 |
 | `cloze` | 10% | 22 |
-| `grammar` | 9% | 22 |
 | `spot` | 9% | 22 |
 | `transform` | 9% | 17 |
+| `grammar` | 9% | 22 |
 | `conjugation` | 6% | 13 |
-| `translate` | 5% | 22 |
 | `endings` | 5% | 22 |
+| `translate` | 5% | 22 |
 | `listen` | 5% | 22 |
 | `reply` | 5% | 22 |
 | `bank` | 4% | 22 |
 | `sort` | 3% | 22 |
 | `match` | 3% | 22 |
-| `multi` | 2% | 5 |
+| `multi` | 3% | 6 |
+| `ask` | 2% | 6 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
-| `ask` | 1% | 5 |
+| `dialogue` | 1% | 5 |
+| `grid` | 1% | 6 |
 | `number` | 1% | 2 |
-| `dialogue` | 1% | 4 |
+| `place` | 1% | 6 |
 | `plural` | 1% | 11 |
-| `grid` | 1% | 5 |
-| `place` | 1% | 5 |
 | `meaning` | 1% | 20 |
 | `meanType` | <1% | 20 |
 | `clock` | <1% | 2 |
