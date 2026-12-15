@@ -188,6 +188,8 @@ From v9.44 the possessives unit (u19) has 98 of them, beside 101 new items in it
 
 From v9.45 the numbers unit (u07) has 94 of them, beside 98 new items in its older types. Which ones work? suits it best (34): which spellings are right (*ventotto* and *trentotto* against *ventiotto*; *centouno* and *centuno*; *ventitré* but plain *tre*), how 1,200 and 2,5 are written and read the Italian way (*1.200*, *milleduecento*, *due virgola cinque*), *un milione di* against *mille*, *mezza bottiglia* against *la metà della torta*, *in* for a group, *volte* for how often, a clothes size with *la* and a mark with *un*, and the several right ways to say one thing (*Due più due fa*, *fanno* or *è uguale a quattro*; *una ventina di persone*, *circa venti persone*), with one, two or three right; Ask the question (20) asks *Quanti anni ha tuo figlio?* and *Quanti anni ha?* to a stranger, *Quanto costano gli stivali?*, *A che piano abiti?*, *Che numero porta?*, *Quante volte sei stata a Roma?*, *In quanti siete venuti?*, *Com'è finita la partita?* and *Quanti gradi ci sono?*; Where does it go? (14) places *di* after *milioni*, *un* before *milione*, *e mezzo* after *chilo*, an ordinal before its noun, *il* before a date, *due* after *noi* and *pari* after *numero*; Fill the grid (13) the first ten ordinals by gender, *-esimo* from the eleventh (*ventitreesimo*, *ventiseiesimo*), *una decina* to *un migliaio* and their plurals, fractions, *mille* and *-mila* beside *un milione*, *ventun anni*, *+ tre* and *+ otto*, *centootto* against *centottanta*, prices in euros and cents, *tutti e due* and *tutte e tre*, sums and halves; Put it in order (13) follows the market, a table for four, a shoe shop, a grandmother's ninetieth, a phone number, the lift that doesn't work, splitting the bill, maths homework, a ticket queue and the sales, each line tied to the last by a question and its answer, *quindi*, *però* or *allora*. Its older types gained 39 sentences (most for its thinnest sections: points and commas, *-uno* before a noun, millions, counting people and times), 9 transforms (its first: *make it thirty-one*, *make it the eleventh floor*, *make it three pairs*, *say it with la metà*), 16 spot the mistake (*diciasette*, *sesanta*, *il secondo marzo*, *un milione euro*, *ventesimoprimo*, *il ultimo giorno*, *due anni e mezza*, and right ones such as *Mia madre ha cinquant'anni* and *Tre per quattro fanno dodici*), 10 endings, 10 replies, 6 sorts (*il*, *la* or *l'* before a number; exact or about; *avere* or *essere*; *volta*, *ora* or *tempo*; read as one word or several; *una* or *un*), 5 matches and 3 grammar questions, and no number drills, which were already its commonest kind. Number drills, 32% of what the unit gave, are now 18%, and it gives 23 kinds of exercise, up from 17.
 
+From v9.46 the adverbs unit (u08) has 115 of them, beside 135 new items in its older types. Where does it go? suits it best (40): *non* before the whole verb, *già*, *ancora*, *mai*, *appena*, *quasi* and *neanche* between the auxiliary and the participle, *bene*, *male*, *dappertutto* and *in fretta* after it, *molto* and *così* just before the word they describe, *spesso* and *volentieri* after the verb or at the front, *almeno* before an amount and *ieri* outside the compound tense, with a note for each wrong gap; Which ones work? (29) *meglio* against *migliore*, *più bene* and *più buona*, *molto* that agrees only before a noun, *subito* against *presto*, *ormai*, *ora* and *adesso*, *non … affatto*, *per niente* and *mica*, and the several ways to say *Speak up!*; Fill the grid (18) the adverb from *-o*, *-e*, *-le* and *-re* adjectives, the exceptions (*violentemente*, *benevolmente*, *bene*, *male*), adjective against adverb, *-issimo*, comparatives, opposites, everyday against formal (*ogni giorno*, *quotidianamente*) and place words alone or with a noun; Ask the question (16) asks *Giochi ancora a calcio?*, *Stai meglio?*, *Parte già?*, *Vai mai in montagna?*, *Abiti lontano?*, *Viaggi sempre da sola?* and *Com'è andato il colloquio?*; Put it in order (12) follows an Italian course, asking the way, a broken vase, a day at the seaside and who drives better. Its older types gained 52 sentences, 22 transforms, 20 spot the mistake (*lentomente*, *Studia molta*, *Eventualmente ha trovato lavoro*, *più piano che me*), 10 endings, 10 replies, 6 sorts (*finalmente* or *infine*; *per caso*, *a caso* or *apposta*), 6 matches, 7 grammar questions and 2 words. Typed recall, 33% of what the unit gave, is now 19%, and it gives 19 kinds of exercise, up from 15.
+
 Ideas for the other units:
 
 | Type | Fits |
@@ -199,9 +201,9 @@ Ideas for the other units:
 | grid (9.36) | u10 (merged prepositions), u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u21 (the partitive), u22 (the compound passive) |
 | dialogue (9.36) | u09 (questions and answers), u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.45)
+## Measured mix (9.46)
 
-What `node tools/variety.js --markdown` printed for version 9.45: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.46: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -213,7 +215,7 @@ What `node tools/variety.js --markdown` printed for version 9.45: the app's own 
 | u06 Adjectives | 601 | 22 | `recall` 13% | `agreement` 12% |  |
 | u19 Possessives | 445 | 19 | `spot` 12% | `cloze` 9% |  |
 | u07 Numbers | 428 | 23 | `number` 18% | `spot` 9% |  |
-| u08 Adverbs | 324 | 15 | `recall` 33% | `cloze` 11% |  |
+| u08 Adverbs | 574 | 19 | `recall` 19% | `cloze` 10% |  |
 | u09 Questions | 261 | 15 | `recall` 28% | `cloze` 13% |  |
 | u10 Prepositions | 270 | 16 | `recall` 31% | `cloze` 11% |  |
 | u11 Conjunctions | 202 | 13 | `recall` 30% | `grammar` 11% |  |
@@ -228,7 +230,7 @@ What `node tools/variety.js --markdown` printed for version 9.45: the app's own 
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (8011 items):
+Over all 22 units (8261 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
@@ -238,23 +240,23 @@ Over all 22 units (8011 items):
 | `transform` | 8% | 19 |
 | `grammar` | 8% | 22 |
 | `endings` | 5% | 22 |
-| `conjugation` | 5% | 13 |
 | `translate` | 5% | 22 |
-| `reply` | 5% | 22 |
+| `conjugation` | 5% | 13 |
 | `listen` | 5% | 22 |
+| `reply` | 5% | 22 |
+| `multi` | 4% | 10 |
 | `bank` | 4% | 22 |
-| `multi` | 4% | 9 |
 | `sort` | 3% | 22 |
 | `match` | 3% | 22 |
-| `ask` | 2% | 9 |
-| `grid` | 2% | 8 |
-| `dialogue` | 2% | 8 |
+| `ask` | 2% | 10 |
 | `place` | 2% | 9 |
+| `grid` | 2% | 9 |
+| `dialogue` | 2% | 9 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
 | `number` | 1% | 2 |
 | `plural` | 1% | 11 |
-| `meaning` | 1% | 20 |
+| `meaning` | <1% | 20 |
 | `meanType` | <1% | 20 |
 | `clock` | <1% | 2 |
 | `preparticle` | <1% | 4 |
