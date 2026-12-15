@@ -95,7 +95,7 @@ const BUDGETS = {
   "Look up: casa": 89,
   "Look up: ca, a moment after opening": 73,
   "buildSession continue": 16,
-  "buildSession unit": 8,
+  "buildSession unit": 10, // 9.43: was 8; the adjectives unit's 258 new items change which records the seeded progress holds, and the Verb tenses unit's session took about 0.4 ms more unthrottled (8.5–9.3 ms against 5.8 for 9.42 here)
   "buildSession review": 111,
   "buildSession flashcards": 76,
   "buildSession verbs": 54,
