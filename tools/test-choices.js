@@ -19,7 +19,7 @@
        (checkAnswer, English forms folded), not a word with the same Italian, and (Italian options) not a word that
        shares the meaning asked for. A remembered mix-up that is a valid option is always offered. Over every item of
        every grammar unit, new and half-learned, no option of any multiple choice is one of the exercise's answers.
-    3. Flashcards in context: about 660 cards have a grammar-unit sentence (the slang unit aside) that uses their word
+    3. Flashcards in context: about 810 cards (660 until 9.41) have a grammar-unit sentence (the slang unit aside) that uses their word
        as whole words, accents ignored, and every sentence offered does.
     4. Meanings (from 9.16). Every exercise of every item (the grammar units, the vocab packs and the Verbs section,
        new to learned, with the Verbs section's other tenses started) either shows the item's English in its prompt
@@ -274,7 +274,7 @@ function nodeChecks() {
         if (!arr(s.en).length) bad.push(`${c.id}: ${s.id} has no English`);
       }
     }
-    check(`about 660 cards have a sentence from a grammar unit that uses their word (${withCtx} of ${cards.length}, in ${Date.now() - t0} ms in Node), and each sentence has the word, as whole words, accents ignored`, withCtx >= 600 && withCtx <= 800 && !bad.length, bad.slice(0, 8).join("\n"));
+    check(`about 810 cards have a sentence from a grammar unit that uses their word (${withCtx} of ${cards.length}, in ${Date.now() - t0} ms in Node), and each sentence has the word, as whole words, accents ignored`, withCtx >= 750 && withCtx <= 950 && !bad.length, bad.slice(0, 8).join("\n"));
   }
 
   /* 4. Meanings */
