@@ -190,6 +190,8 @@ From v9.45 the numbers unit (u07) has 94 of them, beside 98 new items in its old
 
 From v9.46 the adverbs unit (u08) has 115 of them, beside 135 new items in its older types. Where does it go? suits it best (40): *non* before the whole verb, *già*, *ancora*, *mai*, *appena*, *quasi* and *neanche* between the auxiliary and the participle, *bene*, *male*, *dappertutto* and *in fretta* after it, *molto* and *così* just before the word they describe, *spesso* and *volentieri* after the verb or at the front, *almeno* before an amount and *ieri* outside the compound tense, with a note for each wrong gap; Which ones work? (29) *meglio* against *migliore*, *più bene* and *più buona*, *molto* that agrees only before a noun, *subito* against *presto*, *ormai*, *ora* and *adesso*, *non … affatto*, *per niente* and *mica*, and the several ways to say *Speak up!*; Fill the grid (18) the adverb from *-o*, *-e*, *-le* and *-re* adjectives, the exceptions (*violentemente*, *benevolmente*, *bene*, *male*), adjective against adverb, *-issimo*, comparatives, opposites, everyday against formal (*ogni giorno*, *quotidianamente*) and place words alone or with a noun; Ask the question (16) asks *Giochi ancora a calcio?*, *Stai meglio?*, *Parte già?*, *Vai mai in montagna?*, *Abiti lontano?*, *Viaggi sempre da sola?* and *Com'è andato il colloquio?*; Put it in order (12) follows an Italian course, asking the way, a broken vase, a day at the seaside and who drives better. Its older types gained 52 sentences, 22 transforms, 20 spot the mistake (*lentomente*, *Studia molta*, *Eventualmente ha trovato lavoro*, *più piano che me*), 10 endings, 10 replies, 6 sorts (*finalmente* or *infine*; *per caso*, *a caso* or *apposta*), 6 matches, 7 grammar questions and 2 words. Typed recall, 33% of what the unit gave, is now 19%, and it gives 19 kinds of exercise, up from 15.
 
+From v9.47 the questions unit (u09) has 111 of them, beside 112 new items in its older types. Ask the question suits it best (40), since the whole unit is about asking: a question for each reply, to a friend, formally or to several people (*Come mai sei così in ritardo?*, *Quanto costano le mele?*, *Di chi è questa macchina?*, *Fino a quando resta?*, *Sai a che ora inizia il film?*), with the question word, the preposition in front of it and the verb the reply answers in, and every natural way of asking it listed; Which ones work? (34) *cosa*, *che cosa* and *che* against *quale*, *quante persone*, *dov'è* against *dove c'è*, *chi* with a singular verb, *credo di no* and *non credo*, and the several right ways to ask one thing, with one, two or three right; Put it in order (15) follows exchanges built on questions and their answers (the ticket office, the doctor's, buying shoes, bad news, a party on Saturday, before the library shuts), each line answering the last, so that only one order works; Where does it go? (14) puts the preposition in front of the question word (*Con chi giochi a tennis?*, *Di dov'è il professore?*, *A che ora chiude la farmacia?*), and places *non*, the tag *vero*, *mica*, *per favore*, *se* and a subject moved to the end (*Quando parte il treno?*); Fill the grid (8) the question words and their answers, *quanto* with its four endings beside *quale*, *da*, *per*, *fino a* and *ogni* before *quanto*, the *tu*, *Lei* and *voi* forms of a request, the short forms before *è*, *potremo* against *potremmo*, and a price with *costare*, *venire* and *essere*. All five types fit the unit, so none was left out.
+
 Ideas for the other units:
 
 | Type | Fits |
@@ -197,13 +199,13 @@ Ideas for the other units:
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
 | ask (9.36) | u14 (*tu* or *Lei*), u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*), u21 (*Quanto ne vuole?*) |
 | place (9.36) | u11 (*anche*, *neanche*), u13 (an object pronoun before the verb), u20 (*già*, *appena* in a compound tense) |
-| multi (9.36) | u20 (the tenses that fit), u09 (*che* / *quale* / *cosa*), u10 (*da* / *per* / *fa* with time), u12 (indicative or subjunctive), u16 (*che* / *cui*), u18 (the registers that fit) |
+| multi (9.36) | u20 (the tenses that fit), u10 (*da* / *per* / *fa* with time), u12 (indicative or subjunctive), u16 (*che* / *cui*), u18 (the registers that fit) |
 | grid (9.36) | u10 (merged prepositions), u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u21 (the partitive), u22 (the compound passive) |
-| dialogue (9.36) | u09 (questions and answers), u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
+| dialogue (9.36) | u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.46)
+## Measured mix (9.47)
 
-What `node tools/variety.js --markdown` printed for version 9.46: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.47: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -216,7 +218,7 @@ What `node tools/variety.js --markdown` printed for version 9.46: the app's own 
 | u19 Possessives | 445 | 19 | `spot` 12% | `cloze` 9% |  |
 | u07 Numbers | 428 | 23 | `number` 18% | `spot` 9% |  |
 | u08 Adverbs | 574 | 19 | `recall` 19% | `cloze` 10% |  |
-| u09 Questions | 261 | 15 | `recall` 28% | `cloze` 13% |  |
+| u09 Questions | 484 | 20 | `recall` 15% | `cloze` 10% |  |
 | u10 Prepositions | 270 | 16 | `recall` 31% | `cloze` 11% |  |
 | u11 Conjunctions | 202 | 13 | `recall` 30% | `grammar` 11% |  |
 | u12 The subjunctive (congiuntivo) | 272 | 15 | `recall` 16% | `cloze` 12% |  |
@@ -230,28 +232,28 @@ What `node tools/variety.js --markdown` printed for version 9.46: the app's own 
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (8261 items):
+Over all 22 units (8484 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
-| `recall` | 13% | 20 |
+| `recall` | 12% | 20 |
 | `cloze` | 9% | 22 |
 | `spot` | 9% | 22 |
-| `transform` | 8% | 19 |
+| `transform` | 9% | 20 |
 | `grammar` | 8% | 22 |
 | `endings` | 5% | 22 |
 | `translate` | 5% | 22 |
 | `conjugation` | 5% | 13 |
-| `listen` | 5% | 22 |
 | `reply` | 5% | 22 |
-| `multi` | 4% | 10 |
+| `listen` | 5% | 22 |
+| `multi` | 5% | 11 |
 | `bank` | 4% | 22 |
 | `sort` | 3% | 22 |
 | `match` | 3% | 22 |
-| `ask` | 2% | 10 |
-| `place` | 2% | 9 |
-| `grid` | 2% | 9 |
-| `dialogue` | 2% | 9 |
+| `ask` | 3% | 10 |
+| `place` | 2% | 10 |
+| `dialogue` | 2% | 10 |
+| `grid` | 2% | 10 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
 | `number` | 1% | 2 |
