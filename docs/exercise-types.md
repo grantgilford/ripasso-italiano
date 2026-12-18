@@ -194,6 +194,8 @@ From v9.47 the questions unit (u09) has 111 of them, beside 112 new items in its
 
 From v9.48 the prepositions unit (u10) has 106 of them, beside 111 new items in its older types. Which ones work? suits it best (41): *a* or *in* with a place (*in Toscana*, *a Capri*, *negli Stati Uniti*, *in ufficio*, *in via Roma*), *a casa*, *in casa* and *da me*, *da* with a person's name and *per* with a whole period that's over, *su*, *sul* and *sopra*, *in macchina*, *in inglese*, *con il coltello*, *verso le nove*, *entro le sei* and *per le sei*, and which verbs take *di* before an infinitive, with one, two or three right; Where does it go? (23) puts the preposition and its article in place (*Mando un messaggio a Giulia*, *Ho lasciato il telefono sul tavolo*, *Il treno parte tra cinque minuti*, *Devo pagare l'affitto entro venerdì*, *Ricordati di chiudere la porta*); Put it in order (16) follows everyday exchanges full of prepositions (looking for a chemist's, running late, holiday plans, at the café, booking a room), five or six lines each; Ask the question (15) the question with its preposition in front (*Da quale binario parte il treno?*, *Di che cosa è fatto il tavolo?*, *Fino a che ora è aperta la banca?*, *Su che canale è la partita?*); Fill the grid (11) the merged prepositions, singular and plural, *a* and *da* with going and coming back, countries, regions and islands, *da … a*, the article before a noun but not a pronoun, a clock time, and *da* or *per* with time.
 
+From v9.49 the conjunctions unit (u11) has 74 of them, beside 80 new items in its older types. Which ones work? suits it best (28): which words fit a gap where several do (*perché*, *poiché* and *visto che* after the main clause but not *siccome*; *finché*, *finché non* and *fino a quando non*; *purché*, *a patto che* and *a condizione che*; *così*, *tanto* and *talmente* but not *molto* or *troppo* before *che*), which sentences say one thing (*né … né* with and without *non*, *sia … sia* and *sia … che*, *benché sia* beside *anche se è*), *anche* as even, *magari* as maybe or a wish, and *per* or *perché* for a purpose, with one, two or three right; Put it in order (16) follows everyday exchanges whose lines hang on their conjunctions (*però* turning down a day, *quindi* drawing a conclusion, *anzi* changing your mind, *invece* setting one person against another, *infatti* confirming, *cioè* pinning down a date, *a meno che non* and *senza che*), five or six lines each; Where does it go? (15) places *però*, which can move, *invece* after the second subject, *anche* and *neanche* before the word they're about, *quindi*, *inoltre*, *anzi*, *altrimenti* and *eppure* at the start of their clause, the *che* Italian never drops, the *non* of *a meno che non* and *così* before an adverb; Ask the question (10) asks with *o* or *oppure* for a choice, *anche* in place, *sai se…?* for whether, and the questions *perché*, *appena*, *finché non* and *da quando* answer; Fill the grid (5) the same subject or a new one (*prima di uscire*, *prima che esca*), a noun, an infinitive or a clause, the indicative or the subjunctive conjunction, *anch'io* or *neanch'io*, and *sia … sia*, *né … né* and *o … o*. Its older types gained 24 sentences, 13 transforms (its first: join two sentences with *siccome* or *quindi*, *perché* to *siccome*, *anche se* to *benché* and back, *se non* to *a meno che non*, *prima di* to *prima che*), 14 spot the mistake (*è bello, ma*, *né fame o sete*, *troppo stanco che*, *come se sappia*, *dopo che sia arrivato*, *perché comprare*, and right ones such as *Neanche Giulia lo sa*, *Dopo che ho mangiato, esco* and *Mio fratello lavora, mentre io studio*), 9 endings, 10 replies, 5 sorts (*infatti* or *in realtà*, *siccome* or *perché*, *senza* or *senza che*, *tanto* agreeing) and 5 matches. No words or grammar questions were added, since those gave the unit's two commonest kinds. Typed recall, 30% of what the unit gave, is now 17%, and it gives 19 kinds of exercise, up from 13.
+
 Ideas for the other units:
 
 | Type | Fits |
@@ -205,9 +207,9 @@ Ideas for the other units:
 | grid (9.36) | u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u21 (the partitive), u22 (the compound passive) |
 | dialogue (9.36) | u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.48)
+## Measured mix (9.49)
 
-What `node tools/variety.js --markdown` printed for version 9.48: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.49: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -222,7 +224,7 @@ What `node tools/variety.js --markdown` printed for version 9.48: the app's own 
 | u08 Adverbs | 574 | 19 | `recall` 19% | `cloze` 10% |  |
 | u09 Questions | 484 | 20 | `recall` 15% | `cloze` 10% |  |
 | u10 Prepositions | 487 | 22 | `recall` 17% | `cloze` 9% |  |
-| u11 Conjunctions | 202 | 13 | `recall` 30% | `grammar` 11% |  |
+| u11 Conjunctions | 356 | 19 | `recall` 17% | `spot` 10% |  |
 | u12 The subjunctive (congiuntivo) | 272 | 15 | `recall` 16% | `cloze` 12% |  |
 | u20 The compound tenses | 213 | 15 | `conjugation` 13% | `grammar` 12% |  |
 | u13 Object pronouns, reflexives, ne & ci | 228 | 15 | `transform` 23% | `recall` 14% |  |
@@ -234,28 +236,28 @@ What `node tools/variety.js --markdown` printed for version 9.48: the app's own 
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (8701 items):
+Over all 22 units (8855 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
 | `recall` | 12% | 20 |
 | `cloze` | 9% | 22 |
 | `spot` | 9% | 22 |
-| `transform` | 9% | 21 |
+| `transform` | 9% | 22 |
 | `grammar` | 7% | 22 |
 | `endings` | 5% | 22 |
-| `multi` | 5% | 12 |
+| `multi` | 5% | 13 |
 | `translate` | 5% | 22 |
-| `conjugation` | 5% | 13 |
 | `reply` | 5% | 22 |
+| `conjugation` | 5% | 13 |
 | `listen` | 4% | 22 |
 | `bank` | 4% | 22 |
 | `sort` | 3% | 22 |
 | `match` | 3% | 22 |
-| `ask` | 3% | 11 |
-| `place` | 2% | 11 |
-| `dialogue` | 2% | 11 |
-| `grid` | 2% | 11 |
+| `ask` | 3% | 12 |
+| `place` | 3% | 12 |
+| `dialogue` | 2% | 12 |
+| `grid` | 2% | 12 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
 | `number` | 1% | 2 |
