@@ -200,20 +200,22 @@ From v9.50 the subjunctive unit (u12) has 102 of them, beside 105 new items in i
 
 From v9.51 the compound tenses unit (u20) has 69 of them, beside 74 new items in its older types. Which ones work? suits it best (27), since choosing a tense is the unit's point and Italian often has more than one right answer: *appena avremo finito* beside *appena finiamo* and *appena abbiamo finito*, *sarei dovuto partire* beside *avrei dovuto partire*, *ha detto che verrà*, *sarebbe venuto* or *veniva* for a day still to come, *avrà lasciato* beside *deve aver lasciato*, the report and the plain fact (*sarebbe entrato*, *è entrato*), and which forms are the *futuro anteriore* or the *trapassato*, with one, two or three right; Put it in order (13) follows stories that look back (a missed train, an old friend, a missed call), regrets and reproaches (late for dinner, a driving test, a missed party), guesses (where Marco is, lost glasses), reports of what someone said they would do, a burglary passed on as rumour and plans with a deadline, each line tied to the last by a tense; Ask the question (12) asks *C'eri mai stato prima?*, *Quando avrai finito?*, *Cosa avresti fatto?*, *Saresti venuta anche tu?*, *Avresti dovuto telefonare prima?*, *Dove sarà andato Luca?* and *Quanti anni avrà avuto il ladro?*; Where does it go? (10) places *appena*, *mai*, *sempre*, *anche* and *non* round the auxiliary and the pronouns *li*, *mi*, *ci* and *ne* before it, and *entro* before a deadline; Fill the grid (7) the participle after *lo*, *la*, *li*, *le*, essere or avere, *avremo* or *avremmo*, *dovrei* or *avrei dovuto*, and a report's tenses and time words (*sarebbe partito*, *il giorno dopo*). Its older types gained 27 sentences (the thin sections first: the forms of each tense, unconfirmed reports, a condition carried by a phrase), 12 transforms (a pronoun for the noun, *non … ancora*, report it, the reproach with *avresti dovuto*, essere with a modal, and two Correct the mistake), 12 spot the mistake (four right as they stand, such as *Appena ho finito, ti chiamo* and *Pensavo che avrebbe piovuto*), 8 endings, 7 replies, 4 sorts (*già* or *ancora*, *avremo* or *avremmo*, *sarei* or *avrei* with a modal, earlier or later than a past moment) and 4 matches. No words, verb tables or grammar questions were added, since those gave the unit's two commonest kinds. Conjugation, 13% of what the unit gave and its commonest kind, is now 8%; the commonest is now transform at 10%, and it gives 20 kinds of exercise, up from 15.
 
+From v9.52 the object pronouns unit (u13) has 92 of them, beside 91 new items in its older types. Which ones work? suits it best (36), since Italian often has two right places for a pronoun or two right pronouns: *voglio leggerlo* beside *lo voglio leggere*, *gli telefono* beside *telefono loro*, *le* or *a lei* with *piacere*, *ci siamo conosciuti* or *incontrati*, *lo* or *gli* by the verb (*aspettare*, *ringraziare*, *chiedere a*, *mandare a*), *ne* with a number and *lo* for a whole fact, with one, two or three right; Where does it go? (18) puts the pronoun in place: before the verb and the auxiliary (*Gli ho mandato un invito*, *Anna ci ha accompagnati a casa*), before a modal (*Non lo voglio vedere più*), *ne* with a quantity, *ci* for a place, *lo* after *essere*, *me* after a preposition and *gliela* and *me lo* together; Ask the question (13) asks *Me le presti?*, *Ti piace Roma?*, *Vi conoscete?*, *Chi te l'ha detto?*, *Ce l'hai il biglietto?*, *Quante ne vuoi?*, *Te ne vai già?* and the formal *La posso aiutare?*; Put it in order (13) follows everyday exchanges where *lo*, *ne*, *ci* and the combined pronouns point back to something said earlier (borrowing a book, lost keys, out of eggs, a summer in Sicily, at the market, too many suitcases); Fill the grid (12) the combined pronouns with *lo*, *la*, *li*, *le* and *ne*, pronouns on a *tu* command and a negative one, *ecco* with a pronoun, the participle after *lo*, *la*, *li* and *le*, *lo* or *gli*, *la* or *le*, *piace* or *piacciono*, stressed or unstressed, *tu* or *Lei*, and a reflexive verb after *dovere*. Its older types gained 37 sentences (the thin sections first: each other, *lo* for a whole idea, choosing the pronoun, agreement), 18 spot the mistake (five right as they stand, such as *Lo so che sei stanco* and *Ho visto lui, non lei*), 12 endings, 10 replies, 7 sorts (*lo* or *ne*, *me* or *mi*, reflexive or each other, *glielo* or *gliene*, the four forms of *piaciuto*) and 7 matches. No words, verb tables, transforms or grammar questions were added, since those gave the unit's two commonest kinds. Transform, 23% of what the unit gave and its commonest kind, is now 13%, and it gives 20 kinds of exercise, up from 15.
+
 Ideas for the other units:
 
 | Type | Fits |
 |---|---|
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
 | ask (9.36) | u14 (*tu* or *Lei*), u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*), u21 (*Quanto ne vuole?*) |
-| place (9.36) | u11 (*anche*, *neanche*), u13 (an object pronoun before the verb), u20 (*già*, *appena* in a compound tense) |
+| place (9.36) | u11 (*anche*, *neanche*), u20 (*già*, *appena* in a compound tense) |
 | multi (9.36) | u20 (the tenses that fit), u16 (*che* / *cui*), u18 (the registers that fit) |
-| grid (9.36) | u13 (combined pronouns), u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u21 (the partitive), u22 (the compound passive) |
-| dialogue (9.36) | u13 (*lo* and *ne* pointing back), u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
+| grid (9.36) | u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u21 (the partitive), u22 (the compound passive) |
+| dialogue (9.36) | u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.51)
+## Measured mix (9.52)
 
-What `node tools/variety.js --markdown` printed for version 9.51: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.52: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -231,7 +233,7 @@ What `node tools/variety.js --markdown` printed for version 9.51: the app's own 
 | u11 Conjunctions | 356 | 19 | `recall` 17% | `spot` 10% |  |
 | u12 The subjunctive (congiuntivo) | 479 | 20 | `cloze` 10% | `spot` 9% |  |
 | u20 The compound tenses | 356 | 20 | `transform` 10% | `cloze` 10% |  |
-| u13 Object pronouns, reflexives, ne & ci | 228 | 15 | `transform` 23% | `recall` 14% |  |
+| u13 Object pronouns, reflexives, ne & ci | 411 | 20 | `transform` 13% | `spot` 10% |  |
 | u21 Quantities and partitives | 229 | 19 | `recall` 21% | `cloze` 10% |  |
 | u14 Formal & informal: register and the imperative | 358 | 18 | `transform` 21% | `recall` 20% |  |
 | u15 Time: days, months, dates, clock, duration | 388 | 19 | `recall` 33% | `transform` 9% |  |
@@ -240,28 +242,28 @@ What `node tools/variety.js --markdown` printed for version 9.51: the app's own 
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (9205 items):
+Over all 22 units (9388 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
 | `recall` | 11% | 20 |
 | `cloze` | 9% | 22 |
 | `spot` | 9% | 22 |
-| `transform` | 9% | 22 |
+| `transform` | 8% | 22 |
 | `grammar` | 7% | 22 |
-| `multi` | 6% | 15 |
+| `multi` | 6% | 16 |
 | `endings` | 5% | 22 |
 | `translate` | 5% | 22 |
 | `reply` | 5% | 22 |
-| `conjugation` | 4% | 13 |
 | `listen` | 4% | 22 |
+| `conjugation` | 4% | 13 |
 | `bank` | 4% | 22 |
+| `ask` | 3% | 15 |
 | `sort` | 3% | 22 |
-| `ask` | 3% | 14 |
 | `match` | 3% | 22 |
-| `place` | 3% | 14 |
-| `dialogue` | 2% | 14 |
-| `grid` | 2% | 14 |
+| `place` | 3% | 15 |
+| `dialogue` | 2% | 15 |
+| `grid` | 2% | 15 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
 | `number` | 1% | 2 |
