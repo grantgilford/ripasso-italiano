@@ -7,6 +7,9 @@
           node tools/test-perf.js [path/to/index.html] --against path/to/other/index.html
           (--against: no budgets; both files timed on this computer, failing when a figure is over 40% slower than the
           other file's. GitHub runs it so, against main's index.html: see AGAINST below.)
+          node tools/test-perf.js --baseline
+          (--against the version BASELINE names, a tag: GitHub runs this too, so that many small slowdowns, each within
+          40% of the version before, are noticed together. See BASELINE below.)
 
   Opens the real app in Chromium (Playwright) at 390 × 844 with the CPU slowed 4× (the DevTools
   setting Emulation.setCPUThrottlingRate), saves about 6,600 progress records (spread over the
@@ -16,9 +19,11 @@
     - after the reload, the word lists the typo rule uses (knownWords), built in idle time: how long
       after Today they are ready, and the longest slice of that work (it must stay under 50 ms, so a
       tap is never kept waiting longer);
-    - buildContent(), a cold knownWords() (the word lists built all at once, as an answer that needs
-      them before they are ready does), and the counts Today, Units, Stats and You show, worked out
-      afresh (as after an answer or a sync);
+    - buildContent() with the packs unchanged, as when a backup is loaded (from 9.54 it then keeps the
+      course as it is), and with the course put together afresh, as when the app opens;
+    - a cold knownWords() (the word lists built all at once, as an answer that needs them before they
+      are ready does), and the counts Today, Units, Stats and You show, worked out afresh (as after an
+      answer or a sync);
     - drawing Today, Units, Stats, You, the Verb tenses unit's Lesson and Glossary, the Verbs
       reference and Vocab pack 1's glossary (1,000 cards), each until the layout is done, with the
       counts already worked out (a visit to a screen that is no longer the first since a change);
@@ -27,7 +32,7 @@
       the grid scrolls near its end, held to the 50 ms of a slice of idle work), and one keystroke in its filter;
     - typing "casa" into Look up, one keystroke at a time (c, ca, cas, casa), each until its results
       are drawn (leaving out the pause the app waits for typing to stop): "ca" is the first search
-      since buildContent, typed the moment Look up opens, so it includes building the search index;
+      (its index dropped beforehand), typed the moment Look up opens, so it includes building the search index;
       then "ca" again in Look up opened afresh, once the idle moment after opening has built it;
     - typing "andare" into the Verbs filter, and "casa" into the 1,000-card glossary's filter, each
       all at once;
@@ -52,7 +57,7 @@
   run's figures plus 25%, ready to paste.
 
   The figures depend on the computer, so this test is part of npm test but not of the GitHub
-  workflow (shared runners vary in speed). It also runs on an older index.html (9.2 or before, which
+  workflow (shared runners vary in speed; it compares two versions there instead). It also runs on an older index.html (9.2 or before, which
   had no idle work, no counts cache and no pause in typing), leaving out the figures it can't take,
   so the same table can show before and after. Changes nothing in index.html. Exits with code 1 if a
   figure is over budget or missing, or a script error occurs.
@@ -73,24 +78,25 @@ const { seedProgress } = require("./lib/seed");
    node tools/test-perf.js /tmp/old.html) to compare. */
 const BUDGETS = {
   "Reload to Today": 2027,
-  "Word lists ready, after Today": 6772,
+  "Word lists ready, after Today": 4942, // 9.54: was 6772 (see below)
   "Idle work: longest slice": 50,
-  "buildContent()": 283,
-  "knownWords(), cold": 2543,
-  "Counts, worked out": 93,
+  "buildContent()": 20, // 9.54: was 283; the course is now kept while the packs are the same
+  "The course put together afresh": 272, // 9.54: 9.53 took about 400
+  "knownWords(), cold": 1554, // 9.54: was 2543
+  "Counts, worked out": 40, // 9.54: was 93; they are now taken from the practice saved, not from every item (24 to 26 ms over four runs, with the computer quiet)
   "Draw Today": 18,
   "Draw Units": 38,
   "Draw Stats": 34,
   "Draw You": 26,
   "Draw Verb tenses lesson": 290,
-  "Draw Verb tenses glossary": 832,
+  "Draw Verb tenses glossary": 415, // 9.54: was 832
   "Draw Verbs reference": 365, // 9.32: was 544 (see below)
   "Draw a 1,000-card glossary": 739,
   "Open a verb in the Verbs reference": 105, // 9.32: was 165
   "Verbs filter: andare": 150, // 9.32: was 199
   "1,000-card glossary filter: casa": 107,
   "Look up: c": 3,
-  "Look up: ca": 1055,
+  "Look up: ca": 918, // 9.54: was 1055
   "Look up: cas": 78,
   "Look up: casa": 89,
   "Look up: ca, a moment after opening": 73,
@@ -99,7 +105,7 @@ const BUDGETS = {
   "buildSession review": 111,
   "buildSession flashcards": 76,
   "buildSession verbs": 54,
-  "buildSession wild": 81,
+  "buildSession wild": 42, // 9.54: was 81
   "buildSession hard": 28,
   "buildSession mistakes": 31,
   // the sync figures, set at 9.4 (dirty tracking and the record-by-record merge) in the same way; the push after an echo
@@ -127,6 +133,11 @@ const BUDGETS = {
   "Draw its answer panel: Verb in a sentence": 18,
   "Draw a session: Which tense fits?": 10,
   "Draw its answer panel: Which tense fits?": 15,
+  // 9.54: the course had grown by 3,085 items since 9.39 and several figures had crept up to their budgets or over. A glossary's
+  // rows are now laid out only when they come near the screen, the course is put together once and with less work for each
+  // item, and the text helpers it leans on are quicker. The budgets above marked 9.54 are the slowest of four or five runs
+  // plus 25%, as before, but for the counts, with a little more room; the reload, more than half of which is the browser reading the page itself, varied too much between
+  // runs to lower (1,574 to 2,010 ms, where 9.53 took 2,263 beside the first of them)
   // 9.26: saved data moved to IndexedDB behind Store. Saving progress now writes only the parts that changed, so a merge
   // from the cloud, which ends by saving, is quicker: "adoptRemote" took 75–112 ms over six runs where 9.25 took 139 on
   // the same computer, and its budget was lowered to the slowest of them plus 25% ("Snapshot: another device's changes"
@@ -159,12 +170,19 @@ const args = process.argv.slice(2);
 const HEADED = args.includes("--headed");
 const NEW_BUDGETS = args.includes("--new-budgets");
 const valued = (name) => args.includes(name) ? args[args.indexOf(name) + 1] : null;
-const AGAINST = valued("--against"), JSON_OUT = valued("--json");
+/* The version --baseline compares with. The course grows by some hundreds of items a version, and what is worked out for
+   every item grows with it: from 9.39 to 9.53 the app opened about a quarter slower and the Verb tenses glossary took nearly
+   twice as long, though no version was 40% slower than the one before. When a figure fails here, look first for work that
+   is done for every item and needn't be (9.54 did). Name a later version only when the app has been made quicker, so that
+   the gain is kept, or when nothing more can sensibly be done, and say why beside it. */
+const BASELINE = "v9.54"; // the first version after that work
+const AGAINST = args.includes("--baseline") ? baselineFile() : valued("--against"), JSON_OUT = valued("--json");
 const file = path.resolve(args.find((a, i) => !a.startsWith("--") && !["--against", "--json"].includes(args[i - 1])) || path.join(__dirname, "..", "index.html"));
 /* --against other.html (from 9.27; how GitHub runs it): the fixed budgets mean nothing on a computer of another speed, so
    both files are timed here, turn and turn about (the other, this one, the other, this one), each figure's quicker turn
    is taken, and the test fails when a figure of this file is more than 40% slower than the other's and at least 3 ms
-   slower (figures of a millisecond or two differ by more than 40% from one run to the next). */
+   slower (figures of a millisecond or two differ by more than 40% from one run to the next). When one is, each file is
+   timed once more before it counts (from 9.54). */
 const SLOWER = 1.4, AT_LEAST_MS = 3;
 const CPU_SLOWDOWN = 4, RUNS = 7, RELOADS = 3;
 const ready = "typeof content !== 'undefined' && content && typeof S !== 'undefined' && S.screen === 'home'";
@@ -215,6 +233,7 @@ async function measure(runs) {
 
   for (let r = 0; r < runs; r++) {
     add("buildContent()", time(() => buildContent()));
+    if (typeof warmSearch === "function") SEARCH = null; // from 9.54 it is kept while the packs are the same; here the first search is to build it, below
     KNOWN_WORDS = null; add("knownWords(), cold", time(() => knownWords()));
     if (typeof counts === "function") { COUNTS = null; add("Counts, worked out", time(() => counts())); }
     for (const [name, set] of screens) { draw({ screen: "home" }); add(name, draw(set)); }
@@ -351,6 +370,12 @@ if (AGAINST) compare(); else (async () => {
       return { "Save an answer": save, "Save an answer: in the storage": landed, "Put away: everything compared": away };
     }, RUNS));
 
+    Object.assign(times, await page.evaluate(async (runs) => { // the course put together from its packs, as when the app opens (each build drops the idle work the one before began)
+      const built = [];
+      for (let i = 0; i < runs; i++) { BUILT_FROM = null; const t0 = performance.now(); buildContent(); built.push(performance.now() - t0); await new Promise(r => setTimeout(r, 50)); }
+      return { "The course put together afresh": built };
+    }, RUNS));
+
     console.log(`Speed test for ${path.relative(process.cwd(), file) || file} (version ${version}): CPU slowed ${CPU_SLOWDOWN}×, 390 × 844, ${records.toLocaleString("en-GB")} progress records and 45 days of log`);
     console.log(`Each figure is the median of ${RUNS} runs (${RELOADS} for the reload and the idle work), in milliseconds.\n`);
     const names = [...new Set([...Object.keys(BUDGETS), ...Object.keys(times)])];
@@ -382,6 +407,16 @@ if (AGAINST) compare(); else (async () => {
   process.exit(over ? 1 : 0);
 })();
 
+function baselineFile() { // BASELINE's index.html, in a file of its own
+  const fs = require("fs"), os = require("os"), { spawnSync } = require("child_process");
+  const r = spawnSync("git", ["show", BASELINE + ":index.html"], { cwd: path.join(__dirname, ".."), encoding: "utf8", maxBuffer: 1e9 });
+  if (r.status !== 0) { console.log(`The tag ${BASELINE} isn't here, so there is nothing to compare with (git fetch origin tag ${BASELINE}, once that version has been merged).`); process.exit(0); }
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ripasso-baseline-")), BASELINE + ".html");
+  fs.writeFileSync(f, r.stdout);
+  process.on("exit", () => fs.rmSync(path.dirname(f), { recursive: true, force: true }));
+  return f;
+}
+
 function compare() {
   const fs = require("fs"), os = require("os"), { spawnSync } = require("child_process");
   const other = path.resolve(AGAINST), dir = fs.mkdtempSync(path.join(os.tmpdir(), "ripasso-perf-"));
@@ -392,19 +427,25 @@ function compare() {
     return JSON.parse(fs.readFileSync(out, "utf8"));
   };
   const runs = { other: [], this: [] };
-  for (let k = 0; k < 2; k++) { runs.other.push(turn(other, "other" + k)); runs.this.push(turn(file, "this" + k)); }
-  fs.rmSync(dir, { recursive: true, force: true });
+  const both = (k) => { runs.other.push(turn(other, "other" + k)); runs.this.push(turn(file, "this" + k)); };
+  both(0); both(1);
   const best = (rs, name) => Math.min(...rs.map(r => r.figures[name]).filter(x => x != null));
+  const slower = (name) => {
+    const a = best(runs.other, name), b = best(runs.this, name);
+    return Number.isFinite(a) && (name !== "Idle work: longest slice" ? b > a * SLOWER && b - a >= AT_LEAST_MS : b > Math.max(50, a * SLOWER)); // a slice of idle work is a limit: over 50 ms, and slower than the other
+  };
+  if (Object.keys(runs.this[0].figures).some(slower)) both(2); // a third turn each before anything fails: a busy moment can spoil two
+  fs.rmSync(dir, { recursive: true, force: true });
   const names = Object.keys(runs.this[0].figures), w = Math.max(...names.map(n => n.length)) + 2;
   console.log(`Speed test, this file (version ${runs.this[0].version}) against ${path.relative(process.cwd(), other) || other} (version ${runs.other[0].version}) on this computer:`);
-  console.log(`each timed twice, turn and turn about; the quicker of each figure's two medians, in milliseconds. A figure fails when it is over ${Math.round((SLOWER - 1) * 100)}% and ${AT_LEAST_MS} ms slower.\n`);
+  console.log(`each timed ${runs.this.length === 2 ? "twice" : "three times"}, turn and turn about; the quickest of each figure's medians, in milliseconds. A figure fails when it is over ${Math.round((SLOWER - 1) * 100)}% and ${AT_LEAST_MS} ms slower.\n`);
   console.log("  " + "".padEnd(w) + "other".padStart(8) + "this".padStart(8) + "change".padStart(9));
   let over = 0, shared = 0;
   for (const name of names) {
     const a = best(runs.other, name), b = best(runs.this, name);
     if (!Number.isFinite(a)) { console.log(`  ${name.padEnd(w)}${"—".padStart(8)}${fmt(b).padStart(8)}${"".padStart(9)}   new`); continue; }
     shared++;
-    const bad = name !== "Idle work: longest slice" ? b > a * SLOWER && b - a >= AT_LEAST_MS : b > Math.max(50, a * SLOWER); // a slice of idle work is a limit: over 50 ms, and slower than the other
+    const bad = slower(name);
     if (bad) over++;
     console.log(`  ${name.padEnd(w)}${fmt(a).padStart(8)}${fmt(b).padStart(8)}${((b >= a ? "+" : "") + Math.round(100 * (b - a) / a) + "%").padStart(9)}   ${bad ? "SLOWER" : "ok"}`);
   }

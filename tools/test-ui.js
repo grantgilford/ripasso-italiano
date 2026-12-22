@@ -668,6 +668,19 @@ async function tour(page, label, opts = {}) {
   await tap(page, '[data-reftab="glossary"]');
   check(L("the Glossary tab shows the filter and the unit's items"), await page.$("#refFilter") && await page.$(".gloss"));
   await layout(page, L("Glossary"), opts);
+  // the place in a long glossary (from 9.54, when its rows out of sight have only about their height): the row at the top of the screen stays there
+  await page.evaluate(async () => { // down to the 200th row a few at a time, as a finger would, so the rows passed have been laid out
+    const all = document.querySelectorAll(".gitem"), drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (let i = 0; i <= 200; i += 4) { all[i].scrollIntoView(); await drawn(); }
+  }); await settle(page);
+  const place = () => page.evaluate(() => Math.round(10 * document.querySelectorAll(".gitem")[200].getBoundingClientRect().top) / 10);
+  const at = await place(), near = (top) => Math.abs(top - at) <= 3;
+  await page.evaluate("render()"); await settle(page);
+  const redrawn = await place();
+  check(L("a glossary drawn again stays at the same row"), Math.abs(at) < 60 && near(redrawn), `its top at ${at} px, then ${redrawn}`);
+  await tap(page, '.tab[data-go="home"]'); await tap(page, '.tab[data-go="units"]'); await tap(page, '.ucard [data-ref="u05"]'); await tap(page, '[data-reftab="glossary"]'); await settle(page);
+  const back = await place();
+  check(L("…and on coming back to it from Today"), near(back), `its top at ${at} px, then ${back}`);
   await tap(page, '.hdr .back[data-go="units"]');
   check(L("the back arrow returns to Units"), (await screen(page)) === "units");
   await tap(page, '.ulist [data-upick="u02"]');
