@@ -5,15 +5,15 @@
   "test-course.js": 252,
   "test-install.js": 68,
   "test-items.js --sample": 8,
-  "test-perf.js": 49,
+  "test-perf.js": 50,
   "test-progress.js": 124,
   "test-reports.js": 40,
   "test-rules.js": 1584,
   "test-rules.js --no-browser": 1572,
   "test-sessions.js": 121,
-  "test-speedups.js": 66,
+  "test-speedups.js": 77,
   "test-storage.js": 146,
   "test-storage.js --require-old": 146,
-  "test-ui.js": 2312,
+  "test-ui.js": 2322,
   "test-verbs.js": 33
 }

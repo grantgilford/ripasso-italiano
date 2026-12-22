@@ -4,8 +4,10 @@
 # failed: open the job to see which check and why; its whole output is also attached to the run (test-output).
 #
 # Each job runs its suite through the runner (tools/run-tests.js), which also fails a suite that passes with fewer checks
-# than tools/check-counts.json records. The speed job times main's index.html and this one on the same computer and
+# than tools/check-counts.json records. The first speed job times main's index.html and this one on the same computer and
 # fails when a figure is over 40% slower (the fixed budgets in tools/test-perf.js are for npm test on your own computer).
+# The second does the same against an older version, the one BASELINE in tools/test-perf.js names, so that the app can't
+# grow slow little by little, each version within 40% of the one before.
 name: Checks
 
 on:
@@ -99,6 +101,7 @@ jobs:
           git show FETCH_HEAD:index.html > "$RUNNER_TEMP/before.html"
 
       - name: Speed test (tools/test-perf.js --against)
+        shell: bash # with pipefail, so the test's failure is the step's; without it, as until 9.54, tee's success hid it
         run: |
           mkdir -p test-output
           node tools/test-perf.js --against "$RUNNER_TEMP/before.html" 2>&1 | tee test-output/test-perf.log
@@ -108,5 +111,42 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: output-test-perf
+          path: test-output/
+          retention-days: 14
+
+  speed-baseline:
+    name: Speed (against an older version, on the same computer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Playwright with Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # The tag is there once that version has been merged (release.yml adds it); until then the test says so and passes.
+      - name: Fetch the version to compare with
+        run: |
+          tag=$(sed -n 's/^const BASELINE = "\(v[0-9.]*\)".*/\1/p' tools/test-perf.js)
+          git fetch --depth 1 origin tag "$tag" || echo "No tag $tag yet."
+
+      - name: Speed test (tools/test-perf.js --baseline)
+        shell: bash # with pipefail, as above
+        run: |
+          mkdir -p test-output
+          node tools/test-perf.js --baseline 2>&1 | tee test-output/test-perf-baseline.log
+
+      - name: Keep the output
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: output-test-perf-baseline
           path: test-output/
           retention-days: 14

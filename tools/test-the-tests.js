@@ -152,6 +152,18 @@ const FAULTS = [
   { id: "ref-az-unsorted", what: "the Verbs reference's A–Z leaves the verbs in course order (9.32)",
     find: `if (how === "az") return list.slice().sort((a, b) => a.it.localeCompare(b.it, "it"));`, put: `if (how === "az") return list.slice();`,
     suite: "test-speedups.js", expect: "four orders" },
+  { id: "copies-miscounted", what: "an exercise a unit has twice counts once among those started and learned (9.54)",
+    find: `if (s) s.units.set(it.unit, (s.units.get(it.unit) || 0) + 1);`, put: `if (s) s.units.set(it.unit, 1);`,
+    suite: "test-speedups.js", expect: "an exercise it holds twice as two items" },
+  { id: "plain-text-loses-an-accent", what: "the quick way through normalize takes ù for punctuation: più becomes pi (9.54)",
+    find: `.replace(/[^a-z0-9àâçèéêëìíîïòóôùúûü']+/g, " ")`, put: `.replace(/[^a-z0-9àâçèéêëìíîïòóôúûü']+/g, " ")`,
+    suite: "test-speedups.js", expect: "normalize gives what 9.53's did" },
+  { id: "glossary-all-laid-out", what: "every row of a glossary is laid out as it opens, however far down (9.54)",
+    find: `.gitem { margin: 0 -16px; padding: 10px 16px; content-visibility: auto;`, put: `.gitem { margin: 0 -16px; padding: 10px 16px;`,
+    suite: "test-speedups.js", expect: "only the rows of a glossary near the screen are laid out" },
+  { id: "glossary-place-lost", what: "a glossary drawn again keeps only its scroll position, which is another row by then (9.54)",
+    find: `else backToRow(row);`, put: `else backToRow(null);`,
+    suite: "test-ui.js", args: ["--only", "tour"], expect: "a glossary drawn again stays at the same row" },
   // ---- sessions (test-sessions.js)
   { id: "same-kind-three-in-a-row", what: "a session lets the same kind of exercise come three times running", // in noTriples, which has the last word: planSession's own hint against a run is a refinement the rule doesn't depend on
     find: `const r = k === a ? run + 1 : 1; if (r > 2) return false;`, put: `const r = k === a ? run + 1 : 1; if (r > 3) return false;`,

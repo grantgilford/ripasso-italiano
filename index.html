@@ -762,8 +762,9 @@ th { color: var(--muted); font-size: 13px; font-weight: 600; vertical-align: bot
 .gloss .gf { color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.35; }
 .gloss .pos { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.35; }
 .gcard { padding: 8px 16px; }
-.gitem { padding: 10px 0; }
-.gitem + .gitem { border-top: 1px solid var(--line); }
+.gitem { margin: 0 -16px; padding: 10px 16px; content-visibility: auto; contain-intrinsic-size: auto calc(var(--h, 170px) - 20px); } /* from 9.54, as .vref: a row out of sight is laid out only when it comes near, so a glossary opens as quickly however many items its unit has. What it holds is cut off at its edges, which are therefore the card's; --h is about how tall it is (rowTall) */
+.gitem + .gitem { background: linear-gradient(var(--line), var(--line)) 16px 0 / calc(100% - 32px) 1px no-repeat; padding-top: 11px; } /* the line between rows, as wide as the text */
+.gitem .say:focus-visible { outline-offset: -2px; }
 .conj { display: flex; align-items: flex-start; gap: 6px; }
 .conj > .conjtable { flex: 1; min-width: 0; }
 .conj > .say { margin: -6px -10px 0 0; }
@@ -22847,15 +22848,16 @@ const INDEF_ARTS = ["un", "uno", "una", "un'"];
 
 const now = () => Date.now();
 const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => escapes[c]);
 const arr = (x) => Array.isArray(x) ? x : (x == null ? [] : [x]);
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const canon = (o) => JSON.stringify(o, (k, v) => (v && typeof v === "object" && !Array.isArray(v)) ? Object.keys(v).sort().reduce((acc, key) => (acc[key] = v[key], acc), {}) : v);
 // Work done a slice at a time while the phone is idle, so no task holds up a tap for long. A job is a generator that yields
 // between small steps; a slice stops after 25 ms (sooner if the browser has less idle time to give), and whatever needs
-// the result before the job is done finishes it there and then. (A job lists the items with Object.keys, which is quick,
-// rather than Object.values, which takes as long as a whole slice on a phone.)
+// the result before the job is done finishes it there and then. (A job goes through content.list; Object.values(content.items)
+// takes as long as a whole slice on a phone.)
 const onIdle = (fn) => window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 30);
 function idleJob(steps, done) {
   const job = { running: true };
@@ -22945,39 +22947,57 @@ function saveProgress(touch = true) {
 }
 
 /* ---------- content merge ---------- */
-let BUILT_FROM = null; // the packs the content was last built from: built again from the same ones, it is the same content
+/* The course as the app uses it, put together from the packs: its units in order (units, unitById), every item by id (items)
+   and in one list, in course order (list: going through it is far quicker than Object.values(items)), each unit's items
+   (byUnit), and which copies of an exercise share a record (canon). It depends on the packs alone, so while they are the
+   same it is kept as it is, with everything taken from it, and only progress is looked at again (from 9.54: until then
+   each backup loaded, reset or list of packs from the cloud put the whole course together again). It is made as the app
+   opens, so a step added here is paid at every start, for every item in the course. */
+let BUILT_FROM = null; // the packs content was put together from
 function buildContent() { // returns true if it changed progress (records moved to the id that holds them, or a new current unit)
-  const units = {}, items = {};
   const all = BUILTIN_PACKS.concat(Object.values(packs).sort((a, b) => (a.importedAt || 0) - (b.importedAt || 0)));
   const same = !!BUILT_FROM && BUILT_FROM.length === all.length && all.every((p, i) => p === BUILT_FROM[i]); // a pack is replaced, never changed in place
-  BUILT_FROM = all;
-  for (const p of all) {
-    for (const u of (p.units || [])) units[u.id] = Object.assign({}, u, { pack: p.pack });
-    for (const it of (p.items || [])) items[it.id] = Object.assign({}, it, { pack: p.pack });
-  }
-  const unitList = Object.values(units).sort((a, b) => (a.order || 0) - (b.order || 0) || a.id.localeCompare(b.id));
-  const byUnit = {};
-  for (const it of Object.values(items)) { (byUnit[it.unit] = byUnit[it.unit] || []).push(it); }
-  content = { units: unitList, unitById: units, items, byUnit, canon: {} };
-  Object.defineProperty(content, "glossIndex", { enumerable: true, get: glossIndex }); // built in idle time, or when first read
-  if (SEARCH && SEARCH.job) SEARCH.job.cancel();
-  SEARCH = null; COUNTS = null;
-  if (!same) { // word lists and indexes taken from the content: rebuilt in idle time, or on first use if that comes sooner
-    for (const job of [wordsJob, glossJob, sectionsJob, nearJob, answersJob]) if (job) job.cancel();
+  if (!same) {
+    BUILT_FROM = all;
+    mergePacks(all);
+    // the word lists and indexes taken from the content: rebuilt in idle time, or on first use if that comes sooner
+    for (const job of [wordsJob, glossJob, sectionsJob, nearJob, answersJob, SEARCH && SEARCH.job]) if (job) job.cancel();
     KNOWN_WORDS = null; wordsJob = null; GLOSS = null; glossJob = null; TU_FORMS = null; COUNT_PLAN = null; SECTIONS = null; sectionsJob = null;
-    NEAR = null; nearJob = null; ANSWERS = null; answersJob = null; CONTEXT = null; VS_INDEX = null;
+    NEAR = null; nearJob = null; ANSWERS = null; answersJob = null; CONTEXT = null; VS_INDEX = null; SEARCH = null;
     warmKnownWords(); warmGloss(); warmSections(); warmNear(); warmAnswers();
   }
-  const firstByKey = {};
-  for (const p of all) for (const it of (p.items || [])) {
-    const cur = items[it.id]; if (!cur || firstByKey[it.id + "\u0000seen"]) continue;
-    firstByKey[it.id + "\u0000seen"] = 1;
-    const k = sameItemKey(cur); if (!k) continue;
-    if (firstByKey[k] && firstByKey[k] !== cur.id) content.canon[cur.id] = firstByKey[k]; else firstByKey[k] = cur.id;
-  }
+  COUNTS = null;
   const moved = canonicalizeProgress(), was = progress.currentUnit;
   fixCurrentUnit();
   return moved || progress.currentUnit !== was;
+}
+function mergePacks(all) { // a unit or an item of a later pack takes the place of an earlier one with its id
+  const unitById = {}, items = {}, byUnit = {}, canon = {};
+  let list = [], replaced = false;
+  for (const p of all) {
+    for (const u of (p.units || [])) unitById[u.id] = Object.assign({}, u, { pack: p.pack });
+    for (const x of (p.items || [])) {
+      const it = { ...x, pack: p.pack };
+      if (items[it.id]) replaced = true;
+      items[it.id] = it; list.push(it);
+    }
+  }
+  if (replaced) list = Object.values(items);
+  let unit = null, own = null;
+  for (const it of list) {
+    if (!own || it.unit !== unit) { unit = it.unit; own = byUnit[unit] || (byUnit[unit] = []); } // a unit's items stand together
+    own.push(it);
+  }
+  const units = Object.values(unitById).sort((a, b) => (a.order || 0) - (b.order || 0) || a.id.localeCompare(b.id));
+  content = { units, unitById, items, byUnit, canon };
+  Object.defineProperty(content, "list", { value: list });
+  Object.defineProperty(content, "glossIndex", { enumerable: true, get: glossIndex }); // built in idle time, or when first read
+  const first = new Map(); // the first item of each exercise, whose record its copies in other units share
+  for (const it of list) {
+    const k = sameItemKey(it); if (!k) continue;
+    const id = first.get(k);
+    if (id === undefined) first.set(k, it.id); else canon[it.id] = id;
+  }
 }
 function fixCurrentUnit() { // the current unit is a unit of the course (not a vocab pack or the Verbs section): the first one if not
   const u = content.unitById[progress.currentUnit];
@@ -22988,9 +23008,8 @@ let GLOSS = null, glossJob = null;
 function warmGloss() { if (!GLOSS && !glossJob) glossJob = idleJob(glossSteps(), (g) => { GLOSS = g; glossJob = null; }); }
 function glossIndex() { if (!GLOSS) { warmGloss(); glossJob.finish(); } return GLOSS; }
 function* glossSteps() {
-  const index = {}, { items, unitById } = content;
-  for (const id of Object.keys(items)) {
-    const it = items[id];
+  const index = {}, { list, unitById } = content;
+  for (const it of list) {
     if (it.type !== "vocab") continue;
     const scope = unitById[it.unit] && unitById[it.unit].mode === "flashcards" ? "fc" : "gr";
     for (const e of arr(it.en)) { const g = scope + "|" + normEn(e); (index[g] = index[g] || []).push(it); }
@@ -23249,7 +23268,7 @@ function today() { const k = dayKey(now()); markDay(k); return progress.days[k] 
 function newLeftToday() { return Math.max(0, (progress.settings.newPerDay || 10) - (today().new || 0)); }
 function isDue(id, t = now()) { const r = rec(id); return r.box >= 1 && r.due <= t; }
 function dueIds(unitId) {
-  const ids = unitId ? (content.byUnit[unitId] || []).map(i => i.id) : Object.keys(content.items).filter(id => !isSideUnit(content.items[id].unit));
+  const ids = unitId ? (content.byUnit[unitId] || []).map(i => i.id) : content.list.filter(i => !isSideUnit(i.unit)).map(i => i.id);
   return uniqueByPid(ids.filter(id => isDue(id))).sort((a, b) => rec(a).due - rec(b).due);
 }
 function flashDueIds() {
@@ -23267,28 +23286,33 @@ function newIds(unitId) {
    (tools/test-speedups.js checks it): per unit, its items, learned (box 5+), started, % learned, due (dueIds) and new
    (newIds); the Review, Verbs, Flashcards and Mistakes tiles; and the figures on Units, Stats and You, with (from 9.5) the
    tricky items and the 7-day forecast on Stats.
-   Items that are the same exercise share one record (pid), and dueIds and newIds count each record once, so what the
-   counts need from the content is worked out once (countPlan): each unit's records, with how many of its items use
-   each one, the records Review and the course take in, and for each verb tense the record that unlocks it. */
+   Items that are the same exercise share one record (pid), and dueIds and newIds count each record once. What the counts
+   need from the content is worked out once (countPlan): how many items and records each unit has, where each shared record
+   is used, and for each verb tense the record that unlocks it. The rest is counted from the records there are (from 9.54;
+   until then every item was looked at, practised or not), so it takes as long as there is practice saved, not course. */
 let COUNTS = null, COUNT_PLAN = null;
 const unitCounts = (unitId) => counts().unit[unitId] || { total: 0, learned: 0, started: 0, pct: 0, due: 0, fresh: 0 };
 function countPlan() { // kept while the content is the same (buildContent drops it otherwise)
   if (COUNT_PLAN) return COUNT_PLAN;
-  const units = {}, review = new Set(), course = new Map(), every = new Set(), verbs = [], builtin = new Set(BUILTIN_PACKS.map(p => p.pack));
-  for (const id of Object.keys(content.items)) {
-    const it = content.items[id], p = pid(id), u = units[it.unit] || (units[it.unit] = new Map());
-    u.set(p, (u.get(p) || 0) + 1);
-    if (!isSideUnit(it.unit)) review.add(p);
-    if (builtin.has(it.pack)) course.set(p, (course.get(p) || 0) + 1);
+  const units = {}, verbs = [], builtin = new Set(BUILTIN_PACKS.map(p => p.pack));
+  // The records more than one item may use, those that copies and removed ids point to: how many items of each unit use each, and how
+  // many of the course's own. Any other record is one item's, under that item's id.
+  const shared = new Map(Object.values(content.canon).concat(Object.values(ID_ALIASES)).map(p => [p, { units: new Map(), course: 0 }]));
+  let course = 0, items = 0;
+  for (const it of content.list) {
+    const s = shared.get(pid(it.id)), u = units[it.unit] || (units[it.unit] = { total: 0, records: 0, side: isSideUnit(it.unit), flash: isFlashUnit(it.unit) });
+    u.total++;
+    if (!s || !s.units.has(it.unit)) u.records++;
+    if (!s || !s.units.size) items++;
+    if (s) s.units.set(it.unit, (s.units.get(it.unit) || 0) + 1);
+    if (builtin.has(it.pack)) { course++; if (s) s.course++; }
     if (it.unit === "vb") { // as vgUnlocked: the nearest earlier tense the verb has
       let before = null;
       for (let k = it.step - 1; k >= 0; k--) if (content.items[vgId(it.it, VG_TENSES[k])]) { before = pid(vgId(it.it, VG_TENSES[k])); break; }
-      verbs.push({ p, verb: it.it, before, tense: it.tense, fam: it.fam, step: it.step });
+      verbs.push({ p: pid(it.id), verb: it.it, before, tense: it.tense, fam: it.fam, step: it.step });
     }
-    every.add(p);
   }
-  const list = (m) => ({ ids: [...m.keys()], n: [...m.values()] });
-  return COUNT_PLAN = { units: Object.fromEntries(Object.entries(units).map(([u, m]) => [u, list(m)])), review: [...review], course: list(course), items: every.size, verbs };
+  return COUNT_PLAN = { units, shared, builtin, course, items, verbs };
 }
 function counts() {
   const t = now(), day = dayKey(t);
@@ -23297,19 +23321,45 @@ function counts() {
   let until = Infinity;
   const soon = (x) => { if (x > t && x < until) until = x; }; // a moment when a count changes
   const unit = {};
-  for (const [u, { ids, n }] of Object.entries(plan.units)) {
-    const c = unit[u] = { total: 0, learned: 0, started: 0, pct: 0, due: 0, fresh: 0 };
-    for (let k = 0; k < ids.length; k++) {
-      const r = recs[ids[k]] || none, m = n[k];
-      c.total += m;
-      if (r.box >= 5) c.learned += m;
-      if (r.box >= 1) { c.started += m; if (r.due <= t) c.due++; else soon(r.due); }
-      if (r.box === 0) c.fresh++;
+  for (const u of Object.keys(plan.units)) unit[u] = { total: plan.units[u].total, learned: 0, started: 0, pct: 0, due: 0, fresh: plan.units[u].records }; // each record is new until one below says otherwise
+  // the forecast on Stats: for each of the next 7 days, tomorrow first, the records that fall due that day, counted as dueIds
+  // counts them (Review's grammar records, each vocab pack's, the Verbs section's); it changes only with progress or the day
+  const d0 = new Date(t), edges = Array.from({ length: 8 }, (_, k) => new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1 + k).getTime());
+  soon(edges[0]); // the new day is a moment of change too, so until never runs past midnight
+  const forecast = edges.slice(0, 7).map(e => ({ day: dayKey(e), at: e, grammar: 0, cards: 0, verbs: 0 }));
+  let due = 0, courseLearned = 0;
+  const inUnit = (u, n, r, falls) => { // a started record that n items of unit u use
+    const c = unit[u];
+    c.fresh--; c.started += n; if (r.box >= 5) c.learned += n;
+    if (r.due <= t) c.due++; else soon(r.due);
+    if (falls && plan.units[u].flash) falls.cards++;
+    if (falls && u === "vb") falls.verbs++;
+  };
+  let learned = 0, started = 0, dueToday = 0, dueWeek = 0, mistakes = 0, anyLapses = false;
+  const lapsed = [], tricky = [];
+  for (const id of Object.keys(recs)) {
+    const own = recs[id], it = content.items[id], main = pid(id) === id, s = main ? plan.shared.get(id) : null;
+    if (main && own.box >= 1 && (s ? s.units.size : it)) { // for the units, Review, the course and the forecast: a started record that items use
+      let falls = null; // the day of the forecast it falls due on
+      if (own.due >= edges[0] && own.due < edges[7]) { let k = 0; while (own.due >= edges[k + 1]) k++; falls = forecast[k]; }
+      if (s) s.units.forEach((n, u) => inUnit(u, n, own, falls)); else inUnit(it.unit, 1, own, falls);
+      if (s ? [...s.units.keys()].some(u => !plan.units[u].side) : !plan.units[it.unit].side) { if (own.due <= t) due++; if (falls) falls.grammar++; } // one of Review's
+      if (own.box >= 5) courseLearned += s ? s.course : plan.builtin.has(it.pack) ? 1 : 0;
     }
-    c.pct = c.total ? Math.round(100 * c.learned / c.total) : 0;
+    if (!it) continue; // the rest, for Stats and You, is of the records of items in the content, as rec(id) sees them
+    const r = main ? own : rec(id);
+    if (r.box >= 5) learned++;
+    if (r.box >= 1) {
+      started++;
+      if (r.due <= t + 864e5) dueToday++; else soon(r.due - 864e5);
+      if (r.due <= t + 7 * 864e5) dueWeek++; else soon(r.due - 7 * 864e5);
+    }
+    if (r.lapses > 0) lapsed.push([id, r.lapses]);
+    if (r.lapses >= TRICKY_LAPSES && isTricky(id)) tricky.push([id, r.lapses, r.box]);
+    if (own.lastWrong && isRecentMistake(id, t)) { mistakes++; soon(own.lastWrong + 7 * 864e5 + 1); }
+    if (own.lapses >= 1) anyLapses = true;
   }
-  let course = 0, courseLearned = 0;
-  plan.course.ids.forEach((p, k) => { course += plan.course.n[k]; if ((recs[p] || none).box >= 5) courseLearned += plan.course.n[k]; });
+  for (const c of Object.values(unit)) c.pct = c.total ? Math.round(100 * c.learned / c.total) : 0;
   const unlockBox = progress.settings.verbUnlockBox || 5, cap = vgCap(), verbsStarted = new Set();
   let verbsNew = 0;
   const byTense = {}, byFam = {}; // for the focus sessions (from 9.31): per tense and per family, the verb tenses started and those that can open now; from 9.32 also all of them, those learned and those due, for the Verb map
@@ -23320,31 +23370,8 @@ function counts() {
     tally(byTense, v.tense, b, open, due); tally(byFam, v.fam, b, open, due);
   }
   const vb = unit.vb || { learned: 0, total: 0, due: 0 }, flash = flashUnits().map(u => unit[u.id] || { due: 0, fresh: 0 });
-  let learned = 0, started = 0, dueToday = 0, dueWeek = 0, mistakes = 0, anyLapses = false;
-  const lapsed = [], tricky = [];
-  for (const id of Object.keys(recs)) { // the records Stats and You count (those of items in the content), as rec(id) sees them
-    if (!content.items[id]) continue;
-    const r = rec(id);
-    if (r.box >= 5) learned++;
-    if (r.box >= 1) {
-      started++;
-      if (r.due <= t + 864e5) dueToday++; else soon(r.due - 864e5);
-      if (r.due <= t + 7 * 864e5) dueWeek++; else soon(r.due - 7 * 864e5);
-    }
-    if (r.lapses > 0) lapsed.push([id, r.lapses]);
-    if (r.lapses >= TRICKY_LAPSES && isTricky(id)) tricky.push([id, r.lapses, r.box]);
-    if (isRecentMistake(id, t)) { mistakes++; soon(recs[id].lastWrong + 7 * 864e5 + 1); }
-    if (recs[id].lapses >= 1) anyLapses = true;
-  }
-  // the forecast on Stats: for each of the next 7 days, tomorrow first, the records that fall due that day, counted as dueIds
-  // counts them (Review's grammar records, each vocab pack's, the Verbs section's); it changes only with progress or the day
-  const d0 = new Date(t), edges = Array.from({ length: 8 }, (_, k) => new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1 + k).getTime());
-  soon(edges[0]); // the new day is a moment of change too, so until never runs past midnight
-  const forecast = edges.slice(0, 7).map(e => ({ day: dayKey(e), at: e, grammar: 0, cards: 0, verbs: 0 }));
-  const falls = (ps, field) => { for (const p of ps) { const r = recs[p]; if (!r || r.box < 1 || r.due < edges[0] || r.due >= edges[7]) continue; let k = 0; while (r.due >= edges[k + 1]) k++; forecast[k][field]++; } };
-  falls(plan.review, "grammar"); flashUnits().forEach(u => falls((plan.units[u.id] || { ids: [] }).ids, "cards")); falls((plan.units.vb || { ids: [] }).ids, "verbs");
-  return COUNTS = { progress, content, day, until, unit, due: plan.review.filter(p => isDueNow(recs[p] || none)).length, mistakes,
-    coursePct: course ? Math.round(100 * courseLearned / course) : 0,
+  return COUNTS = { progress, content, day, until, unit, due, mistakes,
+    coursePct: plan.course ? Math.round(100 * courseLearned / plan.course) : 0,
     verbs: { verbs: verbsStarted.size, totalVerbs: VERB_GYM.length, learned: vb.learned, total: vb.total, due: vb.due, fresh: verbsNew, byTense, byFam },
     flashDue: flash.reduce((n, c) => n + c.due, 0), flashNew: (flash.find(c => c.fresh) || { fresh: 0 }).fresh,
     learned, started, dueToday, dueWeek, items: plan.items, lapsed: lapsed.sort((a, b) => b[1] - a[1]).slice(0, 10), anyLapses,
@@ -23418,11 +23445,17 @@ function streak() {
 
 /* ---------- answer normalisation & checking ---------- */
 function normalize(s) {
-  return String(s || "").toLowerCase().replace(/[\u2018\u2019\u201B\u2032`´]/g, "'").replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim()
-    .replace(/(^| )'([^']*\p{L})'(?= |$)/gu, "$1$2"); // a word in single quotes ('zaino') counts as the bare word; po', di' keep their apostrophe
+  s = String(s || "").toLowerCase();
+  // Nearly all the course is written in these characters, for which the short pattern (the letters and figures among them)
+  // gives what the general ones do in about a third of the time (from 9.54): the whole course is normalised as the app opens
+  s = plainChars.test(s) ? s.replace(/[\u2018\u2019`]/g, "'").replace(/[^a-z0-9àâçèéêëìíîïòóôùúûü']+/g, " ").trim()
+    : s.replace(/[\u2018\u2019\u201B\u2032`´]/g, "'").replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim();
+  return s.includes("'") ? s.replace(/(^| )'([^']*\p{L})'(?= |$)/gu, "$1$2") : s; // a word in single quotes ('zaino') counts as the bare word; po', di' keep their apostrophe
 }
+const plainChars = /^[ -~àâçèéêëìíîïòóôùúûü\u2018\u2019\u201C\u201D\u2013\u2014\u2026\u2192€]*$/; // small letters with the usual accents, figures, and the usual punctuation (‘ ’ “ ” – — … → €)
 function deaccent(s) {
-  return s.replace(/([aeiou])'(?=\s|$)/g, "$1").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (s.includes("'")) s = s.replace(/([aeiou])'(?=\s|$)/g, "$1");
+  return /^[ -~]*$/.test(s) ? s : s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 // deaccent(normalize(s)), quicker for the usual plain word in small letters, which both leave as it is
 const foldIt = (s) => /^[a-z]+( [a-z]+)*$/.test(s) ? s : deaccent(normalize(s));
@@ -23448,10 +23481,14 @@ function knownWords(english) {
   return english ? KNOWN_WORDS.en : KNOWN_WORDS.it;
 }
 function* knownWordsSteps() { // yields after each item and each verb
-  const it = new Set(), en = new Set();
-  const addIt = (s) => normalize(String(s).replace(/\([^)]*\)/g, " ").replace(/(\p{L}+)\/(\p{L}{1,2})(?=[^\p{L}]|$)/gu, (m, w, e) => w + " " + w.slice(0, -e.length) + e)).split(" ").forEach(w => { if (w) { it.add(w); it.add(deaccent(w)); } }); // notes in brackets left out; andato/a → andato andata
-  for (const id of Object.keys(content.items)) {
-    const x = content.items[id];
+  const it = new Set(), en = new Set(), seen = new Set(); // seen: the Italian words already added, each once
+  const addIt = (s) => {
+    s = String(s);
+    if (s.includes("(")) s = s.replace(/\([^)]*\)/g, " "); // notes in brackets left out
+    if (s.includes("/")) s = s.replace(/(\p{L}+)\/(\p{L}{1,2})(?=[^\p{L}]|$)/gu, (m, w, e) => w + " " + w.slice(0, -e.length) + e); // andato/a → andato andata
+    for (const w of normalize(s).split(" ")) if (w && !seen.has(w)) { seen.add(w); it.add(w); it.add(deaccent(w)); }
+  };
+  for (const x of content.list) {
     if (x.type !== "grammar_mc") { // multiple-choice options are deliberately wrong, so only answers count
       const own = x.type === "spot" ? [spotAnswer(x), x.fix] // a spot sentence shows a mistake on purpose: only its corrected version counts
         : x.type === "endings" ? [endingsFull(x)]
@@ -23505,7 +23542,15 @@ const EN_FOLD = [
   [/\bdraught/g, "draft"], [/\bcheque/g, "check"], [/\bpyjamas/g, "pajamas"], [/\bjewellery/g, "jewelry"], [/\b(catalog|dialog|analog)ue\b/g, "$1"],
   [/\bageing/g, "aging"], [/\bmould/g, "mold"], [/\btowards\b/g, "toward"], [/\bdoughnut/g, "donut"], [/\bokay\b/g, "ok"]
 ];
-function foldEn(s) { let x = s; for (const [re, to] of EN_FOLD) x = x.replace(re, to); return x; }
+// Each rule looks at one word at a time, so a word is folded once and its result kept (from 9.54): the course's English is
+// a few thousand words over and over.
+const foldedEn = new Map();
+function foldEn(s) { return s.split(" ").map(foldEnWord).join(" "); }
+function foldEnWord(w) {
+  let x = foldedEn.get(w);
+  if (x === undefined) { x = w; for (const [re, to] of EN_FOLD) x = x.replace(re, to); foldedEn.set(w, x); }
+  return x;
+}
 const normEn = (s) => foldEn(normalize(s).replace(/^(to|the|a|an) /, ""));
 function enForms(s) { // every accepted shape of one English answer (normalised)
   const base = normEn(s), out = [base];
@@ -23541,7 +23586,7 @@ function leadVerb(rest) { // the first verb of a sentence, after non, small pron
     VERB_PERSONS = new Map();
     const add = (form, p) => { const w = String(form).split(/\s+/).find(x => x && !/^(mi|ti|si|ci|vi|me|te|se|ce|ve)$/.test(x)); if (!w || w === "—") return; const k = normalize(w.replace(/\/.*$/, "")); if (!VERB_PERSONS.has(k)) VERB_PERSONS.set(k, new Set()); VERB_PERSONS.get(k).add(p); };
     for (const v of VERB_GYM) (v.f || []).forEach(t => (t || []).forEach((f, p) => add(f, p)));
-    for (const it of Object.values(content.items)) if (it.type === "verb" && it.forms && !Array.isArray(it.forms)) for (const [t, fs] of Object.entries(it.forms)) if (!/^(imperativo|congiuntivo)/.test(t)) (fs || []).forEach((f, p) => add(f, p));
+    for (const it of content.list) if (it.type === "verb" && it.forms && !Array.isArray(it.forms)) for (const [t, fs] of Object.entries(it.forms)) if (!/^(imperativo|congiuntivo)/.test(t)) (fs || []).forEach((f, p) => add(f, p));
   }
   const words = rest.split(" ");
   for (let i = 0; i < Math.min(words.length, 6); i++) {
@@ -23593,7 +23638,7 @@ function tuHint(item) {
     TU_FORMS = new Set();
     const add = (f) => { const w = String(f || "").split(/\s+/).find(x => x && !/^(mi|ti|si|ci|vi|me|te|se|ce|ve|ne|lo|la|li|le|gli|non)$/.test(x)); if (w && w !== "—") TU_FORMS.add(normalize(w.replace(/\/.*$/, ""))); };
     for (const v of VERB_GYM) (v.f || []).forEach(t => t && add(t[1]));
-    for (const it of Object.values(content.items)) if (it.type === "verb" && it.forms && !Array.isArray(it.forms)) for (const [t, fs] of Object.entries(it.forms)) if (!/^congiuntivo/.test(t) && fs) add(fs[1]);
+    for (const it of content.list) if (it.type === "verb" && it.forms && !Array.isArray(it.forms)) for (const [t, fs] of Object.entries(it.forms)) if (!/^congiuntivo/.test(t) && fs) add(fs[1]);
   }
   return translationsOf(item).some(s => normalize(s).split(" ").some(w => { w = w.replace(/^[lmtscvn]'/, ""); return /^(tu|ti|te|tuo|tua|tuoi|tue)$/.test(w) || TU_FORMS.has(w); }));
 }
@@ -23678,7 +23723,7 @@ function distractorsFor(item, field, n) {
   const unit = (content.byUnit[item.unit] || []).filter(fits); // the unit's words, and a word mixed up with this one before, wherever it is
   const partners = [...mixed.keys()].map(id => content.items[id]).filter(i => i && fits(i) && i.unit !== item.unit);
   take(unit.concat(partners));
-  if (vals.length < n) take(Object.values(content.items).filter(i => i.unit !== item.unit && fits(i) && !partners.includes(i))); // only when the unit runs short
+  if (vals.length < n) take(content.list.filter(i => i.unit !== item.unit && fits(i) && !partners.includes(i))); // only when the unit runs short
   return vals;
 }
 function verbTable(it, hiTense, hi) { // every tense a grammar-unit verb has, the form asked (hiTense, hi) in bold
@@ -24123,7 +24168,7 @@ function mcMeaning(ex, item, itToEn) {
    of the noun's number first, then the noun's article in the other number, each with its reason; the table in the panel. */
 function prepDrill(ex, item, choose) {
   const pool0 = (content.byUnit[item.unit] || []).filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.plural);
-  const pool = pool0.length >= 6 ? pool0 : Object.values(content.items).filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.plural);
+  const pool = pool0.length >= 6 ? pool0 : content.list.filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.plural);
   if (!pool.length) return null;
   const noun = pick(pool), plural = Math.random() < 0.45;
   const art = plural ? noun.artPl : noun.art, word = plural ? noun.plural : arr(noun.it)[0];
@@ -24241,8 +24286,7 @@ function* nearSteps() { // yields after each verb and every 200 items
   };
   for (const v of VERB_GYM) { VG_TENSES.forEach((t, k) => table(v.it, t, (v.f || [])[k])); yield; }
   let n = 0;
-  for (const id in content.items) {
-    const it = content.items[id];
+  for (const it of content.list) {
     if (++n % 200 === 0) yield;
     if (it.type === "verb" && it.forms && !Array.isArray(it.forms)) for (const [t, fs] of Object.entries(it.forms)) table(it.it, t, fs);
     if (it.type !== "vocab" || isFlashUnit(it.unit)) continue;
@@ -24342,7 +24386,7 @@ function nearMissOk(acc, word, w) {
 }
 function agreementDrill(ex, item) {
   const pool0 = (content.byUnit[item.unit] || []).filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.gender && i.plural);
-  const pool = pool0.length >= 4 ? pool0 : Object.values(content.items).filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.gender && i.plural);
+  const pool = pool0.length >= 4 ? pool0 : content.list.filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.gender && i.plural);
   if (!pool.length) return null;
   const noun = pick(pool);
   const fem = (pl) => pl ? noun.artPl === "le" : noun.gender === "f"; // a few nouns change gender in the plural: il paio, le paia
@@ -24681,7 +24725,7 @@ function diffHtml(given, correct) { // highlight what differs: letters within a 
 }
 function findVerbByForm(answer, hint) {
   const a = normalize(answer);
-  const verbs = Object.values(content.items).filter(i => i.type === "verb");
+  const verbs = content.list.filter(i => i.type === "verb");
   const h = normalize((hint || "").split(",")[0]);
   const byHint = h ? verbs.filter(v => normalize(v.it) === h) : [];
   const pool = byHint.concat(verbs.filter(v => !byHint.includes(v)));
@@ -24690,7 +24734,7 @@ function findVerbByForm(answer, hint) {
 }
 function findNoun(word) {
   const w = normalize(word);
-  return Object.values(content.items).find(i => i.type === "vocab" && i.pos === "noun" && i.art && (normalize(arr(i.it)[0]) === w || normalize(i.plural || "") === w));
+  return content.list.find(i => i.type === "vocab" && i.pos === "noun" && i.art && (normalize(arr(i.it)[0]) === w || normalize(i.plural || "") === w));
 }
 // Builds { why: [html...], facts: html, table: html } for the feedback panel
 function explainFor(ex, fb) {
@@ -26364,7 +26408,7 @@ function sessionIds(kind, unitId) { // the items a session of this kind takes (b
   } else if (kind === "review") {
     ids = dueIds().slice(0, target);
   } else if (kind === "wild") {
-    const pool = Object.values(content.items).filter(i => !isSideUnit(i.unit));
+    const pool = content.list.filter(i => !isSideUnit(i.unit));
     const seen = shuffle(pool.filter(i => rec(i.id).box >= 1)).slice(0, target);
     const fresh = seen.length < target ? shuffle(pool.filter(i => rec(i.id).box === 0)).slice(0, target - seen.length) : [];
     ids = seen.concat(fresh).map(i => i.id);
@@ -26601,8 +26645,7 @@ function answerIndex() { if (!ANSWERS) { warmAnswers(); answersJob.finish(); } r
 function* answersSteps() { // yields every 200 items
   const out = new Map(); let n = 0;
   const add = (k, it) => { k = foldIt(k); if (!k) return; const hits = out.get(k); if (hits) hits.push(it); else out.set(k, [it]); };
-  for (const id in content.items) {
-    const it = content.items[id];
+  for (const it of content.list) {
     if (it.type === "vocab") for (const w of arr(it.it)) { add(w, it); if (it.pos === "noun" && it.art) add(joinArt(it.art, w), it); }
     if (++n % 200 === 0) yield;
   }
@@ -26789,20 +26832,21 @@ const app = document.getElementById("app");
 function render() {
   const fn = { home: renderHome, units: renderUnits, session: renderSession, summary: renderSummary, stats: renderStats, settings: renderSettings, data: renderData, reference: renderReference, lookup: renderLookup, rules: renderRules, you: renderYou, vmap: renderVerbMap, sprint: renderSprint }[S.screen] || renderHome;
   const key = S.screen === "reference" ? "reference:" + S.refUnit + ":" + (S.refTab || "lesson") : S.screen;
-  const prev = S.viewKey, mem = S.scrollMem || (S.scrollMem = {});
+  const prev = S.viewKey, mem = S.scrollMem || (S.scrollMem = {}), rows = S.rowMem || (S.rowMem = {}), row = rowInView();
   clearTimeout(typingTimer); typingDraw = null; // the whole screen is drawn now, with what has been typed so far
   if (!["units", "reference", "vmap", "sprint"].includes(S.screen)) S.unitPick = null; // the card opened on Units lasts while you stay there or in its units (and the Verb map and the sprint)
   if (S.screen !== "vmap") S.vsheet = null; // the Verb map's sheet belongs to it
   if (S.screen !== "sprint" && SP) spAbort(); // a sprint left by any way ends, keeping nothing
   if (VM_OBS) { VM_OBS.disconnect(); VM_OBS = null; } // the map's rows are drawn afresh, or it is left
-  if (prev && prev !== key) { mem[prev] = window.scrollY; stopSaying(); } // speech belongs to the screen it started on
+  if (prev && prev !== key) { mem[prev] = window.scrollY; rows[prev] = row; stopSaying(); } // speech belongs to the screen it started on
   const bare = S.screen === "session" || S.screen === "summary" || (S.screen === "sprint" && !!SP); // no tab bar while practising (or sprinting)
   app.className = S.screen === "session" || (S.screen === "sprint" && SP && SP.phase !== "done") ? "session" : bare ? "notabs" : "";
   const flash = S.flash && S.screen !== "home" && !bare ? `<div class="card flash" id="flash" role="status">${esc(S.flash)}</div>` : "";
   app.innerHTML = flash + fn() + (bare ? "" : tabBar()) + (S.screen === "session" && S.leaveAsk ? leaveSheetHtml() : "") + (S.screen === "session" && S.rule ? ruleSheetHtml() : "") + (S.vsheet ? vmSheetHtml() : "") + (S.rsheet ? reportSheetHtml() : "");
   if (S.screen !== "you" && S.screen !== "data") S.lastScreen = key + (S.screen === "session" && session ? ":" + session.kind + (session.unitId ? ":" + session.unitId : "") : ""); // an app problem's report names it
   nbHyphens(app);
-  if (prev !== key) { S.viewKey = key; window.scrollTo(0, (/^(units|rules|lookup|reference)/.test(key) && mem[key]) || 0); }
+  if (prev !== key) { S.viewKey = key; window.scrollTo(0, (/^(units|rules|lookup|reference)/.test(key) && mem[key]) || 0); backToRow(rows[key]); }
+  else backToRow(row);
   if (S.jumpSec != null) { const t = S.screen === "reference" && document.getElementById("lsec-" + S.jumpSec); S.jumpSec = null; if (t) t.scrollIntoView({ block: "start" }); }
   if (S.fbScroll) { S.fbScroll = false; window.scrollTo(0, document.documentElement.scrollHeight); }
   if (S.scrollTo) { const t = document.getElementById(S.scrollTo); S.scrollTo = null; if (t) { if (t.tagName === "DETAILS") t.open = true; t.scrollIntoView({ block: "start" }); } }
@@ -26812,10 +26856,23 @@ function render() {
   if (S.screen === "lookup") warmSearch();
   syncHistory();
 }
+/* The place in a unit's glossary is kept by the row at the top of the screen (from 9.54). The rows out of sight have only about
+   their height until they come near (.gitem), so a scroll position alone would bring back another row, on returning to the
+   glossary or when it is drawn again where it stands (the cloud brings news). */
+function rowInView() { // { i, n, top }: which row (the last, past the end), of how many, and where its top is on the screen; null where there are none
+  const all = app.querySelectorAll(".gitem"), n = all.length; if (!n) return null;
+  let i = 0; while (i < n - 1 && all[i].getBoundingClientRect().bottom <= 0) i++;
+  return { i, n, top: all[i].getBoundingClientRect().top };
+}
+function backToRow(at) {
+  const all = at ? app.querySelectorAll(".gitem") : []; if (!at || all.length !== at.n) return; // filtered since: the scroll position will do
+  for (let i = Math.max(0, at.i - 15); i <= at.i; i++) all[i].style.contentVisibility = "visible"; // the rows just above are laid out now, so none of them changes height, and moves this one, a moment later
+  window.scrollBy(0, all[at.i].getBoundingClientRect().top - at.top);
+}
 function nbHyphens(root) { // a hyphen that starts a word (-iamo, (-ato), -o/-a) becomes a non-breaking hyphen, so the line can't break after it
-  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => /(^|[\s(\/])-\p{L}/u.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest("textarea, script, style")) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
-  const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
-  for (const n of nodes) n.nodeValue = n.nodeValue.replace(/(^|[\s(\/])-(?=\p{L})/gu, "$1\u2011");
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  while (tw.nextNode()) { const t = tw.currentNode.nodeValue; if (t.includes("-") && /(^|[\s(\/])-\p{L}/u.test(t)) nodes.push(tw.currentNode); }
+  for (const n of nodes) if (!(n.parentElement && n.parentElement.closest("textarea, script, style"))) n.nodeValue = n.nodeValue.replace(/(^|[\s(\/])-(?=\p{L})/gu, "$1\u2011");
 }
 /* ---------- the look: icons, logo, theme, shared pieces ---------- */
 const ICON = { // 24-unit stroke icons, as drawn in docs/design/mockups
@@ -26902,8 +26959,9 @@ function speakable(s) {
     .replace(/…/g, ", ").replace(/[→—–~]/g, " ")
     .replace(/\s+/g, " ").replace(/\s+([,.!?;:])/g, "$1").replace(/^[\s,;:]+|[\s,;:]+$/g, "")).filter(x => /\p{L}/u.test(x));
 }
+const hasSpeech = (s) => s != null && ((/[a-z]/i.test(s) && !/[[(\/→—–]/.test(s)) || speakable(s).length > 0); // is there anything to read? Plainly so where there is a letter and nothing speakable() may leave out
 function sayBtn(text, label, cls) { // a speaker for Italian text; cls "solo" makes it a round button of its own
-  return TTS && speakable(text).length ? `<button type="button" class="say${cls ? " " + cls : ""}" data-say="${esc(text)}" aria-label="${esc(label || "Listen")}"></button>` : "";
+  return TTS && hasSpeech(text) ? `<button type="button" class="say${cls ? " " + cls : ""}" data-say="${esc(text)}" aria-label="${esc(label || "Listen")}"></button>` : "";
 }
 function sayAllBtn(lines) { // one button that reads a whole dialogue, line by line
   const t = lines.filter(x => speakable(x).length).join("\n");
@@ -26994,14 +27052,12 @@ function tipHtml(i) {
   return null;
 }
 function pickTidbit() { // an expression, a word with a note, or a sentence, each equally likely
-  const items = Object.values(content.items).filter(i => isBuiltinPack(i.pack));
-  const buckets = [
-    items.filter(i => i.type === "vocab" && /^expr/.test(i.pos || "")),
-    items.filter(i => i.type === "vocab" && tipNoteOk(String(i.note || "").trim())),
-    items.filter(i => i.type === "sentence"),
-  ].filter(b => b.length);
-  for (let n = 0; n < 50 && buckets.length; n++) {
-    const b = buckets[Math.floor(Math.random() * buckets.length)], t = tipFrom(b[Math.floor(Math.random() * b.length)]);
+  const kinds = [i => i.type === "vocab" && /^expr/.test(i.pos || ""), i => i.type === "vocab" && tipNoteOk(String(i.note || "").trim()), i => i.type === "sentence"];
+  // Items are drawn from the whole course until one is of the kind wanted, so each of that kind is as likely as another;
+  // the rarest is about one item in 20, and listing them all, as until 9.54, took longer than drawing the rest of Today
+  const one = (ok) => { for (let n = 0; n < 1000; n++) { const i = pick(content.list); if (i && ok(i) && isBuiltinPack(i.pack)) return i; } return null; };
+  for (let n = 0; n < 50; n++) {
+    const i = one(pick(kinds)), t = i && tipFrom(i);
     if (t) return t;
   }
   return null;
@@ -27589,22 +27645,26 @@ function renderReference() {
   return h + `<div class="results" id="refResults">${glossaryHtml(u)}</div><button type="button" class="primary wide" data-unit="${esc(u.id)}">Practise this unit</button>`;
 }
 const filterItems = (unitId, f) => (content.byUnit[unitId] || []).filter(i => !f || searchText(i).includes(f)); // f normalised
+// About how tall an item's row in a glossary is on a phone, by kind, in px: its height until it is near enough to be laid out (.gitem), so
+// the page is about as long as it will turn out to be. Measured at 9.54 over every unit at 390 px: the mean of each kind.
+const rowHeights = { transform: 153, prep: 262, grammar_mc: 113, spot: 153, endings: 163, reply: 235, sort: 378, match: 229, ask: 251, place: 151, multi: 367, grid: 336, dialogue: 475 };
+const rowTall = (i) => i.type === "verb" ? 64 + 180 * Object.keys(i.forms).length : rowHeights[i.type] || 170;
 function glossaryHtml(u) { // a unit's items, by kind, as the filter leaves them
   const items = filterItems(u.id, normalize(S.refFilter || ""));
   let h = "";
   const verbs = items.filter(i => i.type === "verb"), nouns = items.filter(i => i.type === "vocab" && i.pos === "noun" && i.art), other = items.filter(i => i.type === "vocab" && !(i.pos === "noun" && i.art)), sents = items.filter(i => i.type === "sentence"), gram = items.filter(i => i.type === "grammar_mc"), nums = items.filter(i => i.type === "number"), preps = items.filter(i => i.type === "prep"), trans = items.filter(i => i.type === "transform"), clocks = items.filter(i => i.type === "clock"), practice = items.filter(i => PRACTICE_TYPES.includes(i.type)).sort((a, b) => PRACTICE_TYPES.indexOf(a.type) - PRACTICE_TYPES.indexOf(b.type));
   const table = (title, rows, head) => groupHtml(title, `<div class="card gcard"><div class="tablewrap"><table class="gloss">${head || ""}${rows}</table></div></div>`);
-  const list = (title, html) => groupHtml(title, `<div class="card gcard">${html}</div>`);
-  if (verbs.length) h += list("Verbs", verbs.map(v => `<div class="gitem"><div><span class="itx">${esc(v.it)}</span>${sayBtn(v.it)} <span class="muted">${esc(arr(v.en).join(", "))}${v.group ? " · " + esc(v.group) : ""}</span> ${boxTag(v.id)}</div>${Object.keys(v.forms).map(t => `<div class="small muted" style="margin-top:4px">${esc(t.replace(/_/g, " "))}</div>` + verbTableHtml(v, t)).join("")}${v.note ? `<div class="small muted">${esc(v.note)}</div>` : ""}</div>`).join(""));
+  const list = (title, items, html) => groupHtml(title, `<div class="card gcard">${items.map(i => `<div class="gitem" style="--h:${rowTall(i)}px">${html(i)}</div>`).join("")}</div>`);
+  if (verbs.length) h += list("Verbs", verbs, v => `<div><span class="itx">${esc(v.it)}</span>${sayBtn(v.it)} <span class="muted">${esc(arr(v.en).join(", "))}${v.group ? " · " + esc(v.group) : ""}</span> ${boxTag(v.id)}</div>${Object.keys(v.forms).map(t => `<div class="small muted" style="margin-top:4px">${esc(t.replace(/_/g, " "))}</div>` + verbTableHtml(v, t)).join("")}${v.note ? `<div class="small muted">${esc(v.note)}</div>` : ""}`);
   if (nouns.length) h += table("Nouns", nouns.map(n => `<tr><td class="it">${esc(joinArt(n.art, arr(n.it)[0]))}${sayBtn(joinArt(n.art, arr(n.it)[0]))}<div class="gf">${esc(joinArt(n.indef, arr(n.it)[0]))} · ${esc(joinArt(n.artPl, n.plural))}</div></td><td>${esc(enList(n).join(", "))}${boxTag(n.id)}${n.note ? `<div class="small muted">${esc(n.note)}</div>` : ""}</td></tr>`).join(""), `<tr><th>noun · a/an · plural</th><th>meaning</th></tr>`);
   if (clocks.length) h += table("Telling the time", clocks.map(c => `<tr><td style="width:1%;white-space:nowrap">${esc(c.value)}</td><td class="it">${esc(arr(c.it)[0])}${sayBtn(arr(c.it)[0])}${boxTag(c.id)}${arr(c.it).length > 1 ? `<div class="small muted">also: ${esc(arr(c.it).slice(1).join(" · "))}</div>` : ""}</td></tr>`).join(""));
-  if (trans.length) h += list("Patterns", trans.map(x => `<div class="gitem">${rowHtml(x)}</div>`).join(""));
-  if (preps.length) h += list("Prepositions with the article", preps.map(x => `<div class="gitem">${rowHtml(x)}</div>`).join(""));
+  if (trans.length) h += list("Patterns", trans, rowHtml);
+  if (preps.length) h += list("Prepositions with the article", preps, rowHtml);
   if (nums.length) h += table("Numbers", nums.map(n => `<tr><td style="width:1%;white-space:nowrap">${n.value}</td><td class="it">${esc(n.it)}${sayBtn(n.it)}${boxTag(n.id)}${arr(n.alt).length ? `<div class="small muted">also ${esc(arr(n.alt).join(", "))}</div>` : ""}${n.note ? `<div class="small muted">${esc(n.note)}</div>` : ""}</td></tr>`).join(""));
   if (other.length) h += table(nouns.length || verbs.length ? "Other words" : "Words", other.map(n => `<tr><td class="it">${esc(arr(n.it)[0])}${sayBtn(arr(n.it)[0])}${Array.isArray(n.forms) ? `<div class="gf">${esc(formsText(n.forms))}</div>` : ""}<div class="pos">${esc(posLabel(n.pos, n.gender))}</div></td><td>${esc(enList(n).join(", "))}${boxTag(n.id)}${n.note ? `<div class="small muted">${esc(n.note)}</div>` : ""}</td></tr>`).join(""));
   if (sents.length) h += table("Sentences", sents.map(x => `<tr><td class="it">${esc(arr(x.it)[0])}${sayBtn(arr(x.it)[0])}</td><td>${esc(arr(x.en)[0])}${boxTag(x.id)}${x.explanation ? `<div class="small muted">${esc(x.explanation)}</div>` : ""}</td></tr>`).join(""));
-  if (practice.length) h += list("Practice sets", practice.map(x => `<div class="gitem">${rowHtml(x)}</div>`).join(""));
-  if (gram.length) h += list("Grammar points", gram.map(g => `<div class="gitem">${esc(g.prompt)}${boxTag(g.id)}<div class="it">${esc(g.answer)}</div>${g.explanation ? `<div class="small muted">${esc(g.explanation)}</div>` : ""}</div>`).join(""));
+  if (practice.length) h += list("Practice sets", practice, rowHtml);
+  if (gram.length) h += list("Grammar points", gram, g => `${esc(g.prompt)}${boxTag(g.id)}<div class="it">${esc(g.answer)}</div>${g.explanation ? `<div class="small muted">${esc(g.explanation)}</div>` : ""}`);
   if (!items.length) h += `<p class="muted">No items match.</p>`;
   return h;
 }
@@ -27660,7 +27720,7 @@ function searchItems() { const d = searchData(); if (!d.items) { warmSearch(); d
 function searchLessons() { const d = searchData(); if (!d.lessons) { warmSearch(); d.job.finish(); } return d.lessons; }
 function* searchSteps() {
   const items = [], lessons = [];
-  for (const id of Object.keys(content.items)) { const i = content.items[id]; items.push({ i, t: searchText(i), flash: isFlashUnit(i.unit) }); yield; } // every item, in content order, with whether it is a flashcard (listed after the others)
+  for (const i of content.list) { items.push({ i, t: searchText(i), flash: isFlashUnit(i.unit) }); yield; } // every item, in content order, with whether it is a flashcard (listed after the others)
   for (const u of content.units) { // every lesson section, with each piece of its text as written and as Look up compares it
     const L = lessonOf(u); if (!L) continue;
     for (const [i, s] of (L.sections || []).entries()) { const strs = [s.h].concat((s.b || []).flatMap(lessonStrings)); lessons.push({ u, i, h: s.h, strs, keys: strs.map(x => deaccent(normalize(plainText(x)))) }); yield; }
@@ -28754,8 +28814,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.53";
-const CHANGES = "The quantities unit has 197 new exercises, half of them of the newer kinds: choosing every answer that works, tables to fill in, asking the question, placing a word and ordering conversations. Some older ones now accept more right answers."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.54";
+const CHANGES = "Ripasso is quicker again after all the exercises added lately: it opens sooner, and a unit's long glossary appears in less than half the time."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());

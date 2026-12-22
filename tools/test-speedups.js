@@ -32,6 +32,12 @@
        and the same answer to "did anything change", for the echo of this device's own writes, another
        device's practice, older and newer copies, records under an old id, a reset elsewhere, the flags and
        a current unit that isn't a unit of the course.
+    7. The course and its text (from 9.54): the course put together from its packs (its units, its items,
+       which copies share a record) against 9.53's plain way, with and without a pack that takes the place of
+       an item and copies another, and kept as it is while the packs are the same; the text helpers it leans
+       on (normalize, deaccent, foldEn, and whether a speaker has anything to read) against 9.53's on every
+       string of the course and 60,000 made up; Lo sapevi? still drawing each of its three kinds; and in a
+       unit's glossary only the rows near the screen laid out.
 
   Time stands still while counts are compared (Date.now is fixed), so both sides see the same moment.
   Changes nothing in index.html. Exits with code 1 if any check fails.
@@ -230,6 +236,32 @@ function REFERENCE() {
     }
     return index;
   };
+  // the course as 9.53 put it together (the part of buildContent that depends on the packs)
+  R.build = () => {
+    const units = {}, items = {}, byUnit = {}, canonOf = {}, firstByKey = {};
+    const all = BUILTIN_PACKS.concat(Object.values(packs).sort((a, b) => (a.importedAt || 0) - (b.importedAt || 0)));
+    for (const p of all) {
+      for (const u of (p.units || [])) units[u.id] = Object.assign({}, u, { pack: p.pack });
+      for (const it of (p.items || [])) items[it.id] = Object.assign({}, it, { pack: p.pack });
+    }
+    for (const it of Object.values(items)) (byUnit[it.unit] = byUnit[it.unit] || []).push(it);
+    for (const p of all) for (const it of (p.items || [])) {
+      const cur = items[it.id]; if (!cur || firstByKey[it.id + "\u0000seen"]) continue;
+      firstByKey[it.id + "\u0000seen"] = 1;
+      const k = sameItemKey(cur); if (!k) continue;
+      if (firstByKey[k] && firstByKey[k] !== cur.id) canonOf[cur.id] = firstByKey[k]; else firstByKey[k] = cur.id;
+    }
+    return { units: Object.values(units).sort((a, b) => (a.order || 0) - (b.order || 0) || a.id.localeCompare(b.id)), unitById: units, items, byUnit, canon: canonOf };
+  };
+  R.sameBuild = () => { // "" when content is what R.build gives, in the same order, and content.list is its items
+    const a = R.build();
+    for (const k of Object.keys(a)) if (JSON.stringify(a[k]) !== JSON.stringify(content[k])) return R.diff(a[k], content[k], k) || k + ": in another order";
+    return content.list.length === Object.keys(a.items).length && Object.values(content.items).every((x, i) => x === content.list[i]) ? "" : "content.list isn't the items";
+  };
+  // the text helpers as they were in 9.53
+  R.normalize = (s) => String(s || "").toLowerCase().replace(/[\u2018\u2019\u201B\u2032`´]/g, "'").replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim().replace(/(^| )'([^']*\p{L})'(?= |$)/gu, "$1$2");
+  R.deaccent = (s) => s.replace(/([aeiou])'(?=\s|$)/g, "$1").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  R.foldEn = (s) => { let x = s; for (const [re, to] of EN_FOLD) x = x.replace(re, to); return x; };
   R.sameSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
   R.sameIndex = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every((k, n) => k === kb[n] && a[k].map(i => i.id).join() === b[k].map(i => i.id).join()); };
 }
@@ -454,12 +486,12 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
       check("altWords' index of English glosses, built in idle time, is the one built at once", built.gloss);
       const again = await page.evaluate(() => {
         for (const i of Object.values(content.items)) { tuHint(i); if (TU_FORMS) break; }
-        lookupHits("casa"); const k = KNOWN_WORDS, g = GLOSS, tu = TU_FORMS, sc = SECTIONS, had = !!SEARCH;
+        lookupHits("casa"); const k = KNOWN_WORDS, g = GLOSS, tu = TU_FORMS, sc = SECTIONS, se = SEARCH, c = content;
         buildContent();
-        return { kept: !!(k && g && tu && sc) && KNOWN_WORDS === k && GLOSS === g && TU_FORMS === tu && SECTIONS === sc, search: had && SEARCH === null };
+        return { kept: !!(k && g && tu && sc) && KNOWN_WORDS === k && GLOSS === g && TU_FORMS === tu && SECTIONS === sc, search: !!(se && se.items) && SEARCH === se, content: content === c };
       });
       check("building the content again unchanged keeps them (as when the packs are read from the cloud again)", again.kept, JSON.stringify(again));
-      check("…and drops the search index", again.search);
+      check("…with the search index, and the course itself (from 9.54)", again.search && again.content, JSON.stringify(again));
       const cold = await page.evaluate(() => { KNOWN_WORDS = null; GLOSS = null; SECTIONS = null; const k = REF.knownWords(); return REF.sameSet(knownWords(), k.it) && REF.sameSet(knownWords(true), k.en) && REF.sameIndex(content.glossIndex, REF.glossIndex()) && REF.sameSections(); });
       check("needed before idle time comes, they are built at once, the same", cold);
       await page.evaluate(() => {
@@ -469,7 +501,7 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
             { id: "v-zz-zimzim", unit: "zz1", type: "vocab", it: "zimzim", en: ["bzzbzz"], pos: "noun", gender: "m", art: "lo", indef: "uno", plural: "zimzim", artPl: "gli", section: "u05#The tenses at" }] });
         action("importPack");
       });
-      const fresh = await page.evaluate(() => ({ dropped: KNOWN_WORDS === null && GLOSS === null && SECTIONS === null, report: S.report }));
+      const fresh = await page.evaluate(() => ({ dropped: KNOWN_WORDS === null && GLOSS === null && SECTIONS === null && SEARCH === null, report: S.report }));
       check("a new pack drops them", fresh.dropped, JSON.stringify(fresh));
       await page.waitForFunction("KNOWN_WORDS && GLOSS && SECTIONS", null, { timeout: 60000 });
       const packLinks = await page.evaluate(() => ({ own: JSON.stringify(itemSection("v-zz-zumzum")), other: JSON.stringify(itemSection("v-zz-zimzim")), same: REF.sameSections() }));
@@ -554,6 +586,62 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
         check(`…and ${r.expect ? "it says it changed" : "it says nothing changed"}, as 9.3 did`, r.changed === r.expect && r.was === r.expect, `now ${r.changed}, 9.3 ${r.was}`);
       }
       check("sync merge: no script errors", !page.errors.length, page.errors.join("\n"));
+      await context.close();
+    }
+
+    /* 7. The course and its text */
+    section("7. The course put together, the text helpers and a glossary's rows (from 9.54)");
+    {
+      const { page, context } = await openApp(browser, origin, { seed: true });
+      const built = await page.evaluate(() => {
+        const plain = REF.sameBuild(), had = packs, c = content;
+        const s = content.byUnit.u01.find(i => i.type === "sentence" && rec(i.id).box >= 5), v = content.byUnit.u02.find(i => i.type === "vocab");
+        packs = { zzcopy: { pack: "zzcopy", version: 1, importedAt: 5, units: [{ id: "zz2", title: "Copies", order: 998 }],
+          items: [Object.assign({}, s, { id: "s-zz-copy", unit: "zz2" }), Object.assign({}, s, { id: "s-zz-copy2", unit: "zz2" }), Object.assign({}, v, { note: "from the pack" }), { id: "v-zz-one", unit: "zz2", type: "vocab", it: "zumzum", en: ["buzz"], pos: "adverb" }] } };
+        buildContent();
+        const out = { plain, withPack: REF.sameBuild(), copy: pid("s-zz-copy") === pid(s.id), taken: content.items[v.id].note === "from the pack" && content.byUnit.u02.find(i => i.id === v.id).pack === "zzcopy" };
+        out.counts = REF.firstDiff(REF.counts().unit.zz2, unitCounts("zz2")) || (unitCounts("zz2").total === 3 && unitCounts("zz2").learned === 2 ? "" : JSON.stringify(unitCounts("zz2")));
+        packs = had; buildContent();
+        return Object.assign(out, { back: REF.sameBuild(), anew: content !== c });
+      });
+      check("the course is put together as 9.53 did: the same units, items, order and shared records", !built.plain, built.plain);
+      check("…and with a pack that takes an item's place and copies another", !built.withPack && built.copy && built.taken, JSON.stringify(built));
+      check("…with the pack's unit counted as 9.2 did, an exercise it holds twice as two items sharing a record", !built.counts, built.counts);
+      check("…and again once the pack is gone", !built.back && built.anew, JSON.stringify(built));
+      const text = await page.evaluate(() => {
+        const all = new Set(), bad = { normalize: [], deaccent: [], foldEn: [], speech: [] };
+        const walk = (v) => { if (typeof v === "string") all.add(v); else if (v && typeof v === "object") for (const k of Object.keys(v)) walk(v[k]); };
+        [BUILTIN_PACKS, LESSONS, VERB_GYM, VERB_SENTENCES].forEach(walk);
+        const course = all.size, chars = "aeiouàèéìòùÀÈñçßtn bcdlmnst   ''’‘“”\"`´′‛()[]/→—–-…·°ºª²½€£\u00a0\n\t.,;:!?0123İIıÉʼ*";
+        let r = 1; const rnd = (n) => { r = (r + 0x6D2B79F5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+        for (let i = 0; i < 60000; i++) { let s = ""; for (let k = rnd(18); k >= 0; k--) s += chars[rnd(chars.length)]; all.add(s); }
+        for (const s of all) {
+          const n = REF.normalize(s);
+          if (normalize(s) !== n) bad.normalize.push(s);
+          if (deaccent(s) !== REF.deaccent(s) || deaccent(n) !== REF.deaccent(n)) bad.deaccent.push(s);
+          if (foldEn(n) !== REF.foldEn(n)) bad.foldEn.push(s);
+          if (hasSpeech(s) !== speakable(s).length > 0) bad.speech.push(s);
+        }
+        return { course, n: all.size, bad: Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, v.slice(0, 5)])), none: !hasSpeech(null) && !hasSpeech(undefined) && normalize(null) === "" };
+      });
+      for (const [k, what] of [["normalize", "normalize gives what 9.53's did"], ["deaccent", "deaccent gives what 9.53's did"], ["foldEn", "foldEn, a word at a time, gives what 9.53's did"], ["speech", "a speaker is offered exactly where there is something to read"]])
+        check(`${what}, on ${text.course.toLocaleString("en-GB")} strings of the course and ${(text.n - text.course).toLocaleString("en-GB")} made up`, text.course > 50000 && !text.bad[k].length && text.none, JSON.stringify(text.bad[k]));
+      const tips = await page.evaluate(() => {
+        const kinds = [new Set(), new Set(), new Set()];
+        for (const i of content.list) { const k = i.type === "sentence" ? 2 : i.type !== "vocab" ? -1 : /^expr/.test(i.pos || "") ? 0 : i.note ? 1 : -1; const t = k >= 0 && tipFrom(i); if (t) kinds[k].add(t.html); }
+        const got = [0, 0, 0, 0]; for (let n = 0; n < 600; n++) { const t = pickTidbit(), k = t ? kinds.findIndex(s => s.has(t.html)) : 3; got[k < 0 ? 3 : k]++; }
+        return got;
+      });
+      check("Lo sapevi? still draws an expression, a word with a note or a sentence, each often", tips[3] === 0 && tips.slice(0, 3).every(n => n > 100), JSON.stringify(tips));
+      const rows = await page.evaluate(async () => {
+        Object.assign(S, { screen: "reference", refUnit: content.units.find(u => /^Verb tenses/.test(u.title)).id, refTab: "glossary", refFilter: "" }); render();
+        const two = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await two(); const all = [...document.querySelectorAll(".gitem")], drawn = () => all.map(r => r.firstElementChild.checkVisibility({ contentVisibilityAuto: true }));
+        const first = drawn(); all[300].scrollIntoView(); await two(); await two(); const then = drawn();
+        return { n: all.length, first: first.filter(Boolean).length, there: then[300], then: then.filter(Boolean).length };
+      });
+      check("only the rows of a glossary near the screen are laid out, and the others as they come near", rows.n > 400 && rows.first < 40 && rows.there && rows.then < 60, JSON.stringify(rows));
+      check("the course and its text: no script errors", !page.errors.length, page.errors.join("\n"));
       await context.close();
     }
   } catch (e) {
