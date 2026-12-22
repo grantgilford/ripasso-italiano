@@ -206,20 +206,21 @@ From v9.53 the quantities unit (u21) has 98 of them, beside 99 new items in its 
 
 From v9.55 the formal and informal unit (u14) has 124 of them, 120 new, beside 122 new items in its older types. Put it in order suits it best (35), since a register lasts a whole conversation: *Lei* giving way to *tu* on a train and on a first day at work, *tu* one way and *Lei* the other between a professor and a student, the hotel desk, the surgery, a crowded bus, a call for someone else, and an email built line by line, formal and friendly; Which ones work? (32) asks which people are *Lei*, what to say to a group, on leaving a shop, after treading on a stranger's foot or to a worried client, which forms can be commands to a friend, and the several right ways to say one thing (*Non dirglielo*, *Non glielo dire*); Ask the question (27) asks in the register the reply shows (*È stanca?*, *Lei chi è?*, *Avete prenotato?*, *Dai del tu al tuo capo?*, *La disturbo?*, *Mi fa una foto?*); Fill the grid (18) sets commands across *tu*, *Lei*, *noi* and *voi*, do and don't, the place of the pronoun, set phrases, titles before a name and alone, one question to three listeners, *esco* → *esca*, the spelling of *-care* and *-ciare* verbs, and the two kinds of letter; Where does it go? (12) places *pure*, *mi*, *ne*, *Le*, *non*, *del*, *un attimo* and the article with a title. Its older types gained 37 sentences (the thin sections first: choosing *tu*, *Lei* or *voi*, asking politely, titles, softening), 25 spot the mistake (some right as they stand), 18 endings, 16 replies, 14 sorts and 12 matches. No words, transforms or grammar questions were added. Transform, 21% of what the unit gave and its commonest kind, is now 13%, and it gives 22 kinds of exercise, up from 18.
 
+From v9.56 the time unit (u15) has 146 of them, its first, beside 146 new items in its older types. Which ones work? (42) suits it best, since a time word is so often right or wrong by what stands beside it: *fa*, *tra*, *in* and *da* with one sentence (*Ho finito il libro ___*), *entro* and *prima di*, one Friday or every Friday, *dal 2010* and *da dieci anni*, *in ritardo di dieci minuti*; Ask the question (33) asks what the reply answers (*Che ore sono?*, *Entro quando devo rispondere?*, *Da quanto tempo siete sposati?*, *Ogni quanto vai a sciare?*); Put it in order (25) makes, moves and misses appointments, plans holidays and birthdays, and counts days from today and from inside a story; Fill the grid (23) sets one day beside every week, *dal* and *fino al* with a date, *nel* and *dal* with a year, the two names of a century, *scorso* and *prossimo* after the noun and before it, *fa* and *tra*, *volerci* and *metterci*; Where does it go? (23) places *fa*'s partner *tra*, *ne*, *ci*, *di*, *meno*, *passate*, *scorsa* and the article after *tutti*. Its older types gained 42 sentences, 29 spot the mistake (some right as they stand), 24 endings, 19 replies, 14 sorts, 10 matches and 8 transforms, the thin sections first (on Monday and on Mondays, years, dates, yesterday and tomorrow). No words, clock drills or grammar questions were added. Recall, a third of what the unit gave and its commonest kind, is now 19%, and it gives 24 kinds of exercise, up from 19.
+
 Ideas for the other units:
 
 | Type | Fits |
 |---|---|
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
-| ask (9.36) | u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*) |
 | place (9.36) | u11 (*anche*, *neanche*), u20 (*già*, *appena* in a compound tense) |
 | multi (9.36) | u20 (the tenses that fit), u16 (*che* / *cui*), u18 (the registers that fit) |
-| grid (9.36) | u15 (*scorso* / *prossimo*), u22 (the compound passive) |
-| dialogue (9.36) | u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
+| grid (9.36) | u22 (the compound passive) |
+| dialogue (9.36) | u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.55)
+## Measured mix (9.56)
 
-What `node tools/variety.js --markdown` printed for version 9.55: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.56: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -240,34 +241,34 @@ What `node tools/variety.js --markdown` printed for version 9.55: the app's own 
 | u13 Object pronouns, reflexives, ne & ci | 411 | 20 | `transform` 13% | `spot` 10% |  |
 | u21 Quantities and partitives | 426 | 23 | `recall` 11% | `multi` 10% |  |
 | u14 Formal & informal: register and the imperative | 600 | 22 | `transform` 13% | `recall` 12% |  |
-| u15 Time: days, months, dates, clock, duration | 388 | 19 | `recall` 33% | `transform` 9% |  |
+| u15 Time: days, months, dates, clock, duration | 680 | 24 | `recall` 19% | `spot` 8% |  |
 | u16 Building longer sentences: relative pronouns, gerund, impersonal si | 167 | 15 | `transform` 15% | `recall` 14% |  |
 | u22 The passive and the causative | 194 | 15 | `transform` 23% | `cloze` 12% |  |
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (9827 items):
+Over all 22 units (10119 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
-| `recall` | 11% | 20 |
-| `cloze` | 9% | 22 |
+| `recall` | 10% | 20 |
 | `spot` | 9% | 22 |
+| `cloze` | 9% | 22 |
 | `transform` | 8% | 22 |
-| `grammar` | 7% | 22 |
-| `multi` | 6% | 17 |
+| `multi` | 7% | 18 |
+| `grammar` | 6% | 22 |
 | `endings` | 5% | 22 |
-| `translate` | 5% | 22 |
 | `reply` | 5% | 22 |
+| `translate` | 5% | 22 |
 | `listen` | 4% | 22 |
 | `conjugation` | 4% | 13 |
 | `bank` | 4% | 22 |
-| `ask` | 4% | 17 |
+| `ask` | 4% | 18 |
 | `sort` | 3% | 22 |
 | `match` | 3% | 22 |
-| `place` | 3% | 17 |
-| `dialogue` | 3% | 16 |
-| `grid` | 2% | 17 |
+| `place` | 3% | 18 |
+| `dialogue` | 3% | 17 |
+| `grid` | 3% | 18 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
 | `number` | 1% | 2 |
