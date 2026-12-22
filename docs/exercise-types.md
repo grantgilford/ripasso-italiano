@@ -204,20 +204,22 @@ From v9.52 the object pronouns unit (u13) has 92 of them, beside 91 new items in
 
 From v9.53 the quantities unit (u21) has 98 of them, beside 99 new items in its older types. Which ones work? suits it best (37), since Italian often has several right ways to say an amount: *dello* or *un po' di* or nothing before *zucchero*, *vari* or *diversi problemi*, *metà* or *la metà della pizza*, *due etti e mezzo*, *mi dà un chilo* with *ne*, *al chilo* or *il chilo*, *quanto te*, *il doppio di prima*, with one, two or three right; Ask the question (16) asks *Vuoi del vino?*, *Avete delle domande?*, *Quanti di loro sono venuti?*, *Quanta uva vuoi?*, *Quanto costa a testa?*, *Chi ha più libri?* and the formal *Quanto prosciutto vuole?*; Fill the grid (16) the partitive with each article and with no noun after *non*, *qualche* and *alcuni*, *molto* and *troppo* with a noun and with a verb, *tutti e due* and *tutti e tre*, *nessuno* shortened like *un*, parts of a group, measures, *ne* in a question and its answer, *ce n'è* and *ce ne sono*, nouns that count, percentages, *tanto … quanto* and *di* or *che*; Where does it go? (15) places *ne*, *di* (*un po' di tempo*), *e* and the article after *tutti*, *almeno*, *circa*, *quasi*, *non*, *abbastanza* and *che*; Put it in order (14) follows exchanges at the counter and beyond (the fruit stall, the flower stall, two dresses, splitting the bill, the secret of the sauce). Its older types gained 38 sentences (the thin sections first: comparing amounts, *ne* in the past, most and half), 17 spot the mistake (four right as they stand, such as *Ho troppo poca esperienza*), 11 endings, 10 transforms, 10 replies, 7 sorts (*qualche*, *alcuni* or *alcune*, *ce n'è* or *ce ne sono*, *di* or *che*) and 6 matches. No words were added. Recall, 21% of what the unit gave and its commonest kind, is now 11%, and it gives 23 kinds of exercise, up from 19.
 
+From v9.55 the formal and informal unit (u14) has 124 of them, 120 new, beside 122 new items in its older types. Put it in order suits it best (35), since a register lasts a whole conversation: *Lei* giving way to *tu* on a train and on a first day at work, *tu* one way and *Lei* the other between a professor and a student, the hotel desk, the surgery, a crowded bus, a call for someone else, and an email built line by line, formal and friendly; Which ones work? (32) asks which people are *Lei*, what to say to a group, on leaving a shop, after treading on a stranger's foot or to a worried client, which forms can be commands to a friend, and the several right ways to say one thing (*Non dirglielo*, *Non glielo dire*); Ask the question (27) asks in the register the reply shows (*È stanca?*, *Lei chi è?*, *Avete prenotato?*, *Dai del tu al tuo capo?*, *La disturbo?*, *Mi fa una foto?*); Fill the grid (18) sets commands across *tu*, *Lei*, *noi* and *voi*, do and don't, the place of the pronoun, set phrases, titles before a name and alone, one question to three listeners, *esco* → *esca*, the spelling of *-care* and *-ciare* verbs, and the two kinds of letter; Where does it go? (12) places *pure*, *mi*, *ne*, *Le*, *non*, *del*, *un attimo* and the article with a title. Its older types gained 37 sentences (the thin sections first: choosing *tu*, *Lei* or *voi*, asking politely, titles, softening), 25 spot the mistake (some right as they stand), 18 endings, 16 replies, 14 sorts and 12 matches. No words, transforms or grammar questions were added. Transform, 21% of what the unit gave and its commonest kind, is now 13%, and it gives 22 kinds of exercise, up from 18.
+
 Ideas for the other units:
 
 | Type | Fits |
 |---|---|
 | match | u16 (sentence halves joined by *che / cui*, beyond the pairs it has now) |
-| ask (9.36) | u14 (*tu* or *Lei*), u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*) |
+| ask (9.36) | u15 (*Che ore sono?*, *Quando*, *Da quanto tempo*) |
 | place (9.36) | u11 (*anche*, *neanche*), u20 (*già*, *appena* in a compound tense) |
 | multi (9.36) | u20 (the tenses that fit), u16 (*che* / *cui*), u18 (the registers that fit) |
-| grid (9.36) | u14 (commands across *tu* / *Lei* / *noi* / *voi*), u15 (*scorso* / *prossimo*), u22 (the compound passive) |
+| grid (9.36) | u15 (*scorso* / *prossimo*), u22 (the compound passive) |
 | dialogue (9.36) | u15 (arranging to meet), u17 (a mix), u18 (spoken exchanges) |
 
-## Measured mix (9.53)
+## Measured mix (9.55)
 
-What `node tools/variety.js --markdown` printed for version 9.53: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.55: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -237,14 +239,14 @@ What `node tools/variety.js --markdown` printed for version 9.53: the app's own 
 | u20 The compound tenses | 356 | 20 | `transform` 10% | `cloze` 10% |  |
 | u13 Object pronouns, reflexives, ne & ci | 411 | 20 | `transform` 13% | `spot` 10% |  |
 | u21 Quantities and partitives | 426 | 23 | `recall` 11% | `multi` 10% |  |
-| u14 Formal & informal: register and the imperative | 358 | 18 | `transform` 21% | `recall` 20% |  |
+| u14 Formal & informal: register and the imperative | 600 | 22 | `transform` 13% | `recall` 12% |  |
 | u15 Time: days, months, dates, clock, duration | 388 | 19 | `recall` 33% | `transform` 9% |  |
 | u16 Building longer sentences: relative pronouns, gerund, impersonal si | 167 | 15 | `transform` 15% | `recall` 14% |  |
 | u22 The passive and the causative | 194 | 15 | `transform` 23% | `cloze` 12% |  |
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
 | u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (9585 items):
+Over all 22 units (9827 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
@@ -253,19 +255,19 @@ Over all 22 units (9585 items):
 | `spot` | 9% | 22 |
 | `transform` | 8% | 22 |
 | `grammar` | 7% | 22 |
-| `multi` | 6% | 16 |
+| `multi` | 6% | 17 |
 | `endings` | 5% | 22 |
 | `translate` | 5% | 22 |
 | `reply` | 5% | 22 |
 | `listen` | 4% | 22 |
 | `conjugation` | 4% | 13 |
 | `bank` | 4% | 22 |
-| `ask` | 3% | 16 |
+| `ask` | 4% | 17 |
 | `sort` | 3% | 22 |
 | `match` | 3% | 22 |
-| `place` | 3% | 16 |
+| `place` | 3% | 17 |
 | `dialogue` | 3% | 16 |
-| `grid` | 2% | 16 |
+| `grid` | 2% | 17 |
 | `agreement` | 1% | 7 |
 | `article` | 1% | 11 |
 | `number` | 1% | 2 |
