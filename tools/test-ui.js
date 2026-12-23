@@ -4,7 +4,8 @@
 
   Usage:  node tools/test-ui.js [path/to/index.html] [--headed] [--only newTypes,verbsScreens]
           (--only, from 9.33: only the parts named, for a quicker run while working: tour, readTheRule,
-          newTypes, readAloud, reports, storage, verbsScreens, verbMap, referenceUpgrade, sprint;
+          newTypes, readAloud, reports, storage, courseReview, verbsScreens, verbMap, referenceUpgrade,
+          sprint;
           the whole run, with no --only, is the one that counts)
 
   Opens the real app in a headless browser (Playwright + Chromium), with some
@@ -123,6 +124,20 @@
        button disabled and saying why, then with misses saved: the bars by
        person and by tense, each with its label and number, the cells missed
        most, and Practise my weak spots, which starts that session.
+   15. the Course review page (from 9.59), in light and dark at 390 and 360 px
+       and at 120% text, reached by tapping: its card on Rules, above the list
+       of units, saying what it is; the page, under the Rules tab, drawn as a
+       lesson is (introduction, contents, a chip and a heading for each
+       section, Continue reading on coming back) and within the layout rules;
+       that it is no unit (no number, no Practise, no Glossary, nothing in
+       Units or in the course); every link in it opens the lesson it names, at
+       that section, whose back arrow, and the phone's back button, return to
+       the same place on the page, also after going on to another lesson; its
+       own back arrow returns to Rules; the last unit's lesson ends with a
+       Course review button in place of Next lesson, which opens it; Look up
+       finds what is on it, after the units' lessons, and opens it at that
+       section; and a link to it in a rule sheet opens its section in the
+       sheet, without the session noticing.
 
   Changes nothing in index.html. Exits with code 1 if any check fails.
 */
@@ -293,6 +308,107 @@ async function verbsScreens(browser, origin) {
     check(L("no script errors"), !page.errors.length, page.errors.join("\n"));
     await context.close();
     console.log(`  Verbs screens checked, ${label}`);
+  }
+}
+
+/* The Course review page (from 9.59): its card on Rules, the page itself, every link in it and the ways back, the last unit's
+   button, Look up and a rule sheet's link to it. */
+async function courseReview(browser, origin) {
+  let first = true;
+  for (const [width, height, scheme, label] of [[390, 844, "light", "390×844 light"], [390, 844, "dark", "390×844 dark"], [360, 740, "light", "360×740 light"], [360, 740, "dark", "360×740 dark"], [325, 703, "light", "120% text"]]) {
+    const L = (t) => `Course review, ${label}: ${t}`, opts = label === "120% text" ? { zoomOnly: true } : {};
+    const { page, context } = await openApp(browser, origin, { width, height, scheme });
+    const onPage = () => page.evaluate(() => S.screen === "reference" && S.refUnit === "review" && !!document.querySelector(".lesson") && document.querySelector("h1").textContent === "Course review");
+    const top = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; }, sel);
+    // its card on Rules
+    await tap(page, '.tab[data-go="rules"]');
+    const card = await page.evaluate(() => { const c = document.getElementById("rulesreview"), list = document.getElementById("rulestop"); if (!c || !list) return null; return { above: !!(c.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING), seen: c.getBoundingClientRect().bottom < innerHeight, label: c.querySelector(".label").textContent, line: c.querySelector(".muted").textContent, inList: [...list.querySelectorAll("button")].some(b => /Course review/.test(b.textContent)) }; });
+    check(L("Rules has a Course review card at the top, above the list of units and not in it, saying what it is"), card && card.above && card.seen && !card.inList && card.label === "Course review" && card.line.length > 30, JSON.stringify(card));
+    await tap(page, "#rulesreview");
+    check(L("it opens the Course review page, with Rules still the current tab"), (await onPage()) && !!(await page.$('.tab[data-go="rules"][aria-current="page"]')) && (await page.$$('.tab[aria-current="page"]')).length === 1);
+    // drawn as a lesson is, and no unit
+    const p = await page.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)], t = (e) => e.textContent.replace(/\u2011/g, "-").trim(); return { sections: COURSE_REVIEW.sections.map(s => plainText(s.h)), chips: q(".chips .chip").map(t), toc: q(".toc .tocb").map(e => t(e.querySelector("span:last-child"))), heads: q(".lsec h2 span:last-child").map(t), lead: !!document.querySelector(".lesson .lead"), cont: !!document.querySelector(".lesson > .wide[data-lsec]"),
+      unitish: q("[data-unit], [data-practise], [data-reftab], [data-setunit], .pill, .eyebrow").length, article: q("article.card.reading .lesson").length }; });
+    check(L("it reads as a lesson does: an introduction, the contents, and a chip and a heading for each section"), p.lead && p.article === 1 && p.sections.length >= 15 && [p.chips, p.toc, p.heads].every(x => x.join("|") === p.sections.join("|")), JSON.stringify(p));
+    check(L("it is no unit: no number, no Practise, no Glossary, and nothing to continue on a first visit"), p.unitish === 0 && !p.cont, String(p.unitish));
+    check(L("…and nothing of it is in the course or in Units"), await page.evaluate(() => !content.units.some(u => u.id === "review" || /course review/i.test(u.title)) && !content.unitById.review && !Object.values(content.items).some(i => i.unit === "review") && !/course review/i.test(renderUnits())));
+    await layout(page, L("the page"), opts);
+    // its chips
+    await tap(page, '.chips .chip[data-lsec="8"]');
+    const chip = await page.evaluate(() => ({ marked: !!document.querySelector('.chips .chip[data-lsec="8"][aria-current="true"]'), top: document.getElementById("lsec-8").getBoundingClientRect().top, bar: document.querySelector(".refbar").getBoundingClientRect().bottom }));
+    check(L("a chip jumps to its section, just under the row of chips, and is marked as the one in view"), chip.marked && chip.top >= chip.bar - 1 && chip.top < chip.bar + 60, JSON.stringify(chip));
+    // a link to a lesson and the ways back
+    const link = '#lsec-8 a.xref:nth-of-type(2)', at = await page.evaluate((sel) => { const a = document.querySelector(sel); return { ref: a.dataset.ref, jump: a.dataset.jump, title: content.unitById[a.dataset.ref].title }; }, link), place = async () => ({ on: await onPage(), top: await top(link) });
+    await page.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: "center" }), link); await settle(page);
+    const was = await place();
+    const there = () => page.evaluate((at) => ({ unit: S.screen === "reference" && S.refUnit === at.ref, title: document.querySelector("h1").textContent === at.title, top: document.getElementById("lsec-" + at.jump).getBoundingClientRect().top, back: (document.querySelector(".hdr .back") || { getAttribute() {} }).getAttribute("aria-label"), rules: !!document.querySelector('.tab[data-go="rules"][aria-current="page"]') }), at);
+    const near = (a, b) => a.on && b.on && Math.abs(a.top - b.top) <= 2;
+    await tap(page, link);
+    const go = await there();
+    check(L("a link opens the lesson it names, at its section, with a back arrow to Course review"), go.unit && go.title && go.top >= 0 && go.top < 260 && go.back === "Back to Course review", JSON.stringify(go));
+    await tap(page, ".hdr .back");
+    check(L("the back arrow returns to the same place on the page"), near(was, await place()), JSON.stringify([was, await place()]));
+    await tap(page, link); await page.goBack(); await settle(page);
+    check(L("…and so does the phone's back button"), near(was, await place()), JSON.stringify([was, await place()]));
+    await tap(page, link); await tap(page, '.lesson a.xref[data-jump]'); // on from that lesson to another
+    check(L("…also from a lesson opened from that one"), await page.evaluate(() => S.refUnit !== "review")); await tap(page, ".hdr .back");
+    check(L("…which goes back to the page, where it was left"), near(was, await place()), JSON.stringify([was, await place()]));
+    await tap(page, ".hdr .back");
+    check(L("the page's own back arrow returns to Rules"), (await screen(page)) === "rules");
+    await tap(page, "#rulesreview");
+    check(L("on coming back it offers Continue reading"), await page.evaluate(() => { const b = document.querySelector(".lesson > .wide[data-lsec]"); return !!b && /^Continue reading\d+\. /.test(b.textContent); }));
+    if (first) { // every link, once
+      const r = await page.evaluate(async () => {
+        const out = { n: 0, bad: [], units: new Set() }, drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), all = [...document.querySelectorAll(".lesson a.xref")].length;
+        for (let i = 0; i < all; i++) {
+          let a = document.querySelectorAll(".lesson a.xref")[i]; a.scrollIntoView({ block: "center" });
+          const { ref, jump } = a.dataset, name = `${a.textContent} → ${ref}#${Number(jump) + 1}`, y = a.getBoundingClientRect().top; a.click(); await drawn();
+          const t = document.getElementById("lsec-" + jump), u = content.unitById[ref], top = t && t.getBoundingClientRect().top;
+          out.n++; out.units.add(ref);
+          if (S.refUnit !== ref || !u || !t || !t.querySelector("h2") || !(top >= 0 && top < 260 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8)) out.bad.push(`${name}: top ${top}`);
+          document.querySelector(".hdr .back").click(); await drawn();
+          a = document.querySelectorAll(".lesson a.xref")[i];
+          if (S.refUnit !== "review" || Math.abs(a.getBoundingClientRect().top - y) > 2) out.bad.push(`${name}: back at ${a.getBoundingClientRect().top}, was ${y}`);
+        }
+        return { n: out.n, bad: out.bad, missing: content.units.filter(u => LESSONS[u.id] && !out.units.has(u.id)).map(u => u.id) };
+      });
+      check(L(`every link on the page (${r.n}) opens its lesson at its section, and goes back to where it was tapped`), r.n >= 100 && !r.bad.length, r.bad.slice(0, 8).join("\n"));
+      check(L("…and every grammar unit has one"), !r.missing.length, r.missing.join());
+    }
+    // the last unit's lesson
+    const last = await page.evaluate(() => content.units.filter(u => !u.mode && LESSONS[u.id]).slice(-1)[0].id);
+    await page.evaluate((id) => { S.screen = "units"; S.unitPick = id; render(); }, last); await settle(page);
+    await tap(page, `.ucard [data-ref="${last}"]`);
+    check(L("the last unit's lesson ends with a Course review button in place of Next lesson"), last === "u18" && await page.evaluate(() => { const b = [...document.querySelectorAll("#app button.wide")].pop(); return b.dataset.ref === "review" && /^Course review/.test(b.textContent) && !/Next lesson/.test(document.getElementById("app").textContent); }));
+    await layout(page, L("the last unit's lesson"), opts);
+    await tap(page, 'button.wide[data-ref="review"]');
+    check(L("…which opens the page"), await onPage());
+    // Look up
+    await tap(page, '.tab[data-go="lookup"]');
+    await page.fill("#lookupBox", "una ditta il cui direttore"); await page.waitForSelector('#lookupResults a[data-ref="review"]', { timeout: 5000 }).catch(() => { });
+    check(L("Look up finds a sentence that is only on the page"), await page.evaluate(() => { const a = document.querySelectorAll("#lookupResults a.xref"); return a.length === 1 && a[0].dataset.ref === "review" && a[0].closest(".hit").querySelector(".unit").textContent === "Course review" && /Bologna/.test(a[0].textContent); }), await page.textContent("#lookupResults"));
+    await tap(page, '#lookupResults a[data-ref="review"]');
+    check(L("…and opens it at that section"), (await onPage()) && await page.evaluate(() => { const t = document.getElementById("lsec-" + (COURSE_REVIEW.sections.length - 1)).getBoundingClientRect().top; return t >= 0 && t < 200; }));
+    await tap(page, '.tab[data-go="lookup"]');
+    await page.fill("#lookupBox", "piacere"); await until(() => page.evaluate(() => /piacere/i.test(document.getElementById("lookupResults").textContent) && document.querySelectorAll('#lookupResults a.xref').length > 4));
+    const hits = await page.evaluate(() => [...document.querySelectorAll("#lookupResults a.xref")].map(a => a.dataset.ref));
+    check(L("…listing the units' own lessons before it"), hits.includes("review") && hits.indexOf("review") === hits.filter(x => x !== "review").length && hits.filter(x => x !== "review").length > 1, hits.join());
+    // a rule sheet's link to it
+    await page.evaluate(() => { // an item whose section links to the page: its exercise answered wrong
+      const linked = Object.values(content.items).find(i => { const at = itemSection(i.id); return at && /\[\[review#\d+\|/.test(JSON.stringify(lessonOf(content.unitById[at.unit]).sections[at.index].b)); });
+      session = { kind: "unit", unitId: linked.unit, queue: [{ ex: makeExercise(linked, rec(linked.id)), repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
+      S.screen = "session"; S.feedback = null; S.rule = null; S.leaveAsk = false; S.retry = null; resetExState(); render(); finishAnswer(false, "", "zzz");
+    }); await settle(page);
+    await tap(page, '.fb [data-act="rule"]');
+    const wants = await page.evaluate(() => { const a = document.querySelector('.rulesheet a[data-ref="review"]'); return a && { n: Number(a.dataset.jump) + 1, h: plainText(COURSE_REVIEW.sections[Number(a.dataset.jump)].h) }; });
+    await tap(page, '.rulesheet a[data-ref="review"]');
+    const sheet = await page.evaluate(() => { const k = document.querySelector(".rulesheet"); return k && { t: k.querySelector("#rule-t").textContent.replace(/\s+/g, " ").trim(), eyebrow: k.querySelector(".eyebrow").textContent, links: k.querySelectorAll(".rs-body a.xref").length }; });
+    check(L("a rule sheet's link to it opens its section in the sheet, over the session"), wants && sheet && sheet.t === `${wants.n} ${wants.h}` && sheet.eyebrow === "Course review" && sheet.links > 0 && (await screen(page)) === "session" && (await page.evaluate("session.pos")) === 0, JSON.stringify([wants, sheet]));
+    await layout(page, L("the page's section in a rule sheet"), { zoomOnly: true });
+    await tap(page, '[data-act="ruleClose"]');
+    check(L("no script errors"), !page.errors.length && !page.outside.length, page.errors.concat(page.outside).join("\n"));
+    await context.close(); first = false;
+    console.log(`  Course review checked, ${label}`);
   }
 }
 
@@ -1967,6 +2083,9 @@ async function readAloud(browser, origin) {
 
     /* Storage (from 9.26) */
     if (want("storage")) await storage(browser, origin);
+
+    /* The Course review page (from 9.59) */
+    if (want("courseReview")) await courseReview(browser, origin);
 
     /* The Verbs section's new screens (from 9.31) */
     if (want("verbsScreens")) await verbsScreens(browser, origin);

@@ -27974,14 +27974,15 @@ function render() {
 }
 /* The place in a unit's glossary is kept by the row at the top of the screen (from 9.54). The rows out of sight have only about
    their height until they come near (.gitem), so a scroll position alone would bring back another row, on returning to the
-   glossary or when it is drawn again where it stands (the cloud brings news). */
-function rowInView() { // { i, n, top }: which row (the last, past the end), of how many, and where its top is on the screen; null where there are none
-  const all = app.querySelectorAll(".gitem"), n = all.length; if (!n) return null;
+   glossary or when it is drawn again where it stands (the cloud brings news). In a lesson (from 9.59) it is kept by the section:
+   Continue reading may have come or gone above it. */
+function rowInView() { // { i, n, top }: which row (the last, past the end), of how many, and where its top is on the screen; null where there are none, or at the very top
+  const all = app.querySelectorAll(".gitem, .lsec"), n = all.length; if (!n || !window.scrollY) return null;
   let i = 0; while (i < n - 1 && all[i].getBoundingClientRect().bottom <= 0) i++;
   return { i, n, top: all[i].getBoundingClientRect().top };
 }
 function backToRow(at) {
-  const all = at ? app.querySelectorAll(".gitem") : []; if (!at || all.length !== at.n) return; // filtered since: the scroll position will do
+  const all = at ? app.querySelectorAll(".gitem, .lsec") : []; if (!at || all.length !== at.n) return; // filtered since: the scroll position will do
   for (let i = Math.max(0, at.i - 15); i <= at.i; i++) all[i].style.contentVisibility = "visible"; // the rows just above are laid out now, so none of them changes height, and moves this one, a moment later
   window.scrollBy(0, all[at.i].getBoundingClientRect().top - at.top);
 }
@@ -28884,7 +28885,7 @@ function redrawResults(id, html) {
 function renderLookup() {
   return `<header class="hdr"><h1 class="title">Look up</h1></header>
   <div class="searchbar"><div class="search-in">${icon("search", 20)}<label class="vh" for="lookupBox">Search the course</label><input type="text" id="lookupBox" placeholder="e.g. uomini, andrò, whose, 88" value="${esc(S.lookup || "")}" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div></div>
-  <p class="small muted">Search every word, verb form, sentence and rule question across all units, and the unit lessons. Try a plural, a conjugated form or an English meaning.</p><div class="results" id="lookupResults">${lookupResultsHtml()}</div>`;
+  <p class="small muted">Search every word, verb form, sentence and rule question across all units, the unit lessons and the course review. Try a plural, a conjugated form or an English meaning.</p><div class="results" id="lookupResults">${lookupResultsHtml()}</div>`;
 }
 function lookupResultsHtml() {
   const f = normalize(S.lookup || "");
@@ -29014,7 +29015,7 @@ function renderData() {
   return screenHead("Your data", { back: "you", backLabel: "You" }) + `
   <section class="card dsec" id="sec-sync"><h2>Sync</h2><p class="muted">${esc(syncDetail())}</p>${S.report ? `<div class="report" role="status">${esc(S.report)}</div>` : ""}</section>
   ${storageHtml()}
-  <section class="card dsec" id="sec-flags"><h2>Flagged items</h2>` + (fl.length ? `<p class="small muted">${fl.length} item${fl.length === 1 ? "" : "s"} flagged. Report a flag to send it to the project, so the item can be checked and fixed for everyone; nothing is sent until you choose how.</p><div>` + fl.map(([k, f]) => `<div class="frow stack"><div><div>${esc(f.prompt || f.id)}</div><div class="small muted">${esc([(content.unitById[f.unit] || {}).title || f.unit, f.expected && "expected " + f.expected, f.given && "you gave " + f.given].filter(Boolean).join(" · "))}</div>${f.note ? `<div class="small">${esc(f.note)}</div>` : ""}${f.reportedAt ? `<div class="small rp-done">${icon("tick", 16, 2.4)}<span>Reported on ${esc(dateText(f.reportedAt))}</span></div>` : ""}</div><div class="frow-b"><button type="button" data-reportflag="${esc(k)}">Report</button><button type="button" class="quiet" data-unflag="${esc(k)}">Remove</button></div></div>`).join("") + `</div>`
+  <section class="card dsec" id="sec-flags"><h2>Flagged items</h2>` + (fl.length ? `<p class="small muted">${fl.length} item${fl.length === 1 ? "" : "s"} flagged. Report a flag to send it to the project, so the item can be checked and fixed for everyone; nothing is sent until you choose how.</p><div>` + fl.map(([k, f]) => `<div class="frow stack"><div><div>${esc(f.prompt || f.id)}</div><div class="small muted">${esc([(content.unitById[flagUnit(f)] || {}).title || flagUnit(f), f.expected && "expected " + f.expected, f.given && "you gave " + f.given].filter(Boolean).join(" · "))}</div>${f.note ? `<div class="small">${esc(f.note)}</div>` : ""}${f.reportedAt ? `<div class="small rp-done">${icon("tick", 16, 2.4)}<span>Reported on ${esc(dateText(f.reportedAt))}</span></div>` : ""}</div><div class="frow-b"><button type="button" data-reportflag="${esc(k)}">Report</button><button type="button" class="quiet" data-unflag="${esc(k)}">Remove</button></div></div>`).join("") + `</div>`
       + (unreported.length > 1 ? `<div class="btnrow"><button type="button" class="primary" data-act="reportFlags">Report all ${unreported.length}${unreported.length < fl.length ? " not yet reported" : ""}</button></div>` : "")
       : `<p class="small muted">None yet. Use Flag this item under any answer that looks wrong.</p>`) + `</section>
   <section class="card dsec" id="sec-answers"><h2>Accepted answers</h2>` + (acc.length ? `<p class="small muted">Answers you added with Accept my answer. They count only in your own copies of Ripasso; suggest one so it can be added for everyone.</p><div>` + acc.map(([id, a, n]) => { const it = content.items[id]; return `<div class="frow"><div><div><span lang="it">${esc(arr(it.it)[0])}</span> → ${esc(a)}</div><div class="small muted">${esc((content.unitById[it.unit] || {}).title || it.unit)} · its answers: ${esc(arr(it.en).join(", "))}</div></div><button type="button" data-suggest="${esc(id)}" data-n="${n}">Suggest</button></div>`; }).join("") + `</div>`
@@ -29072,6 +29073,7 @@ function reportText(fields) { // [[key, value], …] → one report; a value lef
 const copyName = () => IN_CLAUDE ? "claude.ai" : isInstalled() ? "installed" : "browser"; // which copy of the app
 const reportBase = (kind, version) => [["kind", kind], ["app version", version || APP_VERSION], ["copy", copyName()]];
 const unitLabel = (id) => { const u = id && content.unitById[id]; return u ? `${id} (${u.title})` : id || ""; };
+const flagUnit = (f) => { const it = content.items[f.id] || content.items[ID_ALIASES[f.id]]; return it ? it.unit : f.unit; }; // the unit a flagged question is in now (from 9.59): since it was flagged it may have moved, or given way to another
 const shortLine = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
 const reportTitle = (...parts) => shortLine(parts.filter(Boolean).join(" · "), 110); // "u05 · s-u05-03 · …": unit and item first, so duplicates are easy to spot
 function browserName(ua = navigator.userAgent || "") { // a short form of the user agent: "Chrome 141 · Android 10"
@@ -29088,13 +29090,13 @@ const dateText = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric"
 
 // A content problem: a flagged item, as Flag this item saved it (the exercise, what was expected and given, the note)
 function flagFields(f) {
-  return reportBase("content problem", f.version).concat([["item", f.id], ["unit", unitLabel(f.unit)], ["exercise", f.exercise], ["shown", f.prompt], ["expected", f.expected], ["given", f.given], ["note", f.note]]);
+  return reportBase("content problem", f.version).concat([["item", f.id], ["unit", unitLabel(flagUnit(f))], ["exercise", f.exercise], ["shown", f.prompt], ["expected", f.expected], ["given", f.given], ["note", f.note]]);
 }
 function flagsReport(keys) { // the flags (keys of progress.flags) in one report; sending it marks each one reported
   const fl = keys.map(k => [k, progress.flags && progress.flags[k]]).filter(([, f]) => f && !f.removed), one = fl.length === 1 && fl[0][1];
-  const units = [...new Set(fl.map(([, f]) => f.unit).filter(Boolean))];
+  const units = [...new Set(fl.map(([, f]) => flagUnit(f)).filter(Boolean))];
   return { kind: "content problem", n: fl.length, text: fl.map(([, f]) => reportText(flagFields(f))).join("\n\n"),
-    title: one ? reportTitle(one.unit, one.id, one.note || (one.expected ? "expected " + one.expected : "content problem")) : reportTitle(units.length === 1 ? units[0] : "several units", fl.length + " items", "content problems"),
+    title: one ? reportTitle(flagUnit(one), one.id, one.note || (one.expected ? "expected " + one.expected : "content problem")) : reportTitle(units.length === 1 ? units[0] : "several units", fl.length + " items", "content problems"),
     sent: () => markReported(fl.map(([k]) => k)) };
 }
 function markReported(keys) { // a reported flag says so on Your data until it is removed (reportedAt, which older copies ignore)
@@ -29896,6 +29898,7 @@ function appSectionHtml() {
    On Today there is none, so back leaves the app as usual. In a practice session, back first asks before leaving. */
 const BACK_ON = !IN_CLAUDE && !!(window.history && history.pushState);
 let navGuard = false, navSkip = 0;
+if (BACK_ON && "scrollRestoration" in history) history.scrollRestoration = "manual"; // from 9.59: the app keeps the place on each screen itself, and the browser would put its own back over it
 if (BACK_ON && history.state && history.state.ripasso) navGuard = true; // a reload kept the entry from last time
 function syncHistory() {
   if (!BACK_ON) return;

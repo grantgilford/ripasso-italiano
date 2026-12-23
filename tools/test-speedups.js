@@ -31,7 +31,9 @@
        merged into a new copy (mergeProgress, as it was then) and built the content again: the same progress
        and the same answer to "did anything change", for the echo of this device's own writes, another
        device's practice, older and newer copies, records under an old id, a reset elsewhere, the flags and
-       a current unit that isn't a unit of the course.
+       a current unit that isn't a unit of the course; and, from 9.59 and worked out plainly here too, what a device
+       on an earlier version sends for a removed item (its record, once and again, and its accepted answers) or for
+       the Wild card unit, which has gone.
     7. The course and its text (from 9.54): the course put together from its packs (its units, its items,
        which copies share a record) against 9.53's plain way, with and without a pack that takes the place of
        an item and copies another, and kept as it is while the packs are the same; the text helpers it leans
@@ -67,9 +69,9 @@ function REFERENCE() {
     const score = (i) => { const fs = itemFields(i).map(normalize); if (fs.some(x => x === f)) return 0; if (fs.some(x => x.split(" ").includes(f))) return 1; if (fs.some(x => x.startsWith(f))) return 2; return fs.some(x => x.includes(f)) ? 3 : 9; };
     return Object.values(content.items).map(i => [score(i), i]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || (isFlashUnit(a[1].unit) ? 1 : 0) - (isFlashUnit(b[1].unit) ? 1 : 0)).slice(0, 40).map(x => x[1]);
   };
-  R.lessonSearch = (f) => {
+  R.lessonSearch = (f) => { // from 9.59 the Course review page's sections too, after the units'
     const key = (x) => deaccent(normalize(plainText(x))), q = deaccent(f), out = [];
-    for (const u of content.units) {
+    for (const u of [...content.units, REVIEW]) {
       const L = lessonOf(u); if (!L) continue;
       (L.sections || []).forEach((s, i) => {
         const hit = [s.h].concat((s.b || []).flatMap(lessonStrings)).find(x => key(x).includes(q));
@@ -79,9 +81,12 @@ function REFERENCE() {
     return out;
   };
   R.lessonHitsHtml = (f, nItems) => {
-    const lh = f.length >= 3 ? R.lessonSearch(f) : [];
-    if (!lh.length) return nItems ? "" : `<p class="muted">No matches.</p>`;
-    return groupHtml("In the lessons", `<div class="hits">` + lh.slice(0, 8).map(x => `<div class="card hit"><div class="unit">${esc(x.u.title)}</div><a href="#" class="xref" data-ref="${esc(x.u.id)}" data-tab="lesson" data-jump="${x.i}">${x.i + 1}. ${esc(plainText(x.h))}</a><div class="small muted">${esc(snippetAround(x.text, deaccent(f)))}</div></div>`).join("") + `</div>` + (lh.length > 8 ? `<p class="small muted">Showing the first 8 of ${lh.length} lesson sections.</p>` : ""));
+    const all = f.length >= 3 ? R.lessonSearch(f) : [], lh = all.filter(x => x.u.id !== "review"), rv = all.filter(x => x.u.id === "review");
+    if (!all.length) return nItems ? "" : `<p class="muted">No matches.</p>`;
+    let more = ""; // which are left out: from 9.59 the first 8 of the units' sections are shown, then the first 4 of the page's
+    if (lh.length > 8) more = `the first 8 of ${lh.length} lesson sections`;
+    if (rv.length > 4) more += (more ? " and " : "") + `the first 4 of ${rv.length} in the course review`;
+    return groupHtml("In the lessons", `<div class="hits">` + [...lh.slice(0, 8), ...rv.slice(0, 4)].map(x => `<div class="card hit"><div class="unit">${esc(x.u.title)}</div><a href="#" class="xref" data-ref="${esc(x.u.id)}" data-tab="lesson" data-jump="${x.i}">${x.i + 1}. ${esc(plainText(x.h))}</a><div class="small muted">${esc(snippetAround(x.text, deaccent(f)))}</div></div>`).join("") + `</div>` + (more ? `<p class="small muted">Showing ${more}.</p>` : ""));
   };
   R.lookupResultsHtml = (q) => {
     const f = normalize(q || "");
@@ -154,8 +159,11 @@ function REFERENCE() {
       anyLapses: Object.keys(progress.items).some(id => content.items[id] && progress.items[id].lapses >= 1),
     };
   };
-  // the sync merge as 9.3 did it (adoptRemote): mergeProgress, as it was then, into a new copy, changed if that differs,
-  // then what buildContent did to progress: records moved to the id that holds them, and the current unit checked
+  // the sync merge as 9.3 did it (adoptRemote): mergeProgress, as it was then, into a new copy, then what buildContent did to
+  // progress: records moved to the id that holds them, and the current unit checked; changed if the merged copy differs. From
+  // 9.59 a record that moves and changes the one it joins counts as practised a millisecond after both, and one that changes
+  // nothing is no change; an answer accepted for a removed item counts for the one in its place; and the unit that has gone
+  // (u17) gives way to the course's last unit
   R.mergeProgress = (a, b) => {
     const out = defaultProgress();
     a = a || {}; b = b || {};
@@ -184,17 +192,25 @@ function REFERENCE() {
     return out;
   };
   R.adopt = (p, remote) => {
-    const m = R.mergeProgress(p, remote), changed = canon(m) !== canon(p);
+    const m = R.mergeProgress(p, remote);
+    for (const id of Object.keys(m.items)) {
+      const k = pid(id), a = m.items[k], b = m.items[id]; if (k === id) continue;
+      const r = Object.assign({}, mergeRec(a, b)), changes = !a || ["box", "due", "lapses", "lastSeen", "lastWrong", "seenCount", "lastRight"].some(f => (r[f] || 0) !== (a[f] || 0));
+      if (a && changes) r.lastSeen = Math.max(a.lastSeen || 0, b.lastSeen || 0) + 1;
+      if (changes) m.items[k] = r;
+      delete m.items[id];
+    }
+    const changed = canon(m) !== canon(p);
     if (!changed) return { p, changed };
-    for (const id of Object.keys(m.items)) { const k = pid(id); if (k !== id) { m.items[k] = mergeRec(m.items[k], m.items[id]); delete m.items[id]; } }
-    const u = content.unitById[m.currentUnit];
-    if (!m.currentUnit || !u || u.mode === "flashcards" || u.mode === "verbs") { const f = content.units.find(x => x.mode !== "flashcards" && x.mode !== "verbs"); m.currentUnit = f ? f.id : null; }
+    for (const id of Object.keys(m.synonyms || {})) { const k = ID_ALIASES[id]; if (k) m.synonyms[k] = [...new Set([...(m.synonyms[k] || []), ...m.synonyms[id]])]; }
+    const at = m.currentUnit, course = content.units.filter(x => x.mode !== "flashcards" && x.mode !== "verbs").map(x => x.id);
+    if (!course.includes(at)) m.currentUnit = (at === "u17" ? course[course.length - 1] : course[0]) || null;
     return { p: m, changed };
   };
   R.diff = (a, b, at = "") => { // the first place two values differ
     if (JSON.stringify(a) === JSON.stringify(b)) return "";
     if (a && b && typeof a === "object" && typeof b === "object") for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = R.diff(a[k], b[k], at + "." + k); if (d) return d; }
-    return `${at || "progress"}: 9.3 gives ${JSON.stringify(a)}, now ${JSON.stringify(b)}`;
+    return `${at || "progress"}: the plain merge gives ${JSON.stringify(a)}, the app ${JSON.stringify(b)}`;
   };
   // the app's counts, in the same shape
   R.cached = () => {
@@ -474,7 +490,8 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
             const m = link.match(/^(?:(\w+)#)?(.+)$/), tu = m[1] || u.id, L = content.unitById[tu] && (content.unitById[tu].lesson || LESSONS[tu]);
             const hits = L ? L.sections.map((x, i) => strip(x.h).startsWith(m[2]) ? i : -1).filter(i => i >= 0) : [];
             if (hits.length !== 1) continue;
-            of.push(it.id + "→" + tu + "#" + hits[0]); (items[tu + "#" + hits[0]] = items[tu + "#" + hits[0]] || []).push(it.id);
+            const k = tu + "#" + hits[0], list = items[k] = items[k] || [];
+            of.push(it.id + "→" + k); if (!it.mix || tu === u.id) list.push(it.id); // from 9.59 a mixed question linked to an earlier unit's section opens it but isn't practised there
           }
           return { of: of.sort().join(), items: JSON.stringify(Object.keys(items).sort().map(k => [k, items[k]])) };
         };
@@ -535,7 +552,7 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
     }
 
     /* 6. The sync merge */
-    section("6. The sync merge: record by record, the same as 9.3's");
+    section("6. The sync merge: record by record, the same as the plain merge (9.3's, with what 9.59 changed)");
     {
       const { page, context } = await openApp(browser, origin, { seed: true });
       const res = await page.evaluate(() => {
@@ -564,17 +581,23 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
         { const r = cloud(base); const alias = Object.keys(ID_ALIASES).find(a => !base.items[pid(a)]) || Object.keys(ID_ALIASES)[0], shared = Object.keys(content.canon)[0];
           r.items[alias] = { box: 4, due: T, lapses: 1, lastSeen: T, lastWrong: T - D, seenCount: 5, lastRight: T };
           r.items[shared] = { box: 6, due: T + D, lapses: 0, lastSeen: T - 5, lastWrong: 0, seenCount: 8, lastRight: T - 5 };
-          cases.push(["records under an old id and under a shared exercise's other id", r, true]); }
+          cases.push(["records under an old id and under a shared exercise's other id", r, true]);
+          const had = REF.adopt(copy(base), copy(r)).p, back = cloud(had); back.items[alias] = copy(r.items[alias]); // a device before 9.59 has the old id still, and writes it back with every push
+          cases.push(["a record under an old id that this device has taken in already", back, false, had]); }
+        { const r = cloud(base), gone = Object.keys(ID_ALIASES).filter(a => /-u17-/.test(a) && content.items[ID_ALIASES[a]]);
+          r.synonyms = { [gone[0]]: ["in my own words"], [gone[1]]: ["one way", "another way"], [ID_ALIASES[gone[1]]]: ["one way"] };
+          cases.push(["answers accepted for items since removed, on a device that still has them", r, true]); }
         { const r = cloud(base), cut = T - 10 * D; r.resetAt = cut; for (const id of Object.keys(r.items)) if (r.items[id].lastSeen < cut) delete r.items[id]; r.updatedAt = T + 9;
           cases.push(["progress reset on another device", r, true]); }
         cases.push(["the cloud's flags, one changed", { flags: { [flagId]: Object.assign({}, base.flags[flagId], { note: "changed", updatedAt: T + 3 }) } }, true]);
         cases.push(["the cloud's flags, unchanged", { flags: copy(base.flags) }, false]);
         { const r = cloud(base); r.updatedAt = T + 7; r.currentUnit = content.units.find(u => u.mode === "flashcards").id; cases.push(["a newer current unit that is a vocab pack", r, true]); }
+        { const r = cloud(base); r.updatedAt = T + 8; r.currentUnit = "u17"; cases.push(["a newer current unit that has gone: the Wild card unit, on a device before 9.59", r, true]); }
         const out = [];
         S.screen = "home";
-        for (const [label, remote, expect] of cases) {
-          const want = REF.adopt(copy(base), copy(remote));
-          progress = copy(base); COUNTS = null;
+        for (const [label, remote, expect, own] of cases) {
+          const want = REF.adopt(copy(own || base), copy(remote));
+          progress = copy(own || base); COUNTS = null;
           const changed = adoptRemote(copy(remote));
           out.push({ label, diff: REF.diff(JSON.parse(canon(want.p)), JSON.parse(canon(progress))), changed, was: want.changed, expect });
         }
@@ -582,8 +605,8 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
         return out;
       });
       for (const r of res) {
-        check(`${r.label}: the same progress as 9.3's merge`, !r.diff, r.diff);
-        check(`…and ${r.expect ? "it says it changed" : "it says nothing changed"}, as 9.3 did`, r.changed === r.expect && r.was === r.expect, `now ${r.changed}, 9.3 ${r.was}`);
+        check(`${r.label}: the same progress as the plain merge`, !r.diff, r.diff);
+        check(`…and ${r.expect ? "it says it changed" : "it says nothing changed"}, as the plain merge does`, r.changed === r.expect && r.was === r.expect, `now ${r.changed}, plain ${r.was}`);
       }
       check("sync merge: no script errors", !page.errors.length, page.errors.join("\n"));
       await context.close();

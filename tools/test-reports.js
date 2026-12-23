@@ -6,7 +6,8 @@
 
   In Node, with the app's own functions (no browser needed, a few seconds). It checks that:
     1. the app's report text (reportText) starts "Ripasso report 1", has one "key: value" line per field
-       given, in order, leaves empty fields out and indents a value's further lines by two spaces;
+       given, in order, leaves empty fields out and indents a value's further lines by two spaces; a flag
+       names the unit its question is in now, though it has moved, or given way to another, since (from 9.59);
     2. read-reports.js reads back every field exactly, from the app's own text and from the same text
        wrapped as it arrives: a GitHub issue (a heading and a code fence round it), an email (quoted "> "),
        several reports one after another, with other text around them;
@@ -35,7 +36,7 @@ const T = checks(), { check, section } = T;
 const ROOT = path.join(__dirname, "..");
 const FORMS = path.join(ROOT, ".github", "ISSUE_TEMPLATE");
 
-const app = loadApp("buildContent, getContent: () => content, reportText, issueLink, mailLink, REPORT_HEAD, REPORT_FORMS, REPORT_URL_MAX, ID_ALIASES", { file });
+const app = loadApp("buildContent, getContent: () => content, reportText, issueLink, mailLink, REPORT_HEAD, REPORT_FORMS, REPORT_URL_MAX, ID_ALIASES, flagUnit, flagFields", { file });
 app.buildContent();
 const content = app.getContent();
 const html = fs.readFileSync(file, "utf8");
@@ -52,6 +53,11 @@ try {
   check("it starts with Ripasso report 1", lines[0] === "Ripasso report 1" && app.REPORT_HEAD === "Ripasso report 1", lines[0]);
   check("one key: value line per field, in order, empty ones left out", same(lines.filter(l => !l.startsWith("  ")).slice(1).map(l => l.split(": ")[0]), fields.filter(f => f[1]).map(f => f[0])), text);
   check("a value's further lines are indented by two spaces, its blank lines left out", lines.slice(-3).join("|") === "note: Line one,|  line two: with a colon|  line three", text);
+  const unitOf = (id, unit) => Object.fromEntries(app.flagFields({ id, unit, exercise: "Fill in the blank", prompt: "…", version: "9.57" })).unit, title = (u) => `${u} (${content.unitById[u].title})`;
+  check("a flag's unit is the one its question is in", unitOf("s-u05-03", "u05") === title("u05") && app.flagUnit({ id: "s-u05-03", unit: "u05" }) === "u05", unitOf("s-u05-03", "u05"));
+  check("…now: a question that has moved since it was flagged (the Wild card unit's, in 9.59)", unitOf("s-u17-y01", "u17") === title("u10"), unitOf("s-u17-y01", "u17"));
+  check("…or that was removed for another, the other's", app.ID_ALIASES["s-u17-y03"] === "s-u13-x06" && unitOf("s-u17-y03", "u17") === title("u13"), unitOf("s-u17-y03", "u17"));
+  check("…and a flag on a question no longer known keeps the unit it was saved with", unitOf("zz-gone", "zz-unit") === "zz-unit", unitOf("zz-gone", "zz-unit"));
 
   section("2. read-reports.js reads them back");
   const want = Object.fromEntries(fields.filter(f => f[1]).map(([k, v]) => [k, String(v).split(/\r\n|\r|\n/).map(x => x.trim()).filter(Boolean).join("\n")]));
