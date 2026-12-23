@@ -212,17 +212,11 @@ From v9.57 the longer sentences unit (u16) has 139 of them, its first, beside 14
 
 From v9.58 the passive and causative unit (u22) has 103 of them, its first, beside 106 new items in its older types. Which ones work? (35) suits it best, since one English passive has several right translations: *essere*, *venire*, *si* and they with no subject side by side, *va presa* beside *deve essere presa*, *lasciami*, *fammi* and *lascia che* for let me, and the verbs that have a passive at all; Fill the grid (21) does what a verb table can't here, the compound passive with its two endings (*è {stato} letto*, *sono {state} lette*), and sets *essere* beside *venire*, is done beside must be done, *lo* beside *gli* with *fare*, *fammi*, *mi faccia* and *fatemi*, and *farsi* now and in the past; Put it in order (19) goes to the garage, the hairdresser's, the lost property office and a hotel, with a theft, a recipe and a noisy neighbour; Ask the question (14) asks what the reply answers (*Da chi è stato dipinto il quadro?*, *Hai fatto riparare la macchina?*); Where does it go? (14) puts back *da*, *stati*, *già*, *non*, *le* and the pronoun before *fare*. Its older types gained 28 sentences, 25 spot the mistake (some right as they stand), 16 endings, 13 replies, 10 sorts, 8 matches and 6 grammar questions, the thin sections first (the passive at a glance, *fare* + infinitive, the modals, the news and notices). No words, transforms or verb tables were added. Transform, its commonest kind at 23%, is now 11%, and it gives 20 kinds of exercise, up from 15.
 
-Ideas for the other units:
+From v9.60 the colloquial unit (u18) has 141 of them, its first, beside 143 new items in its older types. Which ones work? (47) suits it best, with Put it in order: a phrase is right or wrong by who hears it, and several are right at once (what to say to a customer in a bank, to a boss, in front of a grandmother or to a group of friends, which answers to *In bocca al lupo!* fit, which reactions mean not at all, which words fill the gap in *C'era ___ di gente*); Put it in order (37) follows friends reacting to each other, each line hanging on a filler, a reaction or an idiom (*Insomma…*, *Macché!*, *Stai fresco!*, *Che ci vuoi fare*, *Acqua in bocca!*), with a call to a wrong number and a heavy suitcase where the register changes to *Lei*; Ask the question (23) asks in the unit's own words (*Che ne pensi del film?*, *Ci stai per una pizza?*, *Come te la cavi con l'inglese?*, *Dove ci becchiamo?*); Where does it go? (18) puts in place the small words English leaves out or moves (*mica*, *proprio*, *tipo*, *cioè*, *ne* in *se ne va*, *un sacco*); Fill the grid (16) sets one register beside another (*che noia*, *che pizza*, *che palle*), *tu* beside *Lei*, speech beside writing, clipped nouns beside their plurals, and shorthand beside the words in full. With it, every grammar unit uses the five types, but for the nouns and articles unit (u02), which has no conversations.
 
-| Type | Fits |
-|---|---|
-| place (9.36) | u11 (*anche*, *neanche*), u20 (*già*, *appena* in a compound tense) |
-| multi (9.36) | u20 (the tenses that fit), u18 (the registers that fit) |
-| dialogue (9.36) | u18 (spoken exchanges) |
+## Measured mix (9.60)
 
-## Measured mix (9.59)
-
-What `node tools/variety.js --markdown` printed for version 9.59: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.60: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
@@ -246,9 +240,9 @@ What `node tools/variety.js --markdown` printed for version 9.59: the app's own 
 | u15 Time: days, months, dates, clock, duration | 698 | 24 | `recall` 18% | `spot` 8% |  |
 | u16 Building longer sentences: relative pronouns, gerund, impersonal si | 459 | 20 | `spot` 12% | `multi` 12% |  |
 | u22 The passive and the causative | 407 | 20 | `transform` 11% | `spot` 10% |  |
-| u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
+| u18 Colloquial Italian & slang | 568 | 23 | `recall` 12% | `spot` 9% |  |
 
-Over all 21 units (10535 items):
+Over all 21 units (10819 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
@@ -256,20 +250,20 @@ Over all 21 units (10535 items):
 | `spot` | 9% | 21 |
 | `cloze` | 9% | 21 |
 | `transform` | 8% | 21 |
-| `multi` | 7% | 20 |
+| `multi` | 7% | 21 |
 | `grammar` | 6% | 21 |
 | `endings` | 5% | 21 |
 | `reply` | 5% | 21 |
 | `translate` | 5% | 21 |
 | `listen` | 4% | 21 |
-| `ask` | 4% | 20 |
+| `ask` | 4% | 21 |
 | `bank` | 4% | 21 |
 | `conjugation` | 4% | 12 |
+| `dialogue` | 3% | 20 |
+| `place` | 3% | 21 |
 | `sort` | 3% | 21 |
-| `place` | 3% | 20 |
-| `dialogue` | 3% | 19 |
 | `match` | 3% | 21 |
-| `grid` | 3% | 20 |
+| `grid` | 3% | 21 |
 | `agreement` | 1% | 6 |
 | `article` | 1% | 10 |
 | `number` | 1% | 1 |
