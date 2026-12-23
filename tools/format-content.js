@@ -9,6 +9,7 @@
     BUILTIN, SLANG_PACK and the vocab packs   one unit per line (a grammar unit with one note per
                                               line) and one item per line
     LESSONS                                   one section per line, under its unit's line
+    COURSE_REVIEW                             one section per line
     VERB_GYM                                  one verb per line
     VERB_SENTENCES                            one verb per line, with its example sentences
     ID_ALIASES                                one alias per line

@@ -9,6 +9,7 @@
     a pack (BUILTIN, SLANG_PACK, the vocab packs)     one unit per line and one item per line; a
                                                       grammar unit (no mode) with one note per line
     LESSONS                                           one section per line, under its unit's line
+    COURSE_REVIEW                                     one section per line
     VERB_GYM                                          one verb per line
     VERB_SENTENCES                                    one verb per line: its example sentences
     ID_ALIASES                                        one alias per line
@@ -25,7 +26,7 @@
 "use strict";
 const { BOOT_MARK, appScript } = require("./load-app");
 
-const LESSON_NAMES = ["LESSONS"], VERB_NAMES = ["VERB_GYM"], ALIAS_NAMES = ["ID_ALIASES"], LINK_NAMES = ["ITEM_SECTIONS"], SENTENCE_NAMES = ["VERB_SENTENCES", "COMPOUND_SENTENCES", "PASSATO_REMOTO"];
+const LESSON_NAMES = ["LESSONS"], PAGE_NAMES = ["COURSE_REVIEW"], VERB_NAMES = ["VERB_GYM"], ALIAS_NAMES = ["ID_ALIASES"], LINK_NAMES = ["ITEM_SECTIONS"], SENTENCE_NAMES = ["VERB_SENTENCES", "COMPOUND_SENTENCES", "PASSATO_REMOTO"];
 
 // JSON.stringify, made safe inside a <script>: "</script" and "<!--" would end or confuse the
 // script, so they are written with an escape (which JSON.parse and JavaScript read back unchanged).
@@ -53,16 +54,16 @@ function formatPack(p) {
   flush();
   return "{\n" + lines.map(l => "  " + l).join(",\n") + "\n}";
 }
-// LESSONS: each unit's lesson on a line of its own, with its sections one per line beneath it.
-function formatLessons(lessons) {
-  const lesson = l => "{" + Object.keys(l).map(k => json(k) + ":" + (k === "sections" && Array.isArray(l[k]) ? block("[", l[k].map(json), "    ", "  ", "]") : json(l[k]))).join(",") + "}";
-  return block("{", Object.keys(lessons).map(u => json(u) + ": " + lesson(lessons[u])), "  ", "", "}");
-}
+// A lesson: its fields on a line of their own, with its sections one per line beneath it. LESSONS holds one for each unit;
+// COURSE_REVIEW, the Course review page in the Rules tab, is one by itself.
+const formatLesson = (l, indent, close) => "{" + Object.keys(l).map(k => json(k) + ":" + (k === "sections" && Array.isArray(l[k]) ? block("[", l[k].map(json), indent, close, "]") : json(l[k]))).join(",") + "}";
+const formatLessons = lessons => block("{", Object.keys(lessons).map(u => json(u) + ": " + formatLesson(lessons[u], "    ", "  ")), "  ", "", "}");
 const formatList = list => block("[", list.map(json), "  ", "", "]");                                        // VERB_GYM
 const formatMap = map => block("{", Object.keys(map).map(k => json(k) + ": " + json(map[k])), "  ", "", "}"); // ID_ALIASES, ITEM_SECTIONS, VERB_SENTENCES
 
 function formatConstant(name, value) {
   if (LESSON_NAMES.includes(name)) return formatLessons(value);
+  if (PAGE_NAMES.includes(name)) return formatLesson(value, "  ", "");
   if (VERB_NAMES.includes(name)) return formatList(value);
   if (ALIAS_NAMES.includes(name) || LINK_NAMES.includes(name) || SENTENCE_NAMES.includes(name)) return formatMap(value);
   if (value && Array.isArray(value.items)) return formatPack(value);
@@ -118,8 +119,8 @@ function packNames(html) {
   if (!m) throw new Error("Could not find BUILTIN_PACKS in index.html.");
   return m[1].split(",").map(s => s.trim()).filter(n => /^[A-Z][A-Z0-9_]*$/.test(n) && findLiteral(html, n));
 }
-// Every content constant that has a layout: the literal packs, LESSONS, VERB_GYM, VERB_SENTENCES, ID_ALIASES and ITEM_SECTIONS.
-const contentNames = html => packNames(html).concat(LESSON_NAMES, VERB_NAMES, SENTENCE_NAMES, ALIAS_NAMES, LINK_NAMES).filter(n => findLiteral(html, n));
+// Every content constant that has a layout: the literal packs, LESSONS, COURSE_REVIEW, VERB_GYM, VERB_SENTENCES, ID_ALIASES and ITEM_SECTIONS.
+const contentNames = html => packNames(html).concat(LESSON_NAMES, PAGE_NAMES, VERB_NAMES, SENTENCE_NAMES, ALIAS_NAMES, LINK_NAMES).filter(n => findLiteral(html, n));
 
 // The packs written as literals, parsed: [{ name, pack }], in the order of BUILTIN_PACKS.
 const literalPacks = html => packNames(html).map(name => ({ name, pack: parseLiteral(html, name) }));

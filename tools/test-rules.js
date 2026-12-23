@@ -36,6 +36,13 @@
        participle is regular and whether it agrees, and what the tense is for.
     3d. The agreement drill (agreementDrill, from 9.29): the adjective form and the gender the answer panel names, for
        a noun whose plural changes gender (il paio → le paia, l'uovo → le uova) and for ordinary ones.
+    3j. The Wild card (from 9.59), for a new learner, with one unit begun, with five and with all of them, and with
+       the day's new items used up: when a unit counts as begun (three questions of its own answered; a word shared
+       with another unit, a mixed question and whatever came from the old Wild card unit don't count), how many
+       questions are new and which, how many are mixed and when they may come, that they are spread evenly over the
+       units begun and differ from session to session, the other lengths, and that being due or missed makes no odds.
+    3k. A Continue unit that is no longer in the course (from 9.59): the Wild card unit (u17) becomes the last grammar
+       unit, on loading, from a backup and from another device; any other becomes the first.
     3h. Which preposition? (from 9.33): the blank, the right choice and each wrong one's reason, for a few verbs.
     3g. stare + gerund (from 9.33): the verbs it leaves out, what it accepts, and a wrong answer's parts.
     3f. Build the compound (from 9.33): when it opens, what it accepts, and a wrong answer's parts, case by case.
@@ -75,7 +82,8 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "spSaved: typeof spSaved === 'undefined' ? null : spSaved, spSetLength: typeof spSetLength === 'undefined' ? null : spSetLength, spLeft: typeof spLeft === 'undefined' ? null : spLeft, "
   + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, vgPrepExercise: typeof vgPrepExercise === 'undefined' ? null : vgPrepExercise, "
   + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }, "
-  + "placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, checkPlace: typeof checkPlace === 'undefined' ? null : checkPlace, checkMulti: typeof checkMulti === 'undefined' ? null : checkMulti, checkDialogue: typeof checkDialogue === 'undefined' ? null : checkDialogue" });
+  + "placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, checkPlace: typeof checkPlace === 'undefined' ? null : checkPlace, checkMulti: typeof checkMulti === 'undefined' ? null : checkMulti, checkDialogue: typeof checkDialogue === 'undefined' ? null : checkDialogue, "
+  + "begunUnits: typeof begunUnits === 'undefined' ? null : begunUnits, wildLast: typeof wildLast === 'undefined' ? null : wildLast, sessionIds, startSession, itemSection, ID_ALIASES, mergeProgress, adoptRemote" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
 
@@ -953,6 +961,141 @@ function practiceTypesChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3j. the Wild card */
+// Written out by hand: what a session is made of, for learners who have begun nothing, one unit, five and all of them.
+function wildChecks() {
+  section("3j. The Wild card: units begun, new and mixed questions, and an even spread (from 9.59)");
+  const from = T.total;
+  if (!app.begunUnits) { check("the new Wild card is in this version", false); return; }
+  const mem = {}, realGet = app.Store.get, realSet = app.Store.set; // a stand-in for the device's storage (Node keeps nothing)
+  app.Store.get = (k) => k in mem ? JSON.parse(mem[k]) : null; app.Store.set = (k, v) => { if (k === "itapp.wild.v1") mem[k] = JSON.stringify(v); return true; };
+  const item = (id) => content.items[id], all = content.units.filter(u => !u.mode).map(u => u.id); // the grammar units
+  const use = {}; for (const i of content.list) (use[app.pid(i.id)] = use[app.pid(i.id)] || new Set()).add(i.unit); // the units that use each record
+  const heirs = new Set(Object.entries(app.ID_ALIASES).filter(([id]) => id.includes("-u17-")).map(([, to]) => to)); // the items that took over a removed Wild card question's progress
+  const own = (u) => content.byUnit[u].filter(i => !i.mix && !i.id.includes("-u17-") && !heirs.has(i.id) && use[app.pid(i.id)].size === 1);
+  const meet = (items, o = {}) => items.forEach((i, k) => { app.progress().items[app.pid(i.id)] = Object.assign({ box: 1 + k % 5, due: T0 + DAY, lapses: 0, lastSeen: T0 - DAY, lastWrong: 0, seenCount: 2, lastRight: T0 - DAY }, typeof o === "function" ? o(k) : o); });
+  // a learner who has met n questions of their own in each unit named, with so many new items left today
+  const learner = (met, { left = 10, length = 12, at = "u01", of } = {}) => {
+    const p = app.reset(); p.currentUnit = at; p.settings.lessonLength = length; p.settings.newPerDay = 20; app.today().new = 20 - left; delete mem["itapp.wild.v1"];
+    for (const [u, n] of Object.entries(met)) meet(own(u).slice(0, n), of);
+  };
+  const isNew = (id) => app.rec(id).box === 0, units = (ids) => ids.map(id => item(id).unit), kinds = (ids) => ({ n: ids.length, new: ids.filter(isNew).length, mixed: ids.filter(id => item(id).mix).length });
+  const session = () => { app.startSession("wild"); const s = app.session(), ids = s ? s.queue.map(q => q.ex.item.id) : []; app.setSession(null); app.S().screen = "test"; return ids; }; // as the button starts it
+  const many = (n) => Array.from({ length: n }, session);
+  const seen = (rs, k) => [...new Set(rs.map(r => kinds(r)[k]))].sort((a, b) => a - b); // the different numbers of new (or mixed) questions over many sessions
+  const tally2 = (list) => list.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {});
+  const every = Object.fromEntries(all.map(u => [u, 30]));
+  try {
+    app.clock.t = T0; app.setRandom(seeded(59));
+    // when a unit counts as begun
+    learner({ u15: 2 });
+    check("begun: two of the Time unit's own questions answered are not enough", same(app.begunUnits(), []), show(app.begunUnits()));
+    meet([own("u15")[5]]);
+    check("begun: a third is", same(app.begunUnits(), ["u15"]), show(app.begunUnits()));
+    learner({}); meet(content.list.filter(i => i.unit === "u06" && use[app.pid(i.id)].size > 1).slice(0, 12));
+    check("begun: twelve words shared with other units begin none of them", same(app.begunUnits(), []), show(app.begunUnits()));
+    learner({ u15: 6 }); const lent = own("u15").slice(0, 4); lent.forEach(i => { i.mix = ["u05", "u15"]; }); const asMixed = app.begunUnits(); lent.forEach(i => { delete i.mix; }); // as if four of the six were mixed ones
+    check("begun: mixed questions don't count", same(asMixed, []) && same(app.begunUnits(), ["u15"]), show(asMixed));
+    learner({}); meet(content.byUnit.u15.filter(i => !i.mix && i.id.includes("-u17-"))); meet([...heirs].map(item).filter(i => i.unit === "u15"));
+    check("begun: nor do questions that came from the old Wild card unit, or hold the progress of one", Object.keys(app.progress().items).length >= 6 && same(app.begunUnits(), []), show(app.begunUnits()));
+    learner({}); meet(content.byUnit.vb.slice(0, 20)); meet(content.byUnit[flashUnit].slice(0, 20));
+    check("begun: nor Verbs tenses and flashcards", same(app.begunUnits(), []), show(app.begunUnits()));
+    learner(every);
+    check(`begun: all ${all.length} grammar units, in the order on screen`, same(app.begunUnits(), all), show(app.begunUnits()));
+
+    // a new learner
+    const place = (id) => { const at = app.itemSection(id); return at && at.unit === item(id).unit ? at.index : 99; }; // the lesson section that teaches it, or 99 for another unit's or none
+    const inOrder = (u, ids) => { // the new questions of unit u among ids come from the earliest sections that had any
+      const fresh = ids.filter(id => item(id).unit === u && isNew(id)), left = content.byUnit[u].filter(i => !i.mix && isNew(i.id) && !fresh.some(id => app.pid(id) === app.pid(i.id)));
+      return fresh.length > 0 && Math.max(...fresh.map(place)) <= Math.min(...left.map(i => place(i.id)));
+    };
+    learner({}); let s = session();
+    check("nothing begun: ten new questions, today's allowance, all from the Continue unit", same(kinds(s), { n: 10, new: 10, mixed: 0 }) && units(s).every(u => u === "u01"), show([kinds(s), units(s)]));
+    check("…in the order of its lesson", inOrder("u01", s), show(s.map(place)));
+    learner({}, { left: 20, at: "u15" }); s = session();
+    check("nothing begun, twenty left today and Continue at Time: twelve new questions from Time, none of them mixed", same(kinds(s), { n: 12, new: 12, mixed: 0 }) && units(s).every(u => u === "u15"), show([kinds(s), units(s)]));
+    learner({ u03: 2 }); s = session();
+    check("nothing begun but two questions met: those two and ten new ones", same(kinds(s), { n: 12, new: 10, mixed: 0 }) && units(s).filter(u => u === "u03").length === 2, show([kinds(s), units(s)]));
+    learner({}, { left: 0 });
+    check("nothing begun and none left today: nothing to practise", session().length === 0);
+
+    // one unit begun
+    learner({ u02: 40 }); let rs = many(60);
+    check("one unit begun, 40 met: twelve questions, all from it", rs.every(r => r.length === 12 && units(r).every(u => u === "u02")));
+    check("…two or three of them new, sometimes two and sometimes three", same(seen(rs, "new"), [2, 3]), show(seen(rs, "new")));
+    learner({ u02: 4 }); s = session();
+    check("one unit begun, only four met: those four, and new ones to fill the session, in the order of its lesson", same(kinds(s), { n: 12, new: 8, mixed: 0 }) && units(s).every(u => u === "u02") && inOrder("u02", s), show([kinds(s), s.map(place)]));
+    learner({ u02: 4 }, { left: 3 }); s = session();
+    check("…with three left today: those four and three new, a shorter session", same(kinds(s), { n: 7, new: 3, mixed: 0 }), show(kinds(s)));
+    learner({ u02: 4 }, { left: 0 }); s = session();
+    check("…with none left today: those four alone", same(kinds(s), { n: 4, new: 0, mixed: 0 }), show(kinds(s)));
+
+    // five begun, one of them practised far more than the others
+    learner({ u01: 300, u02: 5, u03: 5, u04: 5, u05: 5 }); rs = many(100);
+    const share = tally2(rs.flatMap(units)), spread = rs.map(r => Object.values(tally2(units(r))));
+    check("five units begun: each comes up two or three times in twelve, however much it has been practised", rs.every(r => r.length === 12) && spread.every(c => c.length === 5 && c.every(n => n === 2 || n === 3)), show(spread.find(c => c.length !== 5 || c.some(n => n < 2 || n > 3))));
+    check("…and over a hundred sessions each has its fifth of the questions", Object.values(share).every(n => n >= 230 && n <= 250), show(share));
+    check("…never one from a unit that hasn't been begun, and no mixed one, as each draws on another unit", rs.flat().every(id => ["u01", "u02", "u03", "u04", "u05"].includes(item(id).unit)) && same(seen(rs, "mixed"), [0]));
+    check("…never the same question twice in a session", rs.every(r => new Set(r.map(app.pid)).size === r.length));
+
+    // all of them begun
+    learner(every); rs = many(210);
+    check("every unit begun: twelve questions from twelve different units", rs.every(r => new Set(units(r)).size === 12 && r.length === 12));
+    check("…two or three of them new", same(seen(rs, "new"), [2, 3]), show(seen(rs, "new")));
+    check("…two of them mixed", same(seen(rs, "mixed"), [2]), show(seen(rs, "mixed")));
+    check("…and any two sessions in a row cover every unit, those that sat one out coming first in the next", rs.every((r, k) => !k || new Set(units(r).concat(units(rs[k - 1]))).size === all.length));
+    const each = tally2(rs.flatMap(units));
+    check("…so that over 210 sessions no unit has many more questions than another (120 each on average)", all.every(u => each[u] >= 105 && each[u] <= 135), show(each));
+    learner(every, { left: 0 }); rs = many(40);
+    check("…with none left today: twelve questions, every one already met", rs.every(r => r.length === 12) && same(seen(rs, "new"), [0]), show(seen(rs, "new")));
+    learner(every, { left: 1 }); rs = many(40);
+    check("…with one left today: one new", rs.every(r => r.length === 12) && same(seen(rs, "new"), [1]), show(seen(rs, "new")));
+    for (const [length, fresh, mixed] of [[8, [1, 2], 1], [16, [3, 4], 3], [24, [5], 4], [32, [6, 7], 5]]) {
+      learner(every, { length, left: 20 }); rs = many(60);
+      const even = rs.every(r => { const c = all.map(u => units(r).filter(x => x === u).length); return Math.max(...c) - Math.min(...c) <= 1; });
+      check(`…at ${length} questions: ${fresh.join(" or ")} new and ${mixed} mixed, and no unit twice before every other has had a turn`, rs.every(r => r.length === length) && same(seen(rs, "new"), fresh) && same(seen(rs, "mixed"), [mixed]) && even, show([seen(rs, "new"), seen(rs, "mixed"), even]));
+    }
+
+    // mixed questions wait for every unit they draw on; met ones come too
+    learner(Object.assign({}, every, { u05: 2 })); rs = many(100);
+    const mixes = rs.flat().filter(id => item(id).mix);
+    check("every unit begun but Verb tenses: no question from it, and no mixed one that draws on it", rs.flat().every(id => item(id).unit !== "u05" && !(item(id).mix || []).includes("u05")) && mixes.length === 200, show(mixes.length));
+    learner(every); meet(content.list.filter(i => i.mix)); app.today().new = 20; rs = many(60);
+    check("mixed questions already met come when no new ones may", same(seen(rs, "mixed"), [2]) && same(seen(rs, "new"), [0]), show([seen(rs, "mixed"), seen(rs, "new")]));
+
+    // due or not, missed or not
+    learner(every, { left: 0, of: (k) => k % 2 ? { due: T0 - DAY, lapses: 4, box: 1 } : { due: T0 + 9 * DAY, lapses: 0, box: 6 } }); rs = many(210);
+    const weak = rs.flat().filter(id => app.rec(id).lapses).length / rs.flat().length;
+    check("a question due and often missed comes no sooner than one that isn't (half of each met, about half of each asked)", weak > 0.46 && weak < 0.54, show(weak));
+
+    // the units of the last session, kept on the device
+    learner(every); s = session();
+    check("the units of a session are kept in itapp.wild.v1, one entry a question", same(JSON.parse(mem["itapp.wild.v1"]).sort(), units(s).sort()), mem["itapp.wild.v1"]);
+    const kept = mem["itapp.wild.v1"]; app.sessionIds("wild");
+    check("…when it starts, not when the summary looks whether another round is left", mem["itapp.wild.v1"] === kept);
+    for (const bad of ['{"u01":3}', '"u01"', "[1,null,{}]", '["u99","fc01"]', "{not json"]) { mem["itapp.wild.v1"] = bad; let n = 0; try { n = session().length; } catch (e) { n = String(e); } check(`…and a damaged value, ${bad}, does no harm`, n === 12, n); }
+    app.Store.set = () => { throw new Error("refused"); };
+    let n = 0; try { n = session().length; } catch (e) { n = String(e); }
+    check("…nor does a device that refuses to keep it", n === 12, n);
+  } finally { app.Store.get = realGet; app.Store.set = realSet; app.setSession(null); app.S().screen = "test"; app.reset(); app.clock.t = null; app.setRandom(seeded(1)); }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3k. a Continue unit that has gone */
+function goneUnitChecks() {
+  section("3k. A Continue unit that is no longer in the course (from 9.59)");
+  const from = T.total, LAST = "u18"; // Colloquial Italian & slang, the last grammar unit once the Wild card unit went
+  const grammar = content.units.filter(u => !u.mode).map(u => u.id);
+  check("the Wild card unit is gone: no unit, no item in it, and Colloquial Italian comes last", !content.unitById.u17 && !(content.byUnit.u17 || []).length && grammar[grammar.length - 1] === LAST, show(grammar));
+  const load = (unit) => { app.reset().currentUnit = unit; app.buildContent(); return app.progress().currentUnit; };
+  for (const [unit, to] of [["u17", LAST], ["u05", "u05"], [LAST, LAST], ["u99", "u01"], [null, "u01"], ["fc01", "u01"], ["vb", "u01"]]) check(`Continue at ${unit === null ? "no unit" : unit} opens at ${to}`, load(unit) === to, load(unit));
+  app.setProgress(app.mergeProgress(app.reset(), { v: 2, items: {}, days: {}, currentUnit: "u17", updatedAt: Date.now() })); app.buildContent();
+  check("a backup made at the Wild card unit opens at the last unit", app.progress().currentUnit === LAST, app.progress().currentUnit);
+  app.reset().currentUnit = "u05"; app.adoptRemote({ items: {}, days: {}, currentUnit: "u17", updatedAt: Date.now() + 1000 });
+  check("another device at the Wild card unit brings this one to the last unit", app.progress().currentUnit === LAST, app.progress().currentUnit);
+  app.reset(); tally(from);
+}
+
 /* ------------------------------------------------------------------ 4. in the real app */
 async function browserChecks() {
   section("4. In the real app: the streak, midnight and a change of time zone (Chromium, the clock fixed)");
@@ -1028,6 +1171,8 @@ async function browserChecks() {
   stareDrillChecks();
   prepDrillChecks();
   practiceTypesChecks();
+  wildChecks();
+  goneUnitChecks();
   if (BROWSER) await browserChecks(); else console.log("\n(--no-browser: the checks in the real app were left out)");
   T.summary();
 })().catch(e => { T.stopped(e); T.summary(); });
