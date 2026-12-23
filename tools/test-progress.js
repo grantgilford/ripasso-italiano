@@ -666,13 +666,14 @@ async function runSession(page, start, maxSteps = 200) { // start: a Today butto
         "itapp.audio.v1": "slow",
         "itapp.seen.v1": info.version,
         "itapp.backup.v1": { at: T - 3 * DAY, snooze: T + 4 * DAY, welcomed: true },
-        "itapp.reading.v1": Object.fromEntries(info.lessonUnits.map((u, k) => [u, 3 + (k % 5)])),
+        "itapp.reading.v1": Object.fromEntries(info.lessonUnits.concat("review").map((u, k) => [u, 3 + (k % 5)])), // from 9.59 the Course review page too
         "itapp.migratedV1": true,
         "itapp.lasttype.v1": longest("grammar", 2000).map((id, k) => [id, typeKeys[k % typeKeys.length]]).concat(longest("verbs", 2000).map((id, k) => [id, ["vtenseid", "vmeaning", "vswitch", "vperson"][k % 4]])),
         "itapp.confusions.v1": Array.from({ length: Math.floor(words.length / 2) }, (_, k) => [words[2 * k], words[2 * k + 1]].sort().concat(9999)),
         "itapp.errors.v1": Array.from({ length: 20 }, (_, k) => ({ m: errMsg, at: errAt, screen: "session", v: info.version, t: T - (20 - k) * 3600e3, n: 999 })),
         // from 9.31, the Verbs section's weak spots: 1,500 cells under the longest verbs
         "itapp.vgmiss.v1": Array.from({ length: 1500 }, (_, k) => [longestVerbs[k % longestVerbs.length], k % 8, k % 6, 99, T - k * 60e3]),
+        "itapp.wild.v1": Array.from({ length: 32 }, (_, k) => info.lessonUnits[k % info.lessonUnits.length]), // from 9.59, the units of the last Wild card session
       };
       const caps = `${otherKeys["itapp.lasttype.v1"].length} last kinds, ${otherKeys["itapp.confusions.v1"].length} mix-ups, ${otherKeys["itapp.errors.v1"].length} problems, ${otherKeys["itapp.vgmiss.v1"].length} verb weak spots`;
       // Section 8's worst case, plus worst-case records under made-up ids (standing in for items not written yet), as many

@@ -360,6 +360,8 @@ async function courseReview(browser, origin) {
     if (first) { // every link, once
       const r = await page.evaluate(async () => {
         const out = { n: 0, bad: [], units: new Set() }, drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), all = [...document.querySelectorAll(".lesson a.xref")].length;
+        const want = [...JSON.stringify(COURSE_REVIEW).matchAll(/\[\[(\w+)#(\d+)\|/g)].map(m => m[1] + "#" + m[2]), got = [...document.querySelectorAll(".lesson a.xref")].map(a => a.dataset.ref + "#" + (Number(a.dataset.jump) + 1)); // where the page's text says each goes, in order
+        if (want.join() !== got.join()) out.bad.push(`drawn as ${got.find((x, i) => x !== want[i])}, written as ${want.find((x, i) => x !== got[i])}`);
         for (let i = 0; i < all; i++) {
           let a = document.querySelectorAll(".lesson a.xref")[i]; a.scrollIntoView({ block: "center" });
           const { ref, jump } = a.dataset, name = `${a.textContent} → ${ref}#${Number(jump) + 1}`, y = a.getBoundingClientRect().top; a.click(); await drawn();

@@ -29954,8 +29954,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.58";
-const CHANGES = "Unit 20, The passive and the causative, has 209 new exercises: the passive with essere, venire, andare and si, what Italian says instead, having things done with fare and farsi, and letting with lasciare. Its lesson is clearer, and many older exercises accept more right answers."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.59";
+const CHANGES = "The Wild card is now only the button on Today, and it draws evenly on the units you've begun, mostly on questions you've met. The Wild card unit has gone: its questions are in the units that teach their rules, and its lesson is now the Course review, at the top of Rules."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());
