@@ -123,6 +123,27 @@ const contentNames = html => packNames(html).concat(LESSON_NAMES, VERB_NAMES, SE
 
 // The packs written as literals, parsed: [{ name, pack }], in the order of BUILTIN_PACKS.
 const literalPacks = html => packNames(html).map(name => ({ name, pack: parseLiteral(html, name) }));
+// Puts items into packs ([{ name, pack }]), each straight after the last item of its unit, in the order given, in the pack
+// that holds the unit (a new unit's first items go after the items of the unit listed before it). The items must not be in
+// a pack already. Returns, for each unit: { unit, name, n, anchor (the item they follow, or null), after (its unit), first }.
+function placeItems(packs, items) {
+  const byUnit = new Map();
+  for (const it of items) { if (!byUnit.has(it.unit)) byUnit.set(it.unit, []); byUnit.get(it.unit).push(it); }
+  return [...byUnit].map(([unit, list]) => {
+    const { name, pack } = packs.find(p => p.pack.units.some(u => u.id === unit));
+    const lastOf = u => pack.items.map(i => i.unit).lastIndexOf(u);
+    let last = lastOf(unit), after = unit;
+    if (last < 0) { // a new unit's first items go after the unit before it in the list (by order) that has items
+      const order = u => pack.units.find(x => x.id === u).order || 0;
+      const before = pack.units.filter(u => order(u.id) < order(unit) && lastOf(u.id) >= 0).sort((a, b) => order(b.id) - order(a.id))[0];
+      last = before ? lastOf(before.id) : -1;
+      after = before ? before.id : null;
+    }
+    const anchor = last >= 0 ? pack.items[last].id : null;
+    pack.items.splice(last + 1, 0, ...list);
+    return { unit, name, n: list.length, anchor, after, first: list[0].id };
+  });
+}
 // The html with a content constant replaced by value, in its layout.
 const writeConstant = (html, name, value) => replaceLiteral(html, name, formatConstant(name, value));
 // The line (from 1) on which text first appears in html, or 0.
@@ -134,4 +155,4 @@ function formatAll(html) {
   return html;
 }
 
-module.exports = { findLiteral, parseLiteral, replaceLiteral, formatConstant, formatAll, packNames, contentNames, literalPacks, writeConstant, lineOf, json };
+module.exports = { findLiteral, parseLiteral, replaceLiteral, formatConstant, formatAll, packNames, contentNames, literalPacks, placeItems, writeConstant, lineOf, json };
