@@ -220,65 +220,64 @@ Ideas for the other units:
 | multi (9.36) | u20 (the tenses that fit), u18 (the registers that fit) |
 | dialogue (9.36) | u18 (spoken exchanges) |
 
-## Measured mix (9.58)
+## Measured mix (9.59)
 
-What `node tools/variety.js --markdown` printed for version 9.58: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+What `node tools/variety.js --markdown` printed for version 9.59: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
 | u01 Essere, subject pronouns & basics | 450 | 23 | `recall` 17% | `cloze` 9% |  |
-| u02 Nouns, gender & articles | 566 | 20 | `recall` 10% | `spot` 10% |  |
+| u02 Nouns, gender & articles | 567 | 20 | `recall` 10% | `spot` 10% |  |
 | u03 Present tense: regular -are verbs | 635 | 22 | `conjugation` 17% | `cloze` 9% |  |
 | u04 Irregular verbs: present tense | 618 | 17 | `cloze` 11% | `grammar` 9% |  |
-| u05 Verb tenses: present, past, future and conditional | 700 | 17 | `conjugation` 15% | `cloze` 11% |  |
-| u06 Adjectives | 601 | 22 | `recall` 13% | `agreement` 12% |  |
-| u19 Possessives | 445 | 19 | `spot` 12% | `cloze` 9% |  |
-| u07 Numbers | 428 | 23 | `number` 18% | `spot` 9% |  |
-| u08 Adverbs | 574 | 19 | `recall` 19% | `cloze` 10% |  |
-| u09 Questions | 484 | 20 | `recall` 15% | `cloze` 10% |  |
-| u10 Prepositions | 487 | 22 | `recall` 17% | `cloze` 9% |  |
+| u05 Verb tenses: present, past, future and conditional | 702 | 17 | `conjugation` 15% | `cloze` 11% |  |
+| u06 Adjectives | 613 | 22 | `recall` 13% | `agreement` 11% |  |
+| u19 Possessives | 448 | 19 | `spot` 12% | `cloze` 9% |  |
+| u07 Numbers | 434 | 23 | `number` 18% | `spot` 9% |  |
+| u08 Adverbs | 575 | 19 | `recall` 19% | `cloze` 10% |  |
+| u09 Questions | 485 | 20 | `recall` 15% | `cloze` 10% |  |
+| u10 Prepositions | 491 | 22 | `recall` 17% | `cloze` 9% |  |
 | u11 Conjunctions | 356 | 19 | `recall` 17% | `spot` 10% |  |
-| u12 The subjunctive (congiuntivo) | 479 | 20 | `cloze` 10% | `spot` 9% |  |
-| u20 The compound tenses | 356 | 20 | `transform` 10% | `cloze` 10% |  |
-| u13 Object pronouns, reflexives, ne & ci | 411 | 20 | `transform` 13% | `spot` 10% |  |
-| u21 Quantities and partitives | 426 | 23 | `recall` 11% | `multi` 10% |  |
-| u14 Formal & informal: register and the imperative | 600 | 22 | `transform` 13% | `recall` 12% |  |
-| u15 Time: days, months, dates, clock, duration | 680 | 24 | `recall` 19% | `spot` 8% |  |
-| u16 Building longer sentences: relative pronouns, gerund, impersonal si | 452 | 20 | `spot` 12% | `multi` 12% |  |
-| u22 The passive and the causative | 403 | 20 | `transform` 11% | `spot` 10% |  |
+| u12 The subjunctive (congiuntivo) | 491 | 20 | `cloze` 10% | `spot` 9% |  |
+| u20 The compound tenses | 358 | 20 | `transform` 10% | `cloze` 10% |  |
+| u13 Object pronouns, reflexives, ne & ci | 420 | 20 | `transform` 13% | `spot` 11% |  |
+| u21 Quantities and partitives | 432 | 23 | `recall` 11% | `multi` 9% |  |
+| u14 Formal & informal: register and the imperative | 612 | 22 | `transform` 13% | `recall` 12% |  |
+| u15 Time: days, months, dates, clock, duration | 698 | 24 | `recall` 18% | `spot` 8% |  |
+| u16 Building longer sentences: relative pronouns, gerund, impersonal si | 459 | 20 | `spot` 12% | `multi` 12% |  |
+| u22 The passive and the causative | 407 | 20 | `transform` 11% | `spot` 10% |  |
 | u18 Colloquial Italian & slang | 284 | 18 | `recall` 24% | `cloze` 11% |  |
-| u17 Wild card | 178 | 21 | `spot` 16% | `transform` 14% |  |
 
-Over all 22 units (10613 items):
+Over all 21 units (10535 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
-| `recall` | 10% | 20 |
-| `spot` | 9% | 22 |
-| `cloze` | 9% | 22 |
-| `transform` | 8% | 22 |
+| `recall` | 10% | 19 |
+| `spot` | 9% | 21 |
+| `cloze` | 9% | 21 |
+| `transform` | 8% | 21 |
 | `multi` | 7% | 20 |
-| `grammar` | 6% | 22 |
-| `endings` | 5% | 22 |
-| `reply` | 5% | 22 |
-| `translate` | 5% | 22 |
-| `listen` | 4% | 22 |
+| `grammar` | 6% | 21 |
+| `endings` | 5% | 21 |
+| `reply` | 5% | 21 |
+| `translate` | 5% | 21 |
+| `listen` | 4% | 21 |
 | `ask` | 4% | 20 |
-| `bank` | 4% | 22 |
-| `conjugation` | 4% | 13 |
-| `sort` | 3% | 22 |
+| `bank` | 4% | 21 |
+| `conjugation` | 4% | 12 |
+| `sort` | 3% | 21 |
 | `place` | 3% | 20 |
 | `dialogue` | 3% | 19 |
-| `match` | 3% | 22 |
+| `match` | 3% | 21 |
 | `grid` | 3% | 20 |
-| `agreement` | 1% | 7 |
-| `article` | 1% | 11 |
-| `number` | 1% | 2 |
-| `plural` | 1% | 11 |
-| `meaning` | <1% | 20 |
-| `meanType` | <1% | 20 |
-| `clock` | <1% | 2 |
-| `preparticle` | <1% | 4 |
+| `agreement` | 1% | 6 |
+| `article` | 1% | 10 |
+| `number` | 1% | 1 |
+| `plural` | 1% | 10 |
+| `meaning` | <1% | 19 |
+| `meanType` | <1% | 19 |
+| `clock` | <1% | 1 |
+| `preparticle` | <1% | 3 |
 
 No unit is flagged.
 
