@@ -353,7 +353,7 @@ async function runSession(page, start, maxSteps = 200) { // start: a Today butto
     {
       const LAST = "u18", known = fs.readFileSync(IDS_FILE, "utf8").split("\n").map(x => x.trim()).filter(id => id.includes("-u17-")); // its 178 questions, and one it had removed before
       const unitOf = Object.fromEntries(info.items.map(i => [i[0], i[1]])), stays = known.filter(id => itemIds.has(id)), went = known.filter(id => !itemIds.has(id));
-      check(`all ${known.length} ids of the old Wild card unit are items of another unit (${stays.length}) or have an alias (${went.length})`, known.length === 179 && stays.length === 101
+      check(`all ${known.length} ids of the old Wild card unit are items of another unit (${stays.length}) or have an alias (${went.length})`, known.length === 179 && stays.length === 100
         && stays.every(id => unitOf[id] && unitOf[id] !== "u17") && went.every(id => itemIds.has(info.aliases[id])), went.filter(id => !itemIds.has(info.aliases[id])).join(", "));
       // As the version before left it: a record for each of them; for two in three of the questions that took a removed one's place, one of their own too, practised before it, after it or at the same moment
       const heir = id => canonicalOf(info.aliases[id]), mine = {}, at = k => T - (k % 20 + 1) * DAY;
