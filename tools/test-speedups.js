@@ -618,7 +618,7 @@ async function openApp(browser, origin, { seed = false, init = null } = {}) {
       const { page, context } = await openApp(browser, origin, { seed: true });
       const built = await page.evaluate(() => {
         const plain = REF.sameBuild(), had = packs, c = content;
-        const s = content.byUnit.u01.find(i => i.type === "sentence" && rec(i.id).box >= 5), v = content.byUnit.u02.find(i => i.type === "vocab");
+        const s = content.list.find(i => i.type === "sentence" && rec(i.id).box >= 5), v = content.byUnit.u02.find(i => i.type === "vocab");
         packs = { zzcopy: { pack: "zzcopy", version: 1, importedAt: 5, units: [{ id: "zz2", title: "Copies", order: 998 }],
           items: [Object.assign({}, s, { id: "s-zz-copy", unit: "zz2" }), Object.assign({}, s, { id: "s-zz-copy2", unit: "zz2" }), Object.assign({}, v, { note: "from the pack" }), { id: "v-zz-one", unit: "zz2", type: "vocab", it: "zumzum", en: ["buzz"], pos: "adverb" }] } };
         buildContent();

@@ -342,7 +342,7 @@ const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) {
         }
         for (const id of notTricky) { const q = s.queue.find(x => x.ex.item.id === id); if (!q || q.reintro) out.notTricky.push(id); }
         // answer every introduction right: a recognition one on an item with a typed exercise leaves the record alone and brings a typed follow-up
-        session = s; S.screen = "session"; S.feedback = null; resetExState();
+        session = s; S.screen = "session"; S.feedback = null; resetExState(); render(); // drawn as the app draws a session's first exercise: a New tense card may come first
         const seen = {};
         for (let n = 0; S.screen === "session" && n < 80; n++) {
           const q = current(), id = q.ex.item.id, before = JSON.stringify(progress.items[pid(id)]);
