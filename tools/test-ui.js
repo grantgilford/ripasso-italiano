@@ -312,7 +312,8 @@ async function verbsScreens(browser, origin) {
 }
 
 /* The Course review page (from 9.59): its card on Rules, the page itself, every link in it and the ways back, the last unit's
-   button, Look up and a rule sheet's link to it. */
+   button, Look up and a rule sheet's link to it. From 9.61 also its contents in named groups, the Contents button beside the
+   chips, its links to its own sections, and that no link under "In full" breaks across two lines. */
 async function courseReview(browser, origin) {
   let first = true;
   for (const [width, height, scheme, label] of [[390, 844, "light", "390×844 light"], [390, 844, "dark", "390×844 dark"], [360, 740, "light", "360×740 light"], [360, 740, "dark", "360×740 dark"], [325, 703, "light", "120% text"]]) {
@@ -333,6 +334,18 @@ async function courseReview(browser, origin) {
     check(L("it is no unit: no number, no Practise, no Glossary, and nothing to continue on a first visit"), p.unitish === 0 && !p.cont, String(p.unitish));
     check(L("…and nothing of it is in the course or in Units"), await page.evaluate(() => !content.units.some(u => u.id === "review" || /course review/i.test(u.title)) && !content.unitById.review && !Object.values(content.items).some(i => i.unit === "review") && !/course review/i.test(renderUnits())));
     await layout(page, L("the page"), opts);
+    // its groups, and the button that returns to them
+    const g = await page.evaluate(() => { const t = (e) => e.textContent.trim(), want = COURSE_REVIEW.sections.map((s, i) => s.part && `${s.part} > ${i}`).filter(Boolean);
+      return { want, toc: [...document.querySelectorAll(".toc .tocpart")].map(e => `${t(e)} > ${e.nextElementSibling.dataset.lsec}`), heads: [...document.querySelectorAll(".lsec .lpart")].map(e => `${t(e)} > ${e.parentElement.id.slice(5)}`), first: [...document.querySelectorAll(".lsec .lpart")].every(e => e === e.parentElement.firstElementChild && e.nextElementSibling.matches("h2")) }; });
+    check(L("the contents is in named groups, each name also above its first section's heading"), g.want.length >= 4 && g.want[0].endsWith("> 0") && g.first && [g.toc, g.heads].every(x => x.join() === g.want.join()), JSON.stringify(g));
+    await page.evaluate(() => document.getElementById("lsec-12").scrollIntoView()); await settle(page);
+    const btn = await page.evaluate(() => { const b = document.querySelector('.refbar.rv > [data-lsec="toc"]'), k = b && b.getBoundingClientRect(), c = document.querySelector(".refbar.rv .chips").getBoundingClientRect(); return b && { name: b.getAttribute("aria-label"), w: k.width, h: k.height, seen: k.left >= 0 && k.top >= 0 && k.right <= c.left, row: Math.abs((k.top + k.bottom) / 2 - (c.top + c.bottom) / 2) }; });
+    check(L("a Contents button stays in view beside the chips, big enough to tap"), btn && btn.name === "Contents" && btn.w >= 44 && btn.h >= 44 && btn.seen && btn.row <= 3, JSON.stringify(btn));
+    await tap(page, '.refbar.rv > [data-lsec="toc"]');
+    const toc = await page.evaluate(() => ({ top: document.getElementById("toclabel").getBoundingClientRect().top, bar: document.querySelector(".refbar").getBoundingClientRect().bottom }));
+    check(L("…and jumps back to the contents, just under the bar"), toc.top >= toc.bar - 1 && toc.top < toc.bar + 60, JSON.stringify(toc));
+    const broken = await page.evaluate(() => [...document.querySelectorAll(".lsec > p:last-child a.xref")].filter(a => new Set([...a.getClientRects()].map(r => Math.round(r.top / 8))).size > 1).map(a => a.textContent));
+    check(L("no link under In full breaks across two lines"), !broken.length, broken.join(", "));
     // its chips
     await tap(page, '.chips .chip[data-lsec="8"]');
     const chip = await page.evaluate(() => ({ marked: !!document.querySelector('.chips .chip[data-lsec="8"][aria-current="true"]'), top: document.getElementById("lsec-8").getBoundingClientRect().top, bar: document.querySelector(".refbar").getBoundingClientRect().bottom }));
@@ -357,19 +370,30 @@ async function courseReview(browser, origin) {
     check(L("the page's own back arrow returns to Rules"), (await screen(page)) === "rules");
     await tap(page, "#rulesreview");
     check(L("on coming back it offers Continue reading"), await page.evaluate(() => { const b = document.querySelector(".lesson > .wide[data-lsec]"); return !!b && /^Continue reading\d+\. /.test(b.textContent); }));
-    if (first) { // every link, once
+    if (first) { // every link, once: to the page's own sections, then to the lessons
+      const own = await page.evaluate(async () => {
+        const bad = [], drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), want = [...JSON.stringify(COURSE_REVIEW).matchAll(/\[\[#(\d+)\|/g)].map(m => Number(m[1]) - 1), all = [...document.querySelectorAll(".lesson a.xref[data-lsec]")];
+        if (want.join() !== all.map(a => a.dataset.lsec).join()) bad.push(`drawn to ${all.map(a => a.dataset.lsec)}, written to ${want}`);
+        for (let i = 0; i < all.length; i++) {
+          all[i].scrollIntoView({ block: "center" }); all[i].click(); await drawn();
+          const t = document.getElementById("lsec-" + want[i]), top = t && t.getBoundingClientRect().top;
+          if (S.refUnit !== "review" || !(top >= 0 && top < 160)) bad.push(`${all[i].textContent} → ${want[i] + 1}: top ${top}`);
+        }
+        return { n: all.length, bad };
+      });
+      check(L(`every link to one of the page's own sections (${own.n}) jumps to it`), own.n >= 10 && !own.bad.length, own.bad.join("\n"));
       const r = await page.evaluate(async () => {
-        const out = { n: 0, bad: [], units: new Set() }, drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), all = [...document.querySelectorAll(".lesson a.xref")].length;
-        const want = [...JSON.stringify(COURSE_REVIEW).matchAll(/\[\[(\w+)#(\d+)\|/g)].map(m => m[1] + "#" + m[2]), got = [...document.querySelectorAll(".lesson a.xref")].map(a => a.dataset.ref + "#" + (Number(a.dataset.jump) + 1)); // where the page's text says each goes, in order
+        const out = { n: 0, bad: [], units: new Set() }, drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), links = () => [...document.querySelectorAll(".lesson a.xref[data-ref]")], all = links().length;
+        const want = [...JSON.stringify(COURSE_REVIEW).matchAll(/\[\[(\w+)#(\d+)\|/g)].map(m => m[1] + "#" + m[2]), got = links().map(a => a.dataset.ref + "#" + (Number(a.dataset.jump) + 1)); // where the page's text says each goes, in order
         if (want.join() !== got.join()) out.bad.push(`drawn as ${got.find((x, i) => x !== want[i])}, written as ${want.find((x, i) => x !== got[i])}`);
         for (let i = 0; i < all; i++) {
-          let a = document.querySelectorAll(".lesson a.xref")[i]; a.scrollIntoView({ block: "center" });
+          let a = links()[i]; a.scrollIntoView({ block: "center" });
           const { ref, jump } = a.dataset, name = `${a.textContent} → ${ref}#${Number(jump) + 1}`, y = a.getBoundingClientRect().top; a.click(); await drawn();
           const t = document.getElementById("lsec-" + jump), u = content.unitById[ref], top = t && t.getBoundingClientRect().top;
           out.n++; out.units.add(ref);
           if (S.refUnit !== ref || !u || !t || !t.querySelector("h2") || !(top >= 0 && top < 260 || window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8)) out.bad.push(`${name}: top ${top}`);
           document.querySelector(".hdr .back").click(); await drawn();
-          a = document.querySelectorAll(".lesson a.xref")[i];
+          a = links()[i];
           if (S.refUnit !== "review" || Math.abs(a.getBoundingClientRect().top - y) > 2) out.bad.push(`${name}: back at ${a.getBoundingClientRect().top}, was ${y}`);
         }
         return { n: out.n, bad: out.bad, missing: content.units.filter(u => LESSONS[u.id] && !out.units.has(u.id)).map(u => u.id) };

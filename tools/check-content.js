@@ -440,12 +440,15 @@ for (const uid of Object.keys(units).concat(REVIEW)) {
 }
 
 // The Course review page: every grammar unit's lesson is linked from it, and each section is a choice in a line or two, one
-// small table or up to four bullets, then its links, short enough to read in a minute (the mistakes and the reading aside).
+// small table or a few bullets (or a table and then a few), then its links, short enough to read in a minute or so (the mistakes
+// and the reading aside). From 9.61 every example has its English: under it ("\n~"), or as the row's first cell where the table
+// goes from English to Italian (no heading over the first column); and the first section, at least, names its part.
 {
-  const L = app.COURSE_REVIEW, secs = L && L.sections, LONG = 170;
+  const L = app.COURSE_REVIEW, secs = L && L.sections, LONG = 240, ROWS = 10, BULLETS = 4;
   if (!Array.isArray(secs) || !secs.length) problem("Course review page", "no const COURSE_REVIEW = {…}; after LESSONS");
   else {
     if (units[REVIEW]) problem("Course review page", `a unit has the page's id, "${REVIEW}"`);
+    if (!secs[0].part) problem("Course review page", "the first section names no part, so the contents has no groups");
     const linked = new Set(), linksIn = b => lessonTexts({ sections: [{ h: "", b }] }).flatMap(([, t]) => [...t.matchAll(/\[\[(\w+)#\d+/g)].map(m => m[1]));
     secs.forEach((s, i) => {
       const where = `§${i + 1} “${s.h}”`, to = linksIn(s.b), reading = (s.b || []).some(b => b && b.ex), fix = (s.b || []).some(b => b && b.fix);
@@ -454,10 +457,12 @@ for (const uid of Object.keys(units).concat(REVIEW)) {
       if (!to.length) problem("Course review page", `${where} links to no lesson section`);
       for (const b of s.b || []) if (b && b.fix) b.fix.forEach(r => { if (!linksIn([r]).length) problem("Course review page", `${where}: “${r[0]}” links to no lesson section`); });
       if (fix) return;
-      const blocks = (s.b || []).filter(b => b && (b.table || b.list)), rows = blocks.length === 1 && (blocks[0].table || blocks[0].list).length;
-      if (blocks.length !== 1 || rows > (blocks[0].table ? 9 : 4)) look("Course review page", `${where}: ${blocks.length !== 1 ? blocks.length + " tables or lists" : rows + (blocks[0].table ? " rows" : " bullets")}; keep to one table of up to nine rows, or up to four bullets`);
+      const tables = (s.b || []).filter(b => b && b.table), lists = (s.b || []).filter(b => b && b.list);
+      if (!tables.length && !lists.length || tables.length > 1 || lists.length > 1 || tables.some(b => b.table.length > ROWS) || lists.some(b => b.list.length > BULLETS)) look("Course review page", `${where}: ${tables.map(b => b.table.length + " rows").concat(lists.map(b => b.list.length + " bullets")).join(", ") || "no table or list"}; keep to one table of up to ${ROWS} rows, up to ${BULLETS} bullets, or one of each`);
+      for (const b of tables) if (!(b.it || []).length) problem("Course review page", `${where}: its table marks no column as Italian`);
+        else if (b.it.includes(0) || (b.head || [])[0]) for (const r of b.table) for (const j of b.it) { count("Course review examples"); if (!/\n~/.test(r[j])) problem("Course review page", `${where}: “${r[j]}” has no English under it`); }
       const words = lessonTexts({ sections: [s] }).map(x => x[1].replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, "$1")).join(" ").split(/\s+/).filter(w => /[\p{L}\d]/u.test(w)).length;
-      if (words > LONG) look("Course review page", `${where}: ${words} words; keep a section under ${LONG}, about a minute's reading`);
+      if (words > LONG) look("Course review page", `${where}: ${words} words; keep a section under ${LONG}, about a minute's reading and its examples`);
     });
     for (const id of gramUnits) if (!linked.has(id)) problem("Course review page", `no section links to ${id}, ${units[id].title}`);
   }
