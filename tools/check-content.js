@@ -61,7 +61,7 @@ const srcTags = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]
 for (const s of srcTags) if (!/^https:\/\/cdnjs\.cloudflare\.com\//.test(s)) problem("Structure", `script loaded from outside cdnjs: ${s}`);
 
 /* ---------- 2. load the content (and a few of the app's own helpers) ---------- */
-const exportsExpr = "BUILTIN_PACKS, LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, passatoRemoto, PASSATO_REMOTO: typeof PASSATO_REMOTO === 'undefined' ? null : PASSATO_REMOTO, PR_COUNT, PR_EXTRA, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES, checkAnswer, placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, gridParse: typeof gridParse === 'undefined' ? null : gridParse, gridFull: typeof gridFull === 'undefined' ? null : gridFull";
+const exportsExpr = "BUILTIN_PACKS, LESSONS, COURSE_REVIEW: typeof COURSE_REVIEW === 'undefined' ? null : COURSE_REVIEW, VERB_GYM, VG_TENSES, ID_ALIASES, buildContent, normalize, parseCloze, translationsOf, sectionTarget, getContent: () => content, ITEM_SECTIONS: typeof ITEM_SECTIONS === 'undefined' ? null : ITEM_SECTIONS, VERB_SENTENCES: typeof VERB_SENTENCES === 'undefined' ? null : VERB_SENTENCES, vsFind: typeof vsFind === 'undefined' ? null : vsFind, regForms, regJoin, compoundForms, COMPOUND_TENSES, gerundOf, progressiveForms, STARE_SKIP, takesFind, passatoRemoto, PASSATO_REMOTO: typeof PASSATO_REMOTO === 'undefined' ? null : PASSATO_REMOTO, PR_COUNT, PR_EXTRA, COMPOUND_SENTENCES: typeof COMPOUND_SENTENCES === 'undefined' ? null : COMPOUND_SENTENCES, checkAnswer, placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, gridParse: typeof gridParse === 'undefined' ? null : gridParse, gridFull: typeof gridFull === 'undefined' ? null : gridFull";
 const appVersion = (code.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
 let app;
 try { app = loadApp(exportsExpr, { html }); } // stops with a message if the boot section is missing
@@ -360,22 +360,39 @@ const FC_POS = new Set(["nm", "nf", "v", "adj", "adv", "pron", "prep", "conj", "
   }
 }
 
-/* ---------- 6. unit notes and the review-unit tags ---------- */
-const REVIEW_TAGS = ["Essere & basics", "Nouns & articles", "Present tense", "Irregular verbs", "Verb tenses", "Adjectives", "Possessives", "Numbers", "Adverbs", "Questions", "Prepositions", "Conjunctions", "Subjunctive", "Compound tenses", "Object pronouns", "Quantities", "Formal & informal", "Time", "Longer sentences", "Passive & causative"];
+/* ---------- 6. unit notes and mixed questions ---------- */
 for (const u of Object.values(units)) {
   if (u.mode) continue;
   const n = arr(u.notes).length;
   if (!n) problem("Units without notes", u.id);
-  else if ((n < 5 || n > 10) && u.id !== "u17") look("Unit notes outside 5–10", `${u.id}: ${n} notes`);
+  else if (n < 5 || n > 10) look("Unit notes outside 5–10", `${u.id}: ${n} notes`);
 }
-for (const it of allItems) {
-  if (it.unit !== "u17" || !it.explanation) continue;
-  const m = it.explanation.match(/\(([^()]*)\)\s*$/);
-  const tags = m ? m[1].split(/\s*[;,]\s*/) : [];
-  if (!m || !tags.every(t => REVIEW_TAGS.includes(t))) problem("Unit 17 explanations without unit tags", `${it.id}: ends “${it.explanation.slice(-60)}”`);
+// A mixed question (from 9.59) needs the rules of two or more units: "mix" names them, in the order on screen, it sits in
+// the last of them, so none of its rules is met before it is taught, and its explanation ends with their names in brackets.
+// Any other question belongs to the unit whose rule it tests, and has no unit in brackets.
+const UNIT_TAG = { u01: "Essere & basics", u02: "Nouns & articles", u03: "Present tense", u04: "Irregular verbs", u05: "Verb tenses", u06: "Adjectives", u19: "Possessives", u07: "Numbers", u08: "Adverbs", u09: "Questions", u10: "Prepositions", u11: "Conjunctions", u12: "Subjunctive", u20: "Compound tenses", u13: "Object pronouns", u21: "Quantities", u14: "Formal & informal", u15: "Time", u16: "Longer sentences", u22: "Passive & causative", u18: "Colloquial Italian" };
+{
+  const tags = new Set(Object.values(UNIT_TAG)), order = content.units.map(u => u.id);
+  for (const id of gramUnits) if (!UNIT_TAG[id]) problem("Mixed questions", `${id} has no name in UNIT_TAG (tools/check-content.js) for the brackets of a mixed question`);
+  for (const it of allItems) {
+    const where = `${it.id} (${it.unit})`, ends = String(it.explanation || "").match(/\(([^()]*)\)\s*$/);
+    const named = ends ? ends[1].split(/\s*;\s*/) : [];
+    if (it.mix === undefined) {
+      if (named.length && named.every(t => tags.has(t))) problem("Mixed questions", `${where}: the explanation ends with (${ends[1]}), but the item has no "mix"`);
+      continue;
+    }
+    count("mixed questions");
+    const mix = arr(it.mix), odd = mix.filter(id => !gramUnits.has(id));
+    if (!Array.isArray(it.mix) || odd.length || new Set(mix).size !== mix.length || mix.length < 2) { problem("Mixed questions", `${where}: "mix" must name two or more grammar units, each once: ${JSON.stringify(it.mix)}`); continue; }
+    if (mix.some((id, i) => i && order.indexOf(id) < order.indexOf(mix[i - 1]))) problem("Mixed questions", `${where}: "mix" isn't in the order on screen: ${mix.join(", ")}`);
+    const last = mix.reduce((x, y) => order.indexOf(y) > order.indexOf(x) ? y : x);
+    if (it.unit !== last) problem("Mixed questions", `${where}: it draws on ${mix.join(", ")}, so it belongs in the last of them, ${last}`);
+    const want = mix.map(id => UNIT_TAG[id]).join("; ");
+    if (!ends || named.join("; ") !== want) problem("Mixed questions", `${where}: the explanation must end with (${want}), but ends “${String(it.explanation || "").slice(-60)}”`);
+  }
 }
 
-/* ---------- 7. lessons: links, markup, tables ---------- */
+/* ---------- 7. lessons and the Course review page: links, markup, tables ---------- */
 function lessonTexts(L) { // every string in a lesson, with the section it sits in
   const out = [];
   const walk = (x, sec) => { if (typeof x === "string") out.push([sec, x]); else if (Array.isArray(x)) x.forEach(y => walk(y, sec)); else if (x && typeof x === "object") for (const [k, v] of Object.entries(x)) if (k !== "it") walk(v, sec); };
@@ -383,11 +400,13 @@ function lessonTexts(L) { // every string in a lesson, with the section it sits 
   (L.sections || []).forEach((s, i) => { walk(s.h, i + 1); walk(s.b, i + 1); });
   return out;
 }
-const sectionCount = id => { const L = lessonOf(id); return L ? (L.sections || []).length + (arr(units[id] && units[id].notes).length ? 1 : 0) : 0; };
-for (const uid of Object.keys(units)) {
-  const L = lessonOf(uid);
+const REVIEW = "review"; // the Course review page (from 9.59), as links name it: [[review#15|the course review]]
+const pageOf = id => id === REVIEW ? app.COURSE_REVIEW : lessonOf(id);
+const sectionCount = id => { const L = pageOf(id); return L ? (L.sections || []).length + (arr(units[id] && units[id].notes).length ? 1 : 0) : 0; };
+for (const uid of Object.keys(units).concat(REVIEW)) {
+  const L = pageOf(uid);
   if (!L) { if (gramUnits.has(uid)) look("Grammar units without a lesson", uid); continue; }
-  count("lessons");
+  if (uid !== REVIEW) count("lessons");
   for (const [sec, t] of lessonTexts(L)) {
     const where = `${uid} lesson §${sec}`;
     for (const m of t.matchAll(/\[\[([^\]]*)\]\]/g)) {
@@ -396,11 +415,11 @@ for (const uid of Object.keys(units)) {
       const lm = target.match(/^(\w*)(?:#(.+))?$/);
       if (!lm) { problem("Broken lesson links", `${where}: [[${m[1]}]]`); continue; }
       const unit = lm[1] || uid, secRef = lm[2];
-      if (!units[unit]) { problem("Broken lesson links", `${where}: unit “${unit}” does not exist in [[${m[1]}]]`); continue; }
+      if (!units[unit] && unit !== REVIEW) { problem("Broken lesson links", `${where}: unit “${unit}” does not exist in [[${m[1]}]]`); continue; }
       if (secRef == null) continue;
       if (!/^\d+$/.test(secRef)) { problem("Broken lesson links", `${where}: [[${m[1]}]] names a heading; built-in lessons must hold section numbers`); continue; }
       const n = Number(secRef), max = sectionCount(unit);
-      if (!lessonOf(unit)) problem("Broken lesson links", `${where}: [[${m[1]}]] points into ${unit}, which has no lesson`);
+      if (!pageOf(unit)) problem("Broken lesson links", `${where}: [[${m[1]}]] points into ${unit}, which has no lesson`);
       else if (n < 1 || n > max) problem("Broken lesson links", `${where}: [[${m[1]}]] but ${unit} has ${max} sections`);
       const said = (text || "").match(/\bsection (\d+)\b/i);
       if (said && Number(said[1]) !== n) problem("Link text names the wrong section", `${where}: “${text}” points to section ${n}`);
@@ -418,6 +437,30 @@ for (const uid of Object.keys(units)) {
       if (w > 5) problem("Tables wider than a label column plus four", `${uid} lesson §${i + 1}: ${w} columns`);
     }
   }));
+}
+
+// The Course review page: every grammar unit's lesson is linked from it, and each section is a choice in a line or two, one
+// small table or up to four bullets, then its links, short enough to read in a minute (the mistakes and the reading aside).
+{
+  const L = app.COURSE_REVIEW, secs = L && L.sections, LONG = 170;
+  if (!Array.isArray(secs) || !secs.length) problem("Course review page", "no const COURSE_REVIEW = {…}; after LESSONS");
+  else {
+    if (units[REVIEW]) problem("Course review page", `a unit has the page's id, "${REVIEW}"`);
+    const linked = new Set(), linksIn = b => lessonTexts({ sections: [{ h: "", b }] }).flatMap(([, t]) => [...t.matchAll(/\[\[(\w+)#\d+/g)].map(m => m[1]));
+    secs.forEach((s, i) => {
+      const where = `§${i + 1} “${s.h}”`, to = linksIn(s.b), reading = (s.b || []).some(b => b && b.ex), fix = (s.b || []).some(b => b && b.fix);
+      count("Course review sections"); to.forEach(id => linked.add(id));
+      if (reading) return;
+      if (!to.length) problem("Course review page", `${where} links to no lesson section`);
+      for (const b of s.b || []) if (b && b.fix) b.fix.forEach(r => { if (!linksIn([r]).length) problem("Course review page", `${where}: “${r[0]}” links to no lesson section`); });
+      if (fix) return;
+      const blocks = (s.b || []).filter(b => b && (b.table || b.list)), rows = blocks.length === 1 && (blocks[0].table || blocks[0].list).length;
+      if (blocks.length !== 1 || rows > (blocks[0].table ? 9 : 4)) look("Course review page", `${where}: ${blocks.length !== 1 ? blocks.length + " tables or lists" : rows + (blocks[0].table ? " rows" : " bullets")}; keep to one table of up to nine rows, or up to four bullets`);
+      const words = lessonTexts({ sections: [s] }).map(x => x[1].replace(/\[\[[^\]|]*\|?([^\]]*)\]\]/g, "$1")).join(" ").split(/\s+/).filter(w => /[\p{L}\d]/u.test(w)).length;
+      if (words > LONG) look("Course review page", `${where}: ${words} words; keep a section under ${LONG}, about a minute's reading`);
+    });
+    for (const id of gramUnits) if (!linked.has(id)) problem("Course review page", `no section links to ${id}, ${units[id].title}`);
+  }
 }
 
 /* ---------- 7b. the lesson section that teaches each item (ITEM_SECTIONS) ---------- */
@@ -478,7 +521,7 @@ for (const it of allItems) {
   if (it.type === "match" && it.right === "en") for (const p of arr(it.pairs)) british(where, p[1]);
 }
 for (const u of Object.values(units)) arr(u.notes).forEach(n => british(`${u.id} notes`, n));
-for (const uid of Object.keys(units)) { const L = lessonOf(uid); if (L) for (const [sec, t] of lessonTexts(L)) british(`${uid} lesson §${sec}`, t.replace(/\*[^*]+\*/g, "")); }
+for (const uid of Object.keys(units).concat(REVIEW)) { const L = pageOf(uid); if (L) for (const [sec, t] of lessonTexts(L)) british(`${uid} lesson §${sec}`, t.replace(/\*[^*]+\*/g, "")); }
 
 /* ---------- 9. verb forms ---------- */
 const P6 = ["io", "tu", "lui/lei", "noi", "voi", "loro"];

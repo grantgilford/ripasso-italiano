@@ -68,6 +68,13 @@
        so far) more than twice as often as the others, and a form missed before (itapp.vgmiss.v1) several
        times as often as its neighbours. A round's Practise these starts a Verbs session ("vsprint") of
        exactly the tenses missed, each exercise asking a person missed, and its summary names it.
+   12. The Wild card (from 9.59; its rules one by one, with new learners and few units, are in test-rules.js, 3j):
+       started from Today by tapping, with every grammar unit begun, session after session at each length: no
+       unit twice until each has had a turn, two or three questions in 12 new and two mixed (in proportion at
+       other lengths), no verbs and no cards; with today's new items used up none is new; the units of the last
+       session are remembered on the device (itapp.wild.v1), those left out come first in the next, and that
+       note never reaches progress, the cloud or a backup; a damaged note, or a device that refuses to store
+       it, costs nothing. On a new device it takes new questions from the Continue unit.
 
   Changes nothing in index.html. Exits with code 1 if any check fails.
 */
@@ -698,6 +705,54 @@ const FINISH = () => { for (let n = 0; S.screen === "session" && n < 400; n++) {
       check("…and its summary names it", s.focus === "Focus: the forms your sprint missed", s.focus);
       check("no script errors", !page.errors.length, page.errors.slice(0, 3).join("\n"));
       await context.close();
+    }
+
+    /* 12. The Wild card */
+    {
+      const { page, context } = await open(browser, origin);
+      section("12. The Wild card, from Today (from 9.59)");
+      const line = await page.evaluate(() => document.querySelector('[data-start="wild"]').innerText.replace(/\s+/g, " ").trim());
+      check("Today's button says what it gives", line === "Wild card A mix from the units you've begun", line);
+      await page.evaluate(() => { today().new = 0; progress.settings.newPerDay = 60; saveProgress(); });
+      const play = async (length) => { // a session of this length started by tapping, and what it holds; then left
+        await page.evaluate((n) => { progress.settings.lessonLength = n; session = null; S.screen = "home"; render(); }, length);
+        await page.click('[data-start="wild"]');
+        return page.evaluate(() => {
+          const items = session.queue.map(q => q.ex.item), out = { kind: session.kind, units: items.map(i => i.unit), ids: items.map(i => pid(i.id)), fresh: items.filter(i => rec(i.id).box === 0).length, mixed: items.filter(i => i.mix).length,
+            side: items.filter(i => isSideUnit(i.unit)).length, note: Store.get("itapp.wild.v1") };
+          session = null; S.screen = "home"; render();
+          return out;
+        });
+      };
+      const grammar = await page.evaluate(() => content.units.filter(u => !isSideUnit(u.id)).map(u => u.id)), begun = await page.evaluate(() => begunUnits());
+      check(`with about 6,600 records saved every grammar unit is begun (${begun.length})`, begun.length === 21 && begun.join() === grammar.join(), begun.join());
+      const rounds = []; for (let k = 0; k < 24; k++) rounds.push(await play(12));
+      const seen = (list, f) => [...new Set(list.map(f))].sort((a, b) => a - b).join();
+      check("24 sessions of 12: twelve questions from twelve different units, none of them a verb or a card", rounds.every(r => r.kind === "wild" && r.units.length === 12 && new Set(r.units).size === 12 && !r.side), JSON.stringify(rounds.find(r => new Set(r.units).size !== 12 || r.side)));
+      check("…two or three of them new", seen(rounds, r => r.fresh) === "2,3", seen(rounds, r => r.fresh));
+      check("…and two of them mixed", seen(rounds, r => r.mixed) === "2", seen(rounds, r => r.mixed));
+      check("each session's units are noted on the device", rounds.every(r => Array.isArray(r.note) && r.note.join() === r.units.join()));
+      const missed = rounds.slice(1).map((r, k) => grammar.filter(u => !rounds[k].units.includes(u) && !r.units.includes(u)));
+      check("…and the units left out of one session all come up in the next", missed.every(m => !m.length), JSON.stringify(missed.find(m => m.length)));
+      const lengths = []; for (const n of [8, 16, 24, 32]) { const l = []; for (let k = 0; k < 6; k++) l.push(await play(n)); lengths.push([n, l]); }
+      const wrong = lengths.filter(([n, l]) => !l.every(r => { const c = Object.values(r.units.reduce((m, u) => (m[u] = (m[u] || 0) + 1, m), {})); return r.units.length === n && Math.max(...c) - (c.length < 21 ? 0 : Math.min(...c)) <= 1 && Math.abs(r.fresh - n * 2.5 / 12) < 1 && r.mixed === Math.round(n / 6); }));
+      check("sessions of 8, 16, 24 and 32 keep the same proportions, and no unit is two turns ahead of another", !wrong.length, JSON.stringify(wrong.map(([n, l]) => [n, l.map(r => [r.units.length, r.fresh, r.mixed])])));
+      const kept = await page.evaluate(() => ({ progress: JSON.stringify(progress).includes("wild"), stored: JSON.stringify(Store.get("itapp.progress.v1")).includes("wild"), cloud: JSON.stringify(progressToDocs(progress)).includes("wild"), backup: backupText().includes("wild") }));
+      check("the note never reaches progress, the cloud or a backup", Object.values(kept).every(x => x === false), JSON.stringify(kept));
+      await page.evaluate(() => { today().new = 60; saveProgress(); });
+      const none = []; for (let k = 0; k < 8; k++) none.push(await play(12));
+      check("with today's new items used up, twelve questions and none of them new", none.every(r => r.units.length === 12 && r.fresh === 0) && seen(none, r => r.mixed) !== "0", JSON.stringify(none.map(r => [r.units.length, r.fresh, r.mixed])));
+      const odd = []; for (const v of ["u05", { u05: 3 }, [1, null, ["u05"], "nowhere"], 7]) { await page.evaluate(x => Store.set("itapp.wild.v1", x), v); const r = await play(12); if (r.units.length !== 12 || new Set(r.units).size !== 12) odd.push(JSON.stringify(v)); }
+      check("a damaged note is ignored, and sessions still build", !odd.length, odd.join(", "));
+      check("no script errors", !page.errors.length, page.errors.slice(0, 3).join("\n"));
+      await context.close();
+
+      const { page: p2, context: c2 } = await open(browser, origin, { seed: false, init: `Storage.prototype.setItem = function () { throw new Error("quota"); }; IDBObjectStore.prototype.put = function () { throw new Error("quota"); };` });
+      await p2.click('[data-start="wild"]');
+      const first = await p2.evaluate(() => ({ units: [...new Set(session.queue.map(q => q.ex.item.unit))].join(), at: progress.currentUnit, n: session.queue.length, left: newLeftToday(), fresh: session.queue.every(q => rec(q.ex.item.id).box === 0) }));
+      check("on a new device it takes new questions from the Continue unit, within today's limit", first.units === "u01" && first.at === "u01" && first.fresh && first.n === Math.min(12, first.left), JSON.stringify(first));
+      check("…and a device that refuses to store the note runs the session to its end", (await p2.evaluate(FINISH)) === "summary" && !p2.errors.length, p2.errors.join("\n"));
+      await c2.close();
     }
   } catch (e) {
     results.stopped(e);

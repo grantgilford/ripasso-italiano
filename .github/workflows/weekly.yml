@@ -1,7 +1,7 @@
 # The slow checks on the tests themselves, once a week (and by hand: Actions › Weekly › Run workflow), not on every
 # pull request:
-#   - Test the tests (tools/test-the-tests.js): each of some forty small faults is put into a copy of index.html and
-#     the suite that should notice is run on it; a fault that survives means a suite has gone soft.
+#   - Test the tests (tools/test-the-tests.js): each of a list of small faults (94 at 9.59) is put into a copy of
+#     index.html and the suite that should notice is run on it; a fault that survives means a suite has gone soft.
 #   - Five times in a row (tools/run-tests.js --times 5): every suite five times, to find a check that passes on some
 #     runs and fails on others.
 # They also run on a pull request that changes them, so a change to either is tried before it is merged.

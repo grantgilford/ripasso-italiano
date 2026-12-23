@@ -271,11 +271,11 @@ The current screens are `S.screen` values drawn by the `render*` functions. Here
 |---|---|---|
 | **Today** | `home` | |
 | **Units** | `units`, `reference` (a unit's Lesson / Glossary), `vmap` (the Verb map, 9.32), `sprint` (the Verb sprint, 9.32) | The unit screen, the Verb map and the sprint's first screen show Units as the active tab; a sprint under way, and its end, show no tab bar. |
-| **Rules** | `rules` | |
+| **Rules** | `rules`, and the Course review page (`reference` with `S.refUnit = "review"`, 9.59) | The Course review page, and a lesson opened from it, show Rules as the active tab. |
 | **Look up** | `lookup` | |
 | **You** | **new** `you`, then `stats`, `settings`, `data` as sub-screens with a back arrow to You | Replaces the old Stats / Settings / Data buttons on Home. |
 
-`session` and `summary` show no tab bar. Back buttons that today say "Home" become a back arrow to the screen's parent (Units for a unit screen, You for Stats, Settings and Data). Keep the existing scroll-position memory in `render()`. In a session the phone's back button first closes the rule sheet if it is open (from 9.6), then asks before leaving.
+`session` and `summary` show no tab bar. Back buttons that today say "Home" become a back arrow to the screen's parent (Units for a unit screen, You for Stats, Settings and Data, Rules for the Course review page). A lesson opened by a link from the Course review page goes back to the page ("Back to Course review"), at the place the link was tapped. Keep the existing scroll-position memory in `render()`; where the phone's back button is handled the browser's own is switched off (`history.scrollRestoration`, from 9.59), so going back by it returns to the place left too. In a session the phone's back button first closes the rule sheet if it is open (from 9.6), then asks before leaving.
 
 ### 8.2 Today (`renderHome`), see `mockups/home-*.html`
 
@@ -298,7 +298,7 @@ The current screens are `S.screen` values drawn by the `render*` functions. Here
   - **Flashcards:** `data-start="flashcards"`, "N due · N new".
   - **Mistakes:** `data-start="mistakes"`, "N to fix", red icon.
   - Keep each tile's current disabled conditions. The longer explanatory lines move to Stats or simply go; the tile shows the short count.
-- **Wild card:** a full-width card, `data-start="wild"`, subtitle "A random mix from every grammar unit". Right chevron.
+- **Wild card:** a full-width card, `data-start="wild"`, subtitle "A mix from the units you've begun" (from 9.59, when the session it starts changed: see The Wild card in the content guide). Right chevron.
 - **"Lo sapevi?" tip card:** see section 9.
 
 ### 8.3 Units (`renderUnits`), see `mockups/units-*.html`
@@ -338,8 +338,8 @@ The current screens are `S.screen` values drawn by the `render*` functions. Here
   - `.lex` and `.dlg` entries with the Italian in DM Sans 500 and the English muted;
   - `.lfix` "wrong → right" pairs must carry a ✕ and ✓ (or "Not:" and "Say:" labels) as well as red and green;
   - `.xref` links in `--accent`.
-- **Glossary tab:** the filter field as an input (section 7), then the existing groups (Verbs, Nouns, …) each in a card. The box tags (`box 3`, `box 5 ✓`) become small `--tint` pills. Typing in the filter redraws only the groups under it, once typing pauses (from 9.3), so the field keeps its cursor and the keyboard stays up. From 9.54 the rows of the card lists (`.gitem`: verbs, patterns, practice sets, grammar points) are laid out only when they come near the screen (`content-visibility: auto`, as the Verbs reference's), each holding about its height until then (`rowHeights`, by kind of item: measure a new kind's and add it). A row's contents are cut off at its edges, so it reaches the card's edges and draws the rule above it as a background, 16 px in. The place in the glossary is kept by the row at the top of the screen (`rowInView`, `backToRow`), not by the scroll position.
-- **Practise this unit:** a primary button at the end of both tabs (`data-unit`).
+- **Glossary tab:** the filter field as an input (section 7), then the existing groups (Verbs, Nouns, …) each in a card. The box tags (`box 3`, `box 5 ✓`) become small `--tint` pills. Typing in the filter redraws only the groups under it, once typing pauses (from 9.3), so the field keeps its cursor and the keyboard stays up. From 9.54 the rows of the card lists (`.gitem`: verbs, patterns, practice sets, grammar points) are laid out only when they come near the screen (`content-visibility: auto`, as the Verbs reference's), each holding about its height until then (`rowHeights`, by kind of item: measure a new kind's and add it). A row's contents are cut off at its edges, so it reaches the card's edges and draws the rule above it as a background, 16 px in. The place in the glossary is kept by the row at the top of the screen (`rowInView`, `backToRow`), not by the scroll position, and from 9.59 a lesson's by its section (`.lsec`), since "Continue reading" above it comes and goes.
+- **Practise this unit:** a primary button at the end of both tabs (`data-unit`). After it a lesson has "Next lesson"; from 9.59 the last unit's has **Course review** in its place, the same full-width secondary button.
 - **Practise this section (N items)** (from 9.6): a full-width secondary button at the end of each lesson section with items linked to it (`.secgo`, `data-practise="u05#6"`, the unit and the section's index from 0), starting a session of those items. When they are all new and today's new items are used up it is disabled, with a muted line under it saying so.
 - **Verbs reference:** the same frame. Each verb is a row (`details.vref`) that opens to its tables; the tables are drawn when the row is opened (from 9.3), and a filter opens, and draws, the rows it leaves. From 9.20 each tense's example sentence sits under its table as a verb sentence card (section 7) on the page colour (`.fb-ctx.vs-in`, `--bg` inside the row's `--card`).
 - **The Verbs reference's tools** (from 9.32): under Practise verbs, two secondary buttons side by side (`.vtools`, a grid that keeps both on one row at 360 px): **Verb map** and **Sprint**.
@@ -394,8 +394,9 @@ The current screens are `S.screen` values drawn by the `render*` functions. Here
 ### 8.7 Rules (`renderRules`) and Look up (`renderLookup`)
 
 The same content, in the new frame:
-- **Rules:** each unit's rule sheet in a card with a Title S heading.
-- **Look up:** a large search field at the top (sticky), with each hit as a card row (Italian, English, unit name muted). The results (`#lookupResults`, a `.results` wrapper laid out with `display: contents`) are redrawn on their own once typing pauses (150 ms, from 9.3), so the field keeps its cursor and the keyboard stays up.
+- **Rules:** each unit's rule sheet in a card with a Title S heading. Above the introduction and the list of units (from 9.59), the **Course review** card (`#rulesreview`), a full-width row card like the Wild card: Label "Course review", Small muted "The whole course on one page, by the choices you make as you build a sentence", right chevron.
+- **The Course review page** (from 9.59, `renderReference` with `S.refUnit = "review"`): a lesson's frame without a unit's parts. The header is a back arrow to Rules and the title, with no eyebrow, no "% learned" and no Continue button; the sticky bar (`.refbar.rv`) has the section chips alone, without Lesson and Glossary; then the reading card as in a unit's lesson (the lead, "Continue reading" once it has been read, the contents list, the sections with their tables, bullets, ✕ and ✓ rows and speakers). Each section ends with **In full:** and its links (`.xref`). No Practise this section, no Practise this unit, no "The unit in brief" and no Next lesson.
+- **Look up:** a large search field at the top (sticky), with each hit as a card row (Italian, English, unit name muted). "In the lessons" lists the first 8 sections of the units' lessons that hold the text, then (from 9.59) the first 4 of the Course review page's, headed "Course review" where the others have their unit, with one muted line saying how many there are when some are left out. The results (`#lookupResults`, a `.results` wrapper laid out with `display: contents`) are redrawn on their own once typing pauses (150 ms, from 9.3), so the field keeps its cursor and the keyboard stays up.
 
 ### 8.8 You (**new screen**), see `mockups/you-*.html`
 

@@ -80,24 +80,7 @@ problems.push(...app.validatePack({ pack: "check", units: [], items }));
 if (problems.length) { console.error("Nothing written. Problems:\n- " + problems.join("\n- ")); process.exit(1); }
 
 // insert after the last item of each unit, in the pack that holds it
-const byUnit = {};
-for (const it of items) (byUnit[it.unit] = byUnit[it.unit] || []).push(it);
-const changed = new Set(), placed = [];
-for (const [unit, list] of Object.entries(byUnit)) {
-  const { name, pack } = packOfUnit(unit);
-  const lastOf = u => pack.items.map(i => i.unit).lastIndexOf(u);
-  let last = lastOf(unit), after = unit;
-  if (last < 0) { // a new unit's first items go after the unit before it in the list (by order) that has items
-    const order = u => pack.units.find(x => x.id === u).order || 0;
-    const before = pack.units.filter(u => order(u.id) < order(unit) && lastOf(u.id) >= 0).sort((a, b) => order(b.id) - order(a.id))[0];
-    last = before ? lastOf(before.id) : -1;
-    after = before ? before.id : null;
-  }
-  const anchor = last >= 0 ? pack.items[last].id : null;
-  pack.items.splice(last + 1, 0, ...list);
-  changed.add(name);
-  placed.push({ unit, name, n: list.length, anchor, after, first: list[0].id });
-}
+const placed = src.placeItems(packs, items), changed = new Set(placed.map(p => p.name));
 let out = html;
 for (const { name, pack } of packs) if (changed.has(name)) out = src.writeConstant(out, name, pack);
 if (Object.keys(links).length) { // the links, after the unit's others (the items' own order)

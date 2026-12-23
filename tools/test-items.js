@@ -3,7 +3,7 @@
   Item test for index.html: the exercises of the grammar units and vocab packs, answered right and
   wrong through the real screen.
 
-  Usage:  node tools/test-items.js u19 [u17 …] [--ids s-u17-p01,g-u17-p01] [--repeats 4]
+  Usage:  node tools/test-items.js u19 [u16 …] [--ids s-u16-y01,g-u16-y01] [--repeats 4]
           node tools/test-items.js --sample [3]
           node tools/test-items.js --all
           … [--seed 7] [--shard 1/3] [path/to/index.html]
@@ -28,7 +28,7 @@
   and explain it.
 
   Which exercises:
-    u19 u17 …      every item of the units named (and any ids listed with --ids), at each box,
+    u19 u16 …      every item of the units named (and any ids listed with --ids), at each box,
                    --repeats times each (4 by default), since the app picks the exercise at random.
                    Use this on every unit you add items to: a few minutes per unit.
     --sample [N]   the whole course but the Verbs section (tools/test-verbs.js): in every grammar unit
@@ -59,7 +59,7 @@ const extraIds = (opt("--ids") || "").split(",").filter(Boolean);
 const units = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]) && !(args[i - 1] === "--sample" && /^\d+$/.test(a)) && !a.endsWith(".html"));
 const file = path.resolve(args.find(a => a.endsWith(".html")) || path.join(__dirname, "..", "index.html"));
 if (!units.length && !extraIds.length && !ALL && !SAMPLE || !(SHARD >= 1 && SHARD <= SHARDS)) {
-  console.log("Usage: node tools/test-items.js u19 [u17 …] [--ids id1,id2] [--repeats 4]\n       node tools/test-items.js --sample [3]   (the whole course, a few of every kind in every unit)\n       node tools/test-items.js --all          (every item of every unit)\n       … [--seed 7] [--shard 1/3] [path/to/index.html]");
+  console.log("Usage: node tools/test-items.js u19 [u16 …] [--ids id1,id2] [--repeats 4]\n       node tools/test-items.js --sample [3]   (the whole course, a few of every kind in every unit)\n       node tools/test-items.js --all          (every item of every unit)\n       … [--seed 7] [--shard 1/3] [path/to/index.html]");
   process.exit(1);
 }
 

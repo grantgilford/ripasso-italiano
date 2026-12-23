@@ -9,6 +9,15 @@
 
     1. Saved progress in the browser loads intact.
     2. Progress saved under an old item id (ID_ALIASES) moves to the new id.
+       2b. The Wild card unit (u17), retired in 9.59: each of its 179 ids is an
+       item or has an alias; progress on them all survives the update (a moved
+       question's record exactly as it was; a removed one's passed to the
+       question that stays, with the higher box and its due date), with the
+       daily log and the streak, and the Continue unit moves to the last
+       grammar unit; and so it does when this device then syncs with one still
+       on the version before, which writes the old ids, the old unit and its
+       own copies back: nothing is lost on either, the two soon stop writing,
+       practice on the old device still arrives, and a new device gets it all.
     3. Progress in the old v1 format still loads.
     4. Practice sessions (grammar, verbs, flashcards) update only what was
        practised, keep everything else, and the result survives a reload.
@@ -278,7 +287,7 @@ async function runSession(page, start, maxSteps = 200) { // start: a Today butto
     // What the app contains: item ids, which ones share a record, the aliases.
     const { page: probe, context: probeCtx } = await newPage(browser, origin);
     const info = await probe.evaluate(() => ({
-      version: APP_VERSION, aliases: ID_ALIASES, canon: content.canon, lessonUnits: typeof LESSONS === "object" ? Object.keys(LESSONS) : [],
+      version: APP_VERSION, aliases: ID_ALIASES, canon: content.canon, lessonUnits: typeof LESSONS === "object" ? Object.keys(LESSONS) : [], settings: defaultProgress().settings,
       items: Object.values(content.items).map(i => [i.id, i.unit, (content.unitById[i.unit] || {}).mode || "grammar", i.type]),
     }));
     await probeCtx.close();
@@ -337,6 +346,80 @@ async function runSession(page, start, maxSteps = 200) { // start: a Today butto
       });
       check(`all ${old.length} old records reached their new item with box, count and lapses kept`, !bad.length, bad.map(id => `${id} → ${info.aliases[id]}: ${JSON.stringify(p.items[canonicalOf(info.aliases[id])])}`).join("\n"));
       await context.close();
+    }
+
+    /* 2b. The Wild card unit, retired in 9.59 */
+    section("2b. Progress on the old Wild card unit's questions survives the update, and a sync with a device on the version before");
+    {
+      const LAST = "u18", known = fs.readFileSync(IDS_FILE, "utf8").split("\n").map(x => x.trim()).filter(id => id.includes("-u17-")); // its 178 questions, and one it had removed before
+      const unitOf = Object.fromEntries(info.items.map(i => [i[0], i[1]])), stays = known.filter(id => itemIds.has(id)), went = known.filter(id => !itemIds.has(id));
+      check(`all ${known.length} ids of the old Wild card unit are items of another unit (${stays.length}) or have an alias (${went.length})`, known.length === 179 && stays.length === 100
+        && stays.every(id => unitOf[id] && unitOf[id] !== "u17") && went.every(id => itemIds.has(info.aliases[id])), went.filter(id => !itemIds.has(info.aliases[id])).join(", "));
+      // As the version before left it: a record for each of them; for two in three of the questions that took a removed one's place, one of their own too, practised before it, after it or at the same moment
+      const heir = id => canonicalOf(info.aliases[id]), mine = {}, at = k => T - (k % 20 + 1) * DAY;
+      known.forEach((id, k) => { mine[canonicalOf(id)] = mkRec(k); });
+      went.forEach((id, k) => { if (k % 3 && !mine[heir(id)]) mine[heir(id)] = Object.assign(mkRec(2 * k + 1), { lastSeen: k % 3 === 1 ? mine[id].lastSeen : at(k * 7) }); });
+      seedIds.forEach((id, k) => { if (!mine[id]) mine[id] = mkRec(k); });
+      const log = {}; for (let d = 0; d < 9; d++) { const t = new Date(T - d * DAY); log[t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0")] = { xp: d < 6 ? 40 : 10, new: 3, t: { all: [9, 12], cloze: [9, 12] } }; }
+      const before = { v: 2, items: mine, days: log, flags: {}, currentUnit: "u17", updatedAt: T - 60e3, settingsUpdatedAt: T - DAY, settings: { goal: 30, newPerDay: 10 }, synonyms: { "v-u17-y-zaino": ["satchel"] } };
+      // What each record must be: exactly as it was, or, where a removed question's joins it, the higher box with its due date, and the higher of each count
+      const joined = {}; went.forEach(id => (joined[heir(id)] = joined[heir(id)] || []).push(mine[id]));
+      const top = (rs, f) => Math.max(...rs.map(r => r[f] || 0));
+      const right = (id, r) => {
+        const from = (joined[id] || []).concat(mine[id] ? [mine[id]] : []);
+        if (!joined[id]) return recEq(r, mine[id]);
+        return !!r && r.box === top(from, "box") && from.some(x => x.box === r.box && x.due === r.due) && ["lapses", "seenCount", "lastRight", "lastWrong"].every(f => r[f] === top(from, f)) && r.lastSeen >= top(from, "lastSeen") && r.lastSeen <= top(from, "lastSeen") + from.length;
+      };
+      const ids = [...new Set(Object.keys(mine).filter(id => !went.includes(id)).concat(Object.keys(joined)))];
+      const holds = (p) => { const bad = ids.filter(id => !right(id, p.items[id])); return Object.keys(p.items).length === ids.length && !bad.length ? "" : `${Object.keys(p.items).length} records for ${ids.length}\n` + bad.slice(0, 5).map(id => `${id}: ${JSON.stringify(p.items[id])} from ${JSON.stringify((joined[id] || []).concat(mine[id] || []))}`).join("\n"); };
+
+      // The device still on the version before, and the cloud as it left it. It knows nothing of the aliases: it takes a record of the cloud's when it
+      // was practised later than its own, and the current unit when it is newer, joins the accepted answers, and writes back each document that differs from what it holds.
+      const cloud = makeCloud(), old = { items: JSON.parse(JSON.stringify(mine)), meta: { v: 2, settings: Object.assign({}, info.settings, before.settings), settingsUpdatedAt: before.settingsUpdatedAt, currentUnit: "u17", updatedAt: before.updatedAt, resetAt: 0, synonyms: before.synonyms } };
+      const docsOf = () => { const d = { "progress2/meta": old.meta }; for (const [id, r] of Object.entries(old.items)) { const s = "progress2/" + shardOf(id); (d[s] = d[s] || { items: {} }).items[id] = packRec(r); } return JSON.parse(JSON.stringify(d)); };
+      for (const [k, v] of Object.entries(docsOf())) cloud.docs.set(k, v);
+      cloud.docs.set("progress2/days_" + Object.keys(log)[0].slice(0, 4), { days: JSON.parse(JSON.stringify(log)) });
+      const oldReacts = () => { // what it writes when the cloud changes
+        for (const [k, d] of cloud.docs) if (/^progress2\/s\d\d$/.test(k)) for (const [id, a] of Object.entries(d.items)) { const r = unpackRec(a); if (!old.items[id] || r.lastSeen > (old.items[id].lastSeen || 0)) old.items[id] = r; }
+        const m = cloud.docs.get("progress2/meta"), later = m.updatedAt > old.meta.updatedAt ? m : old.meta;
+        old.meta = Object.assign({}, old.meta, { currentUnit: later.currentUnit, updatedAt: later.updatedAt, synonyms: Object.assign({}, m.synonyms, old.meta.synonyms) });
+        return Object.entries(docsOf()).filter(([k, d]) => !same(d, cloud.docs.get(k)));
+      };
+      const { page, context } = await newPage(browser, origin, { storage: { [LS_PROGRESS]: before }, cloud });
+      await settleSync(page);
+      let p = await stored(page), wrong = holds(p);
+      check(`after the update every record is as it was, and ${went.length} removed questions' records are with the questions that stay (${ids.length} records)`, !wrong, wrong);
+      check("…the daily log and the streak (6 days) too", Object.keys(log).every(d => same(p.days[d], log[d])) && (await page.evaluate(() => streak())) === 6, `streak ${await page.evaluate(() => streak())}`);
+      check("…Continue moves from the Wild card unit to the last grammar unit", p.currentUnit === LAST && (await page.evaluate(() => content.units.filter(u => !isSideUnit(u.id)).pop().id)) === LAST, p.currentUnit);
+      check("…and an answer accepted for a removed word counts for the word that stays", same(p.synonyms["v-zaino"], ["satchel"]), JSON.stringify(p.synonyms));
+      const settled = JSON.stringify(p.items), rounds = [];
+      for (let k = 0; k < 5; k++) { // the two devices, both open, answer each other's writes until neither has anything to say
+        const w = oldReacts(); if (!w.length) break;
+        const n = cloud.writes.length;
+        await page.evaluate(async list => { for (const [name, body] of list) await db.doc(name).set(body); }, w);
+        await settleSync(page);
+        rounds.push(cloud.writes.length - n - w.length); // this device's answers to them
+      }
+      check(`a device on the version before writes its own copies back, and this one leaves them at that (its answers, round by round: ${rounds.join(", ")})`, rounds.length >= 1 && rounds.length <= 2 && rounds[rounds.length - 1] === 0, "the two go on writing at each other");
+      p = await stored(page);
+      check("…and holds every record as before", JSON.stringify(p.items) === settled && p.currentUnit === LAST, p.currentUnit);
+      const behind = Object.keys(p.items).filter(id => !recEq(old.items[id], p.items[id]));
+      check("…which the old one has taken too, beside its own old ids", !behind.length && went.every(id => !mine[id] || recEq(old.items[id], mine[id])), behind.slice(0, 5).map(id => `${id}: ${JSON.stringify(old.items[id])}, here ${JSON.stringify(p.items[id])}`).join("\n"));
+      // practice on the old device, still at the old unit: one moved question, one removed
+      const kept = stays.find(id => canonicalOf(id) === id), gone = went.find(id => mine[id] && mine[id].box < 6), later = { box: 7, due: T + 30 * DAY, lapses: 9, lastSeen: T + 5000, lastWrong: T - DAY, seenCount: 200, lastRight: T + 5000 };
+      old.items[kept] = later; old.items[gone] = later; old.meta = Object.assign({}, old.meta, { currentUnit: "u17", updatedAt: T + 3600e3 });
+      let n = cloud.writes.length; const w = oldReacts();
+      await page.evaluate(async list => { for (const [name, body] of list) await db.doc(name).set(body); }, w); await settleSync(page);
+      p = await stored(page);
+      check("practice on the old device arrives, a moved question's as it is and a removed one's with the question that stays", recEq(p.items[kept], later) && p.items[heir(gone)].box === 7 && p.items[heir(gone)].due === later.due && p.items[heir(gone)].seenCount === 200, JSON.stringify([p.items[kept], p.items[heir(gone)]]));
+      check("…Continue stays at the last grammar unit, without writing that back", p.currentUnit === LAST && !cloud.writes.slice(n + w.length).includes("progress2/meta"), cloud.writes.slice(n + w.length).join(", "));
+      check("no script errors", !page.__errors, page.__errors);
+      await context.close();
+      const { page: fresh, context: ctx2 } = await newPage(browser, origin, { storage: {}, cloud }); // a new device, with the cloud as the old one left it
+      await settleSync(fresh);
+      const p2 = await stored(fresh), differ = Object.keys(p.items).filter(id => { const a = p.items[id], b = p2.items[id]; return !b || ["box", "due", "lapses", "seenCount", "lastRight", "lastWrong"].some(f => (a[f] || 0) !== (b[f] || 0)); });
+      check("a new device gets the same from the cloud", !differ.length && Object.keys(p2.items).length === Object.keys(p.items).length && p2.currentUnit === LAST && Object.keys(log).every(d => same(p2.days[d], p.days[d])), differ.slice(0, 5).map(id => `${id}: ${JSON.stringify(p.items[id])}, new device ${JSON.stringify(p2.items[id])}`).join("\n"));
+      await ctx2.close();
     }
 
     /* 3. Format v1 */
@@ -583,13 +666,14 @@ async function runSession(page, start, maxSteps = 200) { // start: a Today butto
         "itapp.audio.v1": "slow",
         "itapp.seen.v1": info.version,
         "itapp.backup.v1": { at: T - 3 * DAY, snooze: T + 4 * DAY, welcomed: true },
-        "itapp.reading.v1": Object.fromEntries(info.lessonUnits.map((u, k) => [u, 3 + (k % 5)])),
+        "itapp.reading.v1": Object.fromEntries(info.lessonUnits.concat("review").map((u, k) => [u, 3 + (k % 5)])), // from 9.59 the Course review page too
         "itapp.migratedV1": true,
         "itapp.lasttype.v1": longest("grammar", 2000).map((id, k) => [id, typeKeys[k % typeKeys.length]]).concat(longest("verbs", 2000).map((id, k) => [id, ["vtenseid", "vmeaning", "vswitch", "vperson"][k % 4]])),
         "itapp.confusions.v1": Array.from({ length: Math.floor(words.length / 2) }, (_, k) => [words[2 * k], words[2 * k + 1]].sort().concat(9999)),
         "itapp.errors.v1": Array.from({ length: 20 }, (_, k) => ({ m: errMsg, at: errAt, screen: "session", v: info.version, t: T - (20 - k) * 3600e3, n: 999 })),
         // from 9.31, the Verbs section's weak spots: 1,500 cells under the longest verbs
         "itapp.vgmiss.v1": Array.from({ length: 1500 }, (_, k) => [longestVerbs[k % longestVerbs.length], k % 8, k % 6, 99, T - k * 60e3]),
+        "itapp.wild.v1": Array.from({ length: 32 }, (_, k) => info.lessonUnits[k % info.lessonUnits.length]), // from 9.59, the units of the last Wild card session
       };
       const caps = `${otherKeys["itapp.lasttype.v1"].length} last kinds, ${otherKeys["itapp.confusions.v1"].length} mix-ups, ${otherKeys["itapp.errors.v1"].length} problems, ${otherKeys["itapp.vgmiss.v1"].length} verb weak spots`;
       // Section 8's worst case, plus worst-case records under made-up ids (standing in for items not written yet), as many
