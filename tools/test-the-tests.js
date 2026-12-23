@@ -17,8 +17,8 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs the suites some forty times (about a quarter
-  of an hour with --jobs 3).
+  runs it weekly, not on every pull request, since it runs a suite for each fault (94 of them at 9.59:
+  about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
   missed, which tools/test-rules.js now catches), and has at least one fault for every suite. When you
