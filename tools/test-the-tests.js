@@ -273,7 +273,7 @@ const FAULTS = [
     find: `if (introduce && tileCount(ans[0]) >= TILES_MIN) return transformBank(ex, item);`, put: `if (introduce) return transformBank(ex, item);`,
     suite: "test-course.js", args: ["--units", "u13,u14"], expect: "the tiles give the answer away" },
   { id: "pick-form-reasonless", what: "Pick the form's wrong forms of the same tense have no reason (9.34)",
-    find: `take(item.forms[tense][q], \`that is the \${PERSONS[q]} form; \${PERSONS[p]} is \${right}.\`);`, put: `take(item.forms[tense][q], "");`,
+    find: `.map(x => PERSONS[x]).join(" and ")} form; \${PERSONS[p]} is \${right}.\`);`, put: `.map(x => PERSONS[x]).join(" and ")} form; \${PERSONS[p]} is \${right}.\` && "");`,
     suite: "test-course.js", args: ["--units", "u03"], expect: "reasons" },
   { id: "meantype-not-english", what: "What does it mean? checks the English as if it were Italian, so a gloss's bracket or leading to is refused (9.34)",
     find: `typeKey: "meanType", kind: "recognition", mode: "typed", typos: true, english: true,`, put: `typeKey: "meanType", kind: "recognition", mode: "typed", typos: true, english: false,`,
