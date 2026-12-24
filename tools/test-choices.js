@@ -231,7 +231,7 @@ function nodeChecks() {
       if (item.type === "ask") {
         asks++;
         for (const o of arr(item.options)) {
-          const typed = app.makeExercise(item, { box: 3, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 }), fb = checkAnswer(o, typed.accepted, { typos: !!typed.typos, pronounAny: true, question: true, itemId: item.id }); // as answerTyped checks it
+          const typed = app.makeExercise(item, { box: 3, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3 }), fb = checkAnswer(o, typed.accepted, { typos: !!typed.typos, pronounAny: true, question: true, itemId: item.id, to: item }); // as answerTyped checks it
           if (fb.ok) bad3.push(`${item.id}: the wrong question “${o}” is accepted when typed${fb.note ? " (" + fb.note + ")" : ""}`); }
       }
       if (item.type === "multi") {

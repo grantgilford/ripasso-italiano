@@ -24,7 +24,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: in those two types only, when an answer is refused, take off one opening group (*ciao*, *scusa*, *scusi*, *scusate*, *senti*, *senta*, *buongiorno*, *buonasera*, *signora*, *signore*, *dottore*, the name of the person in `who` or in the cue) with its comma, and try again.
   - Must accept: *Scusa, Anna, sei libera oggi?*; *Buongiorno signora, è italiana o spagnola?* (`aq-u01-w18`); *Ciao Luca, buonanotte, a domani!* (`re-u01-w04`).
   - Must refuse: *Ciao, è italiana o spagnola?* to a lady called *Lei* (*ciao*, *scusa* and *senti* are for *tu*, *scusi* and *senta* for *Lei*: the opening has to match the answer); *Buonasera, a domani!* where the item asks for *Buonanotte*; anything in an item whose point is the greeting itself.
-- Status: open
+- Status: done in 9.64 (Grant: yes), as proposed, and wider: a greeting and a word that asks for attention can stand together with the name or title, a name may follow the *sì*, *no* or *certo* a reply opens with, and may stand at the end (*Sei libera oggi, Anna?*). A greeting that doesn't suit the person is refused with its reason. The rule is `openingsOff` in `index.html`; the cases are in `tools/test-rules.js` (3l) and the sweep in `tools/test-course.js`. The openings written into items before stay: they do no harm. What it leaves out is B-21
 
 ### B-02 *buon giorno*, *buona sera* and *buona notte* as two words (S)
 - Kind: answer checker
@@ -33,7 +33,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: treat the two spellings as one when comparing, on both sides, with a note that one word is usual. One place in the code; `normalize` itself is compared with an older copy in `tools/test-speedups.js`, so do it in `checkAnswer`.
   - Must accept: *Buon giorno, signora!* for *Buongiorno, signora!*
   - Must refuse: *una buona sera* for *una buona serata*; *buon giornata*.
-- Status: open
+- Status: done in 9.64 (Grant: yes), in `checkAnswer`, with the note “Usually one word: buongiorno.”
 
 ### B-03 Full forms where Italian usually shortens: *anche io*, *dove è*, *come è* (S)
 - Kind: answer checker
@@ -60,6 +60,13 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: a short list of exact twins, tried when an answer is refused. Not *molto* and *tanto*, nor *o* and *oppure*: they differ often enough to stay in the items.
   - Must accept: *Sono qua.* for *Sono qui.*
   - Must refuse: *di qua e di qui* for *di qua e di là*, and *qui* where the item asks for the difference between here and there.
+- Status: open
+
+### B-21 Other openings in a reply or a question (S)
+- Kind: answer checker
+- Seen in: while doing B-01, 24 December 2026
+- Problem: B-01 takes greetings, words that ask for attention, names and titles. Still to be listed in each item: *per favore* before a question (*Per favore, c'è un bancomat qui vicino?*), *allora*, *pronto* on the phone, *piacere*, and another greeting where the `cue` asks for one (*Salve, come sta?* for *Buongiorno, come sta?*). A slip in the greeting itself (*Buongiono*) isn't forgiven, an accent left out of a name (*Papa* for *Papà*) passes with no note, and *scusate* to the staff of a shop or a hotel is refused, though it is often said, because the lesson keeps it for several people.
+- Proposal: *per favore* in front or at the end wherever the `cue` is a request; the rest only if reports ask for them.
 - Status: open
 
 ## Checks a script could make
@@ -118,14 +125,14 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u01, 24 December 2026, by the reader of the screens
 - Problem: the lessons set Italian in italics; explanations and notes can't. So *No answers the question*, *is siete. americani is plural* or *To a lady you call Lei, è.* take a second reading.
 - Proposal: let explanations and notes use the lessons' `*…*`, drawn in italics; then a scripted first pass that marks the words the content knows as Italian, read over unit by unit. The reports, Look up and the tests that read explanations must ignore the marks.
-- Status: open
+- Status: open, for later. Grant (24 December 2026): not yet, but a good idea to come back to. Start with a trial on one unit
 
 ### B-14 Near-repeats in Unit 1 (M)
 - Kind: course-wide content
 - Seen in: u01, 24 December 2026
 - Problem: right as they stand, but close to another item: `g-u01-z03`, `mu-u01-w07`, `re-u01-w03`, `t-u01-z15`, `g-u01-z04`, `pl-u01-w07`, `sp-u01-z13`; and *Sono io* is what about six items test.
 - Proposal: when the unit is next worked on, give these a fresh sentence or replace them. The section with the fewest items is Accents that change the meaning (19, none typed in a conversation), then Subject pronouns (25); the others have 37 to 86.
-- Status: open
+- Status: done in 9.64 (Grant: yes). The seven are gone, their progress joined to the item each repeated (`re-u01-z06`, `mu-u01-v13`, `re-u01-z11`, `sp-u01-z04`, `aq-u01-w04`, `pl-u01-w08`, `s-u01-y01`), and seven new ones are in: `re-u01-t01`, `g-u01-t01`, `g-u01-t02`, `mu-u01-t01`, `pl-u01-t01` and `sp-u01-t01` on accents (19 items before, 25 now), `t-u01-t01` on pronouns. *Sono io* is still what about five items test
 
 ## The app
 

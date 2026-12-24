@@ -91,7 +91,7 @@ function inBlanks(text, sentence) {
 }
 function filled(text, blanks) { const cz = parseCloze(text); return cz.parts.map((p, i) => p + (i < cz.blanks.length ? blanks[i] : "")).join("").replace(/(['’]) +(?=\p{L})/gu, "$1"); }
 
-const verdict = (fb) => fb.retry ? { ok: false, note: "Try again: " + fb.retry } : fb.ok ? { ok: true, note: fb.note || "" } : { ok: false, note: fb.closest ? "the panel shows “" + fb.closest + "”" : "" };
+const verdict = (fb) => fb.retry ? { ok: false, note: "Try again: " + fb.retry } : fb.ok ? { ok: true, note: fb.note || "" } : { ok: false, note: [fb.closest ? "the panel shows “" + fb.closest + "”" : "", fb.note || ""].filter(Boolean).join("; ") };
 function tryOn(item, ex, answer) { // [what was typed, the verdict], or [null, why it can't be tried here]
   if (ex.mode === "bank") {
     const want = words(answer), tiles = ex.tokens.map(t => t.n);

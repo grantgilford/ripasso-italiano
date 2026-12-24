@@ -40,6 +40,11 @@
   Then, from 9.34, over every grammar-unit word, What does it mean? (meanType) built for it accepts every
   gloss it has, as a vocab pack card would.
 
+  And from 9.64, over every reply and question: a greeting that suits anyone (Salve), and for a friend with a first
+  name that name alone and after Scusa, are taken in front of its first answer; Scusi to that friend, and Scusa and
+  Ciao to someone called Lei, are refused with a reason (unless the item lists them); and no wrong option becomes
+  right with an opening in front.
+
   One check per unit and rule, with the first few failures listed. It also fails if far fewer exercises
   are built than the course has (items × 4 boxes × repeats), if the course has shrunk below 19,000 items,
   or if a kind of exercise is never built. At 9.26: 19,400 items, 310,400 exercises.
@@ -82,7 +87,7 @@ const fresh = () => { const p = app.reset(); p.settings.fcDir = "both"; Object.a
 let progress = fresh();
 
 // The options answerTyped hands checkAnswer, written out once; compared below with what the app really uses.
-const typedOptions = (ex) => ({ typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask" });
+const typedOptions = (ex) => ({ typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null });
 const STRICT = { typos: false }; // what checkTable and checkFields use
 const key = (s) => deaccent(normalize(s));
 const NONSENSE = ["zzqx kjhq"]; // tried once per item and box: a refusal is the slow path of checkAnswer (it looks for the closest answer)
@@ -327,6 +332,35 @@ if (!ONLY.length || ONLY.some(u => !/^(fc|vb)/.test(u))) {
     if (ex.kind !== "recognition" || ex.mode !== "typed" || !ex.english) refused.push(`${item.id}: not a recognition exercise typed in English`);
   }
   check(`What does it mean? accepts every gloss of every grammar-unit word (${gr.length.toLocaleString("en-GB")} words, ${n.toLocaleString("en-GB")} answers)`, gr.length > 0 && !refused.length, refused.slice(0, 8).join("\n"));
+}
+
+// A greeting or a name in front of a right reply or question (from 9.64), on every item of the two types; the cases one by
+// one are in test-rules.js (3l). Whom each item speaks to is worked out here in the plainest cases only.
+{
+  const list = content.list.filter(i => (i.type === "reply" || i.type === "ask") && (!ONLY.length || ONLY.includes(i.unit)));
+  const refused = [], taken = [], silent = [], options = [], GREETING = /^(?:ciao|salve|buon|arrived)/i;
+  let friends = 0, strangers = 0, wrong = 0;
+  for (const item of list) {
+    const acc = arr(item.answer), ex = { typos: false, itemId: item.id, pronoun: null, pronounAny: true, question: item.type === "ask", to: item };
+    const said = String(item.cue || "") + String(item.lineEn || ""), who = String(item.who || ""), several = item.type === "ask" && / and (?:\p{Lu}\p{Ll}+ \(|her )|\beveryone\b|\b(?:two|several|your friends|the group)\b/u.test(said);
+    const friend = /^\p{Lu}\p{Ll}+$/u.test(who) && who !== "Signora" && !/\bformal|\bask a (?:new )?colleague\b|\byou to \p{Lu}/iu.test(said) && !several, lei = /\(formal\)|\(formally\)/.test(said) && /^(?:Il|La|Un|Una) /.test(who) && !several;
+    const first = acc.find(a => !GREETING.test(a)), low = first && first[0].toLowerCase() + first.slice(1), listed = (re) => acc.some(a => re.test(a));
+    const yes = (t) => { if (!checkAnswer(t, acc, ex).ok) refused.push(`${item.id}: “${t}”`); };
+    const no = (t) => { const r = checkAnswer(t, acc, ex); if (r.ok) taken.push(`${item.id}: “${t}”`); else if (!r.note) silent.push(`${item.id}: “${t}”`); };
+    if (first) {
+      yes(`Salve, ${low}`);
+      if (friend) { friends++; yes(`Scusa ${who}, ${low}`); yes(`${who}, ${low}`); if (!listed(/^scusi/i)) no(`Scusi, ${low}`); }
+      if (lei) { strangers++; yes(`Scusi, ${low}`); if (!listed(/^scusa/i)) no(`Scusa, ${low}`); if (!listed(/^ciao/i)) no(`Ciao, ${low}`); }
+    }
+    for (const o of arr(item.options)) { wrong++; if (!checkAnswer(o, acc, ex).ok) for (const p of [friend ? who : "Salve", lei ? "Scusi" : "Scusa"]) if (checkAnswer(`${p}, ${o}`, acc, ex).ok) options.push(`${item.id}: “${p}, ${o}”`); }
+  }
+  const few = (l) => l.slice(0, 8).join("\n");
+  if (list.length) {
+    check(`a greeting, or a friend's name, is taken in front of a right reply or question (${list.length.toLocaleString("en-GB")} items, ${friends} to a friend, ${strangers} to someone called Lei)`, !refused.length && (ONLY.length || (friends > 500 && strangers > 80)), few(refused));
+    check("… Scusi to a friend, and Scusa or Ciao to someone called Lei, are refused", !taken.length, few(taken));
+    check("… and the answer panel says why", !silent.length, few(silent));
+    check(`no wrong option is taken with an opening in front of it (${wrong.toLocaleString("en-GB")} options)`, !options.length, few(options));
+  }
 }
 
 const secs = Math.round((Date.now() - t0) / 1000), expected = items * BOXES.length * REPEATS;

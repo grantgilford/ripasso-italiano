@@ -30,6 +30,10 @@
        closest answer. And, through answerTyped itself, for every kind of typed exercise: a one-letter
        slip is forgiven in the kinds that forgive (flashcards, typed recall, translate, reply, listen)
        and never in the others (conjugation, fill in the blank, the Verbs section's forms…).
+       From 9.64 also buon giorno, buona sera and buona notte as two words, taken for the usual one word with a note.
+    3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
+       through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
+       is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
     3c. What the conjugation drill says after an answer in a compound tense (verbWhy, from 9.28): for
        the trapassato prossimo, the futuro anteriore and the condizionale passato, with avere, with
        essere and for a reflexive verb, the tense named, the auxiliary's tense and verb, whether the
@@ -507,6 +511,21 @@ function checkerChecks() {
     ["Sto bene", ["Io sto bene."], { pronounAny: true }, LENIENT, true, ""],
     ["Tu sto bene", ["Sto bene."], { pronounAny: true }, LENIENT, false, undefined],
     ["Io sto bene", ["Sto bene."], IT, LENIENT, false, undefined],
+    // buon giorno, buona sera and buona notte in two words, as dictionaries also have them (from 9.64); not a good day (un buon giorno)
+    ["Buon giorno, signora!", ["Buongiorno, signora!"], IT, LENIENT, true, "Usually one word: buongiorno."],
+    ["buona sera", ["buonasera"], TYPOS, LENIENT, true, "Usually one word: buonasera."],
+    ["A domani, buona notte!", ["A domani, buonanotte!"], IT, STRICT, true, "Usually one word: buonanotte."],
+    ["Buongiorno!", ["Buon giorno!"], IT, LENIENT, true, ""],
+    ["Buon giorno!", ["Buon giorno!"], IT, LENIENT, true, ""],
+    ["Buon giorno, e citta", ["Buongiorno, è città"], IT, LENIENT, true, "Usually one word: buongiorno. Watch the accent: Buongiorno, è città"],
+    ["una buona sera", ["una buona serata"], TYPOS, LENIENT, false, undefined],
+    ["buon giornata", ["buona giornata"], TYPOS, LENIENT, false, undefined],
+    ["un buongiorno per partire", ["un buon giorno per partire"], TYPOS, LENIENT, false, undefined],
+    ["un buon giorno", ["un buongiorno"], TYPOS, LENIENT, false, undefined],
+    ["buona giorno", ["buongiorno"], IT, LENIENT, false, undefined],
+    ["good morning", ["good evening"], EN, LENIENT, false, undefined],
+    // … and an opening is only taken off where the item says so (3l)
+    ["Ciao Anna, sto bene", ["Sto bene."], { pronounAny: true }, LENIENT, false, undefined],
     // the closest accepted answer is the one the panel compares with; a guess far from all of them gets the first
     ["torno a caza", ["Vado a casa.", "Torno a casa."], IT, LENIENT, false, undefined, "Torno a casa."],
     ["vado a caza", ["Vado a casa.", "Torno a casa."], IT, LENIENT, false, undefined, "Vado a casa."],
@@ -597,6 +616,77 @@ function checkerChecks() {
   for (const k of typedKinds) check(`${k}: a one-letter slip is ${FORGIVES[k] ? "forgiven, with “Check the spelling”" : "never forgiven"} (${seenKinds[k] || 0} tried)`, !wrongly.some(w => w.startsWith(k + " ")), wrongly.filter(w => w.startsWith(k + " ")).slice(0, 5).join("\n"));
   app.setListen(() => false);
   tally(from2);
+}
+
+/* ------------------------------------------------------------------ 3l. what may stand in front of a reply or a question */
+function openingChecks() {
+  section("3l. A greeting or a name in front of a right reply or question (from 9.64)");
+  const from = T.total;
+  app.clock.t = T0; app.setRandom(seeded(64)); app.reset();
+  // Made-up items, so that a change to the content changes nothing here. Each: the item's fields, then what is typed → true,
+  // { note } for a right answer with a note that starts so, the start of the reason the answer panel gives, or "" for a plain refusal
+  const unit = "u01", base = { unit, explanation: "x", options: [] };
+  const friend = { type: "ask", who: "Anna", reply: "Sì, perché?", replyEn: "Yes, why?", cue: "Ask Anna (a friend) if she's free today.", answer: ["Sei libera oggi?"] };
+  const lady = { type: "ask", who: "Una signora", reply: "Sono spagnola.", replyEn: "I'm Spanish.", cue: "Ask the lady (formal) whether she's Italian.", answer: ["È italiana?", "Lei è italiana?"] };
+  const mr = { type: "ask", who: "Il signor Rossi", reply: "Domani.", replyEn: "Tomorrow.", cue: "Ask Mr Rossi (formal) when he's leaving.", answer: ["Quando parte?"] };
+  const two = { type: "ask", who: "Luca", reply: "Sì!", replyEn: "Yes!", cue: "Ask Luca and Emma (two friends) if they're ready.", answer: ["Siete pronti?"] };
+  const strangers = { type: "ask", who: "Due signori", reply: "Sì.", replyEn: "Yes.", cue: "Ask two strangers if they're sure.", answer: ["Siete sicuri?"] };
+  const nobody = { type: "ask", reply: "Tra dieci minuti.", replyEn: "In ten minutes.", cue: "Ask when the bus is coming.", answer: ["Quando passa l'autobus?"] };
+  const shop = { type: "ask", who: "Il negozio", reply: "Alle otto.", replyEn: "At eight.", cue: "Ask a shop what time it closes. (voi)", answer: ["A che ora chiudete?"] };
+  const night = { type: "reply", who: "Luca", line: "Buonanotte!", lineEn: "Good night!", cue: "Say good night back.", answer: ["Buonanotte, a domani!"] };
+  const marco = { type: "reply", who: "Marco", line: "Come sta Anna?", lineEn: "How's Anna?", cue: "Say she's tired.", answer: ["È stanca.", "No, è stanca."] };
+  const waiter = { type: "reply", who: "Il cameriere", line: "Buonasera, desidera?", lineEn: "Good evening, what would you like? (formal)", cue: "Ask for a coffee.", answer: ["Vorrei un caffè."] };
+  const mum = { type: "reply", who: "La mamma", line: "Dove vai?", lineEn: "Where are you going?", cue: "Say to school.", answer: ["A scuola."] };
+  const doctor = { type: "reply", who: "Il medico", line: "Come sta?", lineEn: "How are you? (formal)", cue: "Say you're well.", answer: ["Sto bene, grazie."] };
+  const greet = { type: "ask", who: "Anna", reply: "Bene, grazie!", replyEn: "Fine, thanks!", cue: "Say hi to Anna and ask how she is.", answer: ["Ciao, come stai?"] };
+  const tired = { type: "reply", who: "Marco", line: "Sono stanco!", lineEn: "I'm tired!", cue: "Say something back.", answer: ["Sono stanca anch'io.", "No, sono stanca anch'io.", "Certo, sono stanca anch'io.", "Mi dispiace, sono stanca anch'io.", "Anch'io!"] };
+  const neighbour = { type: "reply", who: "Una vicina", line: "Ciao, come stai?", lineEn: "Hi, how are you?", cue: "Say you're well.", answer: ["Sto bene."] };
+  const colleague = { type: "ask", who: "Carla", reply: "Volentieri!", replyEn: "Gladly!", cue: "Ask a new colleague if you can use tu.", answer: ["Possiamo darci del tu?"] };
+  const sister = { type: "reply", who: "Anna", line: "Questa è mia sorella Giulia.", lineEn: "This is my sister Giulia.", cue: "Say pleased to meet you to Giulia (your age).", answer: ["Piacere!"] };
+  const sisters = { type: "ask", who: "Sara", reply: "Sì, alle due.", replyEn: "Yes, at two.", cue: "Ask Sara and her sister if they arrived late.", answer: ["Siete arrivate tardi?"] };
+  const table = [
+    ["a friend", friend, [["Sei libera oggi?", true], ["Ciao, sei libera oggi?", true], ["Ciao Anna, sei libera oggi?", true], ["Scusa, Anna, sei libera oggi?", true], ["Anna, scusa, sei libera oggi?", true],
+      ["ehi anna sei libera oggi", true], ["Senti, scusa, sei libera oggi?", true], ["Buongiorno Anna! Tu sei libera oggi?", true], ["Anna sei libera oggi?", true], ["Buon giorno, sei libera oggi?", true],
+      ["Scusi, sei libera oggi?", "Scusi is for someone you call Lei. Here you're speaking to someone you call tu: scusa."], ["Scusate, sei libera oggi?", "Scusate is for several people."],
+      ["Ciao Maria, sei libera oggi?", ""], ["Ciao Anna, sei libero oggi?", ""], ["Ciao Anna", ""], ["Ciao ciao, sei libera oggi?", ""],
+      ["Sei libera oggi, Anna?", true], ["Ciao, sei libera oggi, Anna?", true], ["Sei libera oggi, Maria?", ""], ["Sei libera oggi Anna?", true], ["Scusi, sei libera oggi, Anna?", "Scusi is for someone you call Lei."]]],
+    ["a lady", lady, [["Scusi, è italiana?", true], ["Buongiorno signora, è italiana?", true], ["Buonasera, signora, scusi, Lei è italiana?", true], ["Mi scusi, è italiana?", true], ["Senta, scusi, è italiana?", true], ["Signora è italiana?", true],
+      ["Ciao, è italiana?", "Ciao is for friends, family and children. Here you're speaking to someone you call Lei: buongiorno or buonasera."], ["Scusa signora, è italiana?", "Scusa is for someone you call tu. Here you're speaking to someone you call Lei: scusi."],
+      ["Senti, è italiana?", "Senti is for someone you call tu. Here you're speaking to someone you call Lei: senta."], ["Signore, è italiana?", ""], ["Scusi, è italiano?", ""]]],
+    ["Mr Rossi", mr, [["Signor Rossi, quando parte?", true], ["Scusi signor Rossi, quando parte?", true], ["Signore, quando parte?", true], ["Rossi, quando parte?", ""], ["Signor Bianchi, quando parte?", ""]]],
+    ["two friends", two, [["Luca, Emma, siete pronti?", true], ["Ciao Luca ed Emma, siete pronti?", true], ["Ragazzi, siete pronti?", true], ["Scusate, siete pronti?", true], ["Ciao a tutti, siete pronti?", true], ["Siete pronti, ragazzi?", true], ["Ciao tutti, siete pronti?", "“Hi everyone” is ciao a tutti"], ["A tutti, siete pronti?", ""], ["Ragazze, siete pronti?", ""], ["Scusa, siete pronti?", "Scusa is for someone you call tu. Here you're speaking to several people: scusate."]]],
+    ["two strangers", strangers, [["Scusate, signori, siete sicuri?", true], ["Signore, siete sicuri?", ""], ["Buongiorno, siete sicuri?", true], ["Ciao, siete sicuri?", "Ciao is for friends, family and children. Here you're speaking to people you don't know"], ["Scusi, siete sicuri?", "Scusi is for someone you call Lei. Here you're speaking to several people: scusate."]]],
+    ["nobody named", nobody, [["Scusa, quando passa l'autobus?", true], ["Scusi, quando passa l'autobus?", true], ["Ciao, quando passa l'autobus?", true]]],
+    ["a shop", shop, [["Scusi, a che ora chiudete?", true], ["Buongiorno, scusate, a che ora chiudete?", true], ["Ciao, a che ora chiudete?", "Ciao is for friends, family and children."]]],
+    ["a good night", night, [["Ciao Luca, buonanotte, a domani!", true], ["Luca, buona notte, a domani!", true], ["Buonasera, buonanotte, a domani!", ""], ["Buonasera, a domani!", ""]]],
+    ["about someone else", marco, [["Marco, è stanca.", true], ["Ciao Marco, è stanca.", true], ["No, Marco, è stanca.", true], ["Marco è stanca.", { note: "Put a comma after the name of the person you're speaking to: Marco, …" }], ["No, Marco è stanca.", { note: "Put a comma after the name" }], ["Anna, è stanca.", ""],
+      ["È stanca, Marco.", true], ["È stanca Marco.", ""]]],
+    ["about you", tired, [["Marco sono stanca anch'io.", true], ["No Marco, sono stanca anch'io.", true], ["Certo Marco, sono stanca anch'io.", true], ["Mi dispiace, Marco, sono stanca anch'io.", true], ["Marco anch'io!", true], ["Anch'io, Marco!", true], ["Anch'io Marco!", true], ["Sono stanca anch'io Marco.", true]]],
+    ["a neighbour who says ciao", neighbour, [["Ciao, sto bene.", true], ["Signora, sto bene.", true], ["Scusi, sto bene.", "Scusi is for someone you call Lei."]]],
+    ["a colleague, to ask for tu", colleague, [["Scusi Carla, possiamo darci del tu?", true], ["Scusa Carla, possiamo darci del tu?", true]]],
+    ["a friend's sister", sister, [["Ciao Giulia, piacere!", true], ["Ciao Anna, piacere!", ""]]],
+    ["two sisters", sisters, [["Ragazze, siete arrivate tardi?", true], ["Ragazzi, siete arrivate tardi?", ""]]],
+    ["a waiter in the evening", waiter, [["Buonasera, vorrei un caffè.", true], ["Buongiorno, vorrei un caffè.", "The other person said buonasera, so buongiorno doesn't fit the time of day."], ["Salve, vorrei un caffè.", true]]],
+    ["Mum", mum, [["Ciao mamma, a scuola.", true], ["Mamma, a scuola.", true], ["Scusi, a scuola.", "Scusi is for someone you call Lei."]]],
+    ["a doctor", doctor, [["Buongiorno, dottore, sto bene, grazie.", true], ["Dottore, io sto bene, grazie.", true], ["Dottoressa, sto bene, grazie.", ""]]],
+    ["where the greeting is asked for", greet, [["Ciao Anna, come stai?", true], ["Come stai?", ""], ["Scusa, come stai?", ""]]],
+  ];
+  let k = 0;
+  for (const [who, item, tries] of table) for (const [typed, want] of tries) {
+    const it = Object.assign({ id: "made-up-" + k++ }, base, item), ex = app.makeExercise(it, { box: 3, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
+    content.items[it.id] = it;
+    const fb = app.answer(ex, typed), ok = want === true || typeof want === "object", noted = String(fb.note || "");
+    delete content.items[it.id];
+    check(`To ${who}: “${typed}” is ${ok ? "right" + (want.note ? ", with a note" : "") : want ? "wrong, with its reason" : "wrong"}`, ok ? fb.ok === true && (!want.note || noted.startsWith(want.note)) : fb.ok === false && (want ? noted.startsWith(want) : !noted), show({ ok: fb.ok, note: fb.note }));
+  }
+  { // no other kind takes an opening: a translation with a name in front is another sentence
+    const s = { id: "made-up-s", unit, type: "sentence", it: ["Sei libera oggi?"], en: ["Are you free today?"], explanation: "x" };
+    app.setRandom(seeded(1)); let ex = null; for (let n = 0; n < 60 && !(ex && ex.typeKey === "translate"); n++) ex = app.makeExercise(s, { box: 5, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
+    content.items[s.id] = s;
+    check("a translation doesn't take one: “Ciao Anna, sei libera oggi?” is wrong for Are you free today?", ex.typeKey === "translate" && app.answer(ex, "Ciao Anna, sei libera oggi?").ok === false && app.answer(ex, "Sei libera oggi?").ok === true);
+    delete content.items[s.id];
+  }
+  tally(from);
 }
 
 /* ------------------------------------------------------------------ 3c. the conjugation drill's explanation of a compound tense */
@@ -1164,6 +1254,7 @@ async function browserChecks() {
   schedulingChecks();
   calendarChecks();
   checkerChecks();
+  openingChecks();
   compoundChecks();
   agreementChecks();
   sprintChecks();
