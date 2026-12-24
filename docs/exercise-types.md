@@ -214,13 +214,15 @@ From v9.58 the passive and causative unit (u22) has 103 of them, its first, besi
 
 From v9.60 the colloquial unit (u18) has 141 of them, its first, beside 143 new items in its older types. Which ones work? (47) suits it best, with Put it in order: a phrase is right or wrong by who hears it, and several are right at once (what to say to a customer in a bank, to a boss, in front of a grandmother or to a group of friends, which answers to *In bocca al lupo!* fit, which reactions mean not at all, which words fill the gap in *C'era ___ di gente*); Put it in order (37) follows friends reacting to each other, each line hanging on a filler, a reaction or an idiom (*Insomma…*, *Macché!*, *Stai fresco!*, *Che ci vuoi fare*, *Acqua in bocca!*), with a call to a wrong number and a heavy suitcase where the register changes to *Lei*; Ask the question (23) asks in the unit's own words (*Che ne pensi del film?*, *Ci stai per una pizza?*, *Come te la cavi con l'inglese?*, *Dove ci becchiamo?*); Where does it go? (18) puts in place the small words English leaves out or moves (*mica*, *proprio*, *tipo*, *cioè*, *ne* in *se ne va*, *un sacco*); Fill the grid (16) sets one register beside another (*che noia*, *che pizza*, *che palle*), *tu* beside *Lei*, speech beside writing, clipped nouns beside their plurals, and shorthand beside the words in full. With it, every grammar unit uses the five types, but for the nouns and articles unit (u02), which has no conversations.
 
-## Measured mix (9.60)
+From v9.62 the essere unit (u01) has 151 of them, 81 new, beside 97 new items in its older types, which brings its share of plain word recall down from 17% to 12%. Which ones work? (24 new) suits a first unit well, since one English sentence so often has several right Italian ones: who *you* can be (*tu*, *Lei*, *voi*), what answers *Chi è?* at the door, *Lui è stanco, ma lei no* beside *ma lei non è stanca*, *You're tired* three ways, *Sara è di Torino* beside *viene da Torino*, what can be said to Dr Neri, and what fills *___ siamo amici*, with one to four right; Ask the question (20) asks a friend, a stranger or two people with *di dove*, *com'è*, *che cos'è*, *perché non*, *c'è* and *ci sono*, *siete … o …* and *anche* (*Siete amici o colleghi?*, *C'è un medico?*, *Siamo bravi?*); Put it in order (15) follows a case of mistaken identity, a voice at the door, a museum desk, a phone call, two tourists, a good lunch, a new neighbour, a free seat, each line starting from a word of the one before; Where does it go? (14) places *non* before *siete* and *ci sono*, the pronoun after *anche* and in *Sono io*, *di* before *dove*, the article a job gets back with an adjective, and *c'è* before what exists; Fill the grid (8) *it's me* and *me too*, the negative, *c'è*, *ci sono* and *ecco*, question words before *è* and *sono*, *tu*, *Lei* and *voi*, where from and where now, and the ending that shows who is speaking. Its older types gained 27 sentences, 20 spot the mistake (*Voi sono bravi*, *Mio marito è bene*, *Sono medico, no avvocato*, *Chi'è il cameriere?*, *Lei sì chiama Giulia*, three of them right as they stand), 12 transforms, 10 replies, 10 sorts (*she* or *you (formal)*, *sono* I am or they are, *essere di* where from or whose, *no* or *non*, *c'è*, *è* or *ecco*), 9 endings, 7 matches and 2 grammar questions, and about 30 of its words that no sentence used (*avvocato*, *cuoco*, *pensionato*, *educato*, *gallese*, *così così*) now have one. The thin sections were filled first: subject pronouns (10 to 25), accents (10 to 19), *non* (24 to 42) and questions (27 to 43). There is a section on what to watch in the content guide.
 
-What `node tools/variety.js --markdown` printed for version 9.60: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
+## Measured mix (9.62)
+
+What `node tools/variety.js --markdown` printed for version 9.62: the app's own `makeExercise`, with a seeded random generator, on every item at boxes 1, 2, 3 and 4, 8 times each, with listening on, so every item and box counts the same. **Kinds** is how many different exercises (by key) a unit gives; a unit is flagged with fewer than 10 kinds or one kind above 35%. Run it again after changing a unit's items (or `makeExercise`) and replace this section with what it prints.
 
 | Unit | Items | Kinds | Most common | Second | Flag |
 |---|---:|---:|---|---|---|
-| u01 Essere, subject pronouns & basics | 450 | 23 | `recall` 17% | `cloze` 9% |  |
+| u01 Essere, subject pronouns & basics | 628 | 23 | `recall` 12% | `spot` 9% |  |
 | u02 Nouns, gender & articles | 567 | 20 | `recall` 10% | `spot` 10% |  |
 | u03 Present tense: regular -are verbs | 635 | 22 | `conjugation` 17% | `cloze` 9% |  |
 | u04 Irregular verbs: present tense | 618 | 17 | `cloze` 11% | `grammar` 9% |  |
@@ -242,7 +244,7 @@ What `node tools/variety.js --markdown` printed for version 9.60: the app's own 
 | u22 The passive and the causative | 407 | 20 | `transform` 11% | `spot` 10% |  |
 | u18 Colloquial Italian & slang | 568 | 23 | `recall` 12% | `spot` 9% |  |
 
-Over all 21 units (10819 items):
+Over all 21 units (10997 items):
 
 | Kind | Share | Units using it |
 |---|---:|---:|
@@ -250,7 +252,7 @@ Over all 21 units (10819 items):
 | `spot` | 9% | 21 |
 | `cloze` | 9% | 21 |
 | `transform` | 8% | 21 |
-| `multi` | 7% | 21 |
+| `multi` | 8% | 21 |
 | `grammar` | 6% | 21 |
 | `endings` | 5% | 21 |
 | `reply` | 5% | 21 |
@@ -259,8 +261,8 @@ Over all 21 units (10819 items):
 | `ask` | 4% | 21 |
 | `bank` | 4% | 21 |
 | `conjugation` | 4% | 12 |
-| `dialogue` | 3% | 20 |
-| `place` | 3% | 21 |
+| `dialogue` | 4% | 20 |
+| `place` | 4% | 21 |
 | `sort` | 3% | 21 |
 | `match` | 3% | 21 |
 | `grid` | 3% | 21 |

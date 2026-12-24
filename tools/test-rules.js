@@ -568,7 +568,7 @@ function checkerChecks() {
   const seenKinds = {}, wrongly = [];
   const pool = [];
   for (const u of content.units) { const items = content.byUnit[u.id] || []; const step = Math.max(1, Math.floor(items.length / (u.id === "vb" ? 400 : 60))); for (let k = 0; k < items.length; k += step) pool.push(items[k]); }
-  for (const it of Object.values(content.items)) if ((it.type === "ask" || it.type === "place") && !pool.includes(it)) pool.push(it); // few yet (four each at 9.36): every one
+  for (const it of Object.values(content.items)) if (["ask", "place", "clock"].includes(it.type) && !pool.includes(it)) pool.push(it); // few of them, or few typed (clock, from 9.62: a sample left it to chance), so every one
   for (const item of pool) for (const box of [1, 2, 3, 5]) {
     if (item.type === "vtense") for (const t of app.VG_TENSES) { const x = content.items[app.vgId(item.it, t)]; if (x) p.items[app.pid(x.id)] = { box: 3, due: T0 + DAY, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 1, lastRight: 0 }; }
     const ex = app.makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
