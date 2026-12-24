@@ -502,12 +502,17 @@ for (const uid of Object.keys(units).concat(REVIEW)) {
   for (const it of allItems) if (it.section !== undefined) problem("Item links", `${it.id}: a built-in item keeps its link in ITEM_SECTIONS, not in a "section" field`);
 }
 
-/* ---------- 8. British spelling ---------- */
+/* ---------- 8. British spelling, and quotation marks ---------- */
 // Common American spellings. Only the first gloss of a word must be British
 // (later glosses may add the American word), so later glosses aren't checked.
 const AMERICAN = /\b(colou?r(?<!colour)(s|ed|ful)?|favor(ite|ites|s|ed)?|honor(s|ed)?|neighbor(s|hood)?|behavior|labor|flavor|humor|center(s|ed)?|theater(s)?|gray|traveler|traveling|traveled|canceled|canceling|jewelry|program(?!m)|catalog|dialog|apartment(s)?|elevator|sidewalk|vacation(s)?|cell ?phone|parking lot|zip code|faucet|garbage|trash can|realiz(e|ed|es|ing)|organiz(e|ed|es|ing)|recogniz(e|ed|es|ing)|apologiz(e|ed|es|ing)|practicing|license|defense|offense|mom)\b/i;
 const AMERICAN_OK = /\b(program(me)?s? (in|on) (a )?computer|computer program)\b/i;
+// An English word named in an explanation or a note stands in “curly” quotation marks, never 'straight' ones (from 9.63), which
+// an apostrophe looks just like: called with every English text below.
+const STRAIGHT = /(^|[\s(\[])'([A-Za-z][^'"]*(?:'[a-z][^'"]*)*)'(?=[\s.,;:)?!\]]|$)/;
 function british(where, s) {
+  const q = String(s).match(STRAIGHT);
+  if (q) problem("Straight quotation marks", `${where}: '${q[2]}' should be “${q[2]}”`);
   const m = String(s).match(AMERICAN);
   if (m && !AMERICAN_OK.test(s)) look("Possible American spellings", `${where}: “${m[0]}” in “${String(s).slice(0, 90)}”`);
 }
