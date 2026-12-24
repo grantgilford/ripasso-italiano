@@ -14,6 +14,6 @@
   "test-speedups.js": 83,
   "test-storage.js": 146,
   "test-storage.js --require-old": 146,
-  "test-ui.js": 2470,
+  "test-ui.js": 2491,
   "test-verbs.js": 33
 }

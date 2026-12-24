@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.50)
+# Italian Practice App: Content Pack Guide (v3.51)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.60, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.61, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -406,11 +406,14 @@ A unit can carry a long-form lesson for passive reading, shown on the unit's scr
 
 The Rules tab opens with a **Course review** card, above the list of units: the whole course on one page, arranged by the decisions a sentence needs (which verb, which tense, what has to agree, which pronoun and where…). It took the place of the old Wild card unit's lesson. It isn't a unit: no number, no questions, no progress, nothing in Units. It is the constant `COURSE_REVIEW`, right after `LESSONS`, in a lesson's format and laid out one section per line; links name it `review`, an id no unit may take.
 
-- **Condensed, and complete.** Seventeen sections: fifteen decisions, the common mistakes across the course, and a reading. Each decision has a line or two saying what the choice is, then one table of up to nine rows or up to four bullets with an example each, then "In full:" with links to the sections that explain it. Keep each under 170 words, about a minute's reading. It reminds; it doesn't teach, and never repeats a table a lesson has in full.
+- **Condensed, and complete.** Nineteen sections from v9.61 (seventeen before): seventeen decisions, the common mistakes across the course, and a reading. Each decision has a few lines saying what the choice is, then one table of up to ten rows, up to four bullets, or a table and then a few bullets, then "In full:" with links to the sections that explain it. Keep each under 240 words with its English, about a minute's reading and its examples. It reminds; it doesn't teach, and never repeats a table a lesson has in full.
+- **In five parts** (from v9.61): the verb, the noun and its words, the small words, the whole sentence, and to finish. The section that begins a part carries its name in `part`; the page shows it in the contents and above that section's heading. Put a new decision in the part it belongs to, and correct the page's own links (`[[#9|text]]`) and any lesson's link to it (`[[review#17|text]]`) when that moves the sections after it.
+- **Every Italian example has its English** (from v9.61): in brackets after it in running text; in a table, either under it as a muted line (`"Sto cucinando.\n~I'm cooking."`) or as the row's first cell, where the table goes from English to Italian and its first column has no heading. The answer is in bold: on a line of its own under what you mean (`"in progress right now\n**stare + gerund**"`), or within the Italian (`"Vivo qui **da** due anni."`).
+- **It has to fit a phone.** Two columns, or three only where every cell is a word or two. Two things compared go on two lines of one cell (`\n`), never on one line with a semicolon, and each short enough to stay on one line at 390 px so that the pairs keep level; where one may wrap, put it last.
 - **Nothing is only here.** Before a rule goes on the page, or a longer explanation comes off it, make sure a lesson explains it, and add it to the right existing section of that lesson if none does.
 - **Every grammar unit is linked from it**, and every row of the mistakes table links to its lesson. When a new unit is written, or an existing lesson gains a rule worth a decision, add it to the section whose choice it belongs to (or its commonest mistake to the table) and link it; when a lesson's sections move, correct the page's links with the others.
-- The mistakes are the most useful of the course (18 at v9.59, never more than two from one unit), in the course's order: the mistake, the right form, and the rule in half a line with its link.
-- `tools/check-content.js` checks its links as a lesson's, that every grammar unit is linked, that each decision has one table or list within those sizes and links to a lesson, that each mistake does, and the 170 words. `tools/test-ui.js` opens every link and comes back.
+- The mistakes are the most useful of the course (21 at v9.61, never more than two from one unit), under the names of the page's parts: the mistake, the right form, its English in quotation marks, and the rule in half a line with its link.
+- `tools/check-content.js` checks its links as a lesson's, that every grammar unit is linked, that each decision keeps to those sizes and links to a lesson, that each mistake does, that each example in a table has its English, and the 240 words. `tools/test-ui.js` opens every link and comes back, and checks the parts, the Contents button and the links within the page.
 
 ## The compound tenses unit (u20, v9.28)
 

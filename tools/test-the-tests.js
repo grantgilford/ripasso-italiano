@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (94 of them at 9.59:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (96 of them at 9.61:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -334,6 +334,12 @@ const FAULTS = [
   { id: "link-one-section-on", what: "a link to a lesson's section opens the section after it (9.59)",
     find: `data-tab="lesson" data-jump="\${Number(n) - 1}">\${t || esc(pageOf(id).title)}</a>`, put: `data-tab="lesson" data-jump="\${Number(n)}">\${t || esc(pageOf(id).title)}</a>`,
     suite: "test-ui.js", args: ["--only", "courseReview"], expect: "opens its lesson at its section" },
+  { id: "review-link-one-section-on", what: "a link to one of the Course review page's own sections jumps to the section after it (9.61)",
+    find: `class="xref" data-lsec="\${Number(n) - 1}">`, put: `class="xref" data-lsec="\${Number(n)}">`,
+    suite: "test-ui.js", args: ["--only", "courseReview"], expect: "every link to one of the page's own sections" },
+  { id: "review-example-no-english", what: "an Italian example on the Course review page has no English under it (9.61)",
+    find: `"Domani parto.\\n~I'm leaving tomorrow."`, put: `"Domani parto."`,
+    suite: "check-content.js", expect: "has no English under it" },
   { id: "phone-back-loses-the-place", what: "the phone's back button returns to the top of the screen, not to the place left (9.59)",
     find: `if (BACK_ON && "scrollRestoration" in history) history.scrollRestoration = "manual";`, put: ``,
     suite: "test-ui.js", args: ["--only", "courseReview"], expect: "and so does the phone's back button" },
