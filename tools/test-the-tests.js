@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (96 of them at 9.61:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (98 of them at 9.63:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -228,6 +228,9 @@ const FAULTS = [
   { id: "gerund-from-infinitive", what: "the gerund is built on the infinitive, not the imperfetto: fare → fando (9.33)",
     find: `const io = String(v.f[2][0]).replace(`, put: `const io = (base.slice(0, -3) + (/are$/.test(base) ? "avo" : "evo")) || String(v.f[2][0]).replace(`,
     suite: "check-content.js", expect: "Gerunds that disagree with the hand-written list" },
+  { id: "straight-quotes", what: "a note names an English word in straight quotation marks (9.63)",
+    find: `faro is the noun “lighthouse”.`, put: `faro is the noun 'lighthouse'.`,
+    suite: "check-content.js", expect: "Straight quotation marks" },
   { id: "stare-pronoun-joined-anywhere", what: "stare + gerund accepts a reflexive pronoun for another person joined to the gerund: stanno lavandoti (9.33)",
     find: `const right = (gotBefore === pr.join(" ") && !tail) || (!gotBefore && tail && tail === want);`, put: `const right = (gotBefore === pr.join(" ") && !tail) || (!gotBefore && !!tail);`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "stanno lavandoti" },
@@ -270,7 +273,7 @@ const FAULTS = [
     find: `if (introduce && tileCount(ans[0]) >= TILES_MIN) return transformBank(ex, item);`, put: `if (introduce) return transformBank(ex, item);`,
     suite: "test-course.js", args: ["--units", "u13,u14"], expect: "the tiles give the answer away" },
   { id: "pick-form-reasonless", what: "Pick the form's wrong forms of the same tense have no reason (9.34)",
-    find: `take(item.forms[tense][q], \`that is the \${PERSONS[q]} form; \${PERSONS[p]} is \${right}.\`);`, put: `take(item.forms[tense][q], "");`,
+    find: `.map(x => PERSONS[x]).join(" and ")} form; \${PERSONS[p]} is \${right}.\`);`, put: `.map(x => PERSONS[x]).join(" and ")} form; \${PERSONS[p]} is \${right}.\` && "");`,
     suite: "test-course.js", args: ["--units", "u03"], expect: "reasons" },
   { id: "meantype-not-english", what: "What does it mean? checks the English as if it were Italian, so a gloss's bracket or leading to is refused (9.34)",
     find: `typeKey: "meanType", kind: "recognition", mode: "typed", typos: true, english: true,`, put: `typeKey: "meanType", kind: "recognition", mode: "typed", typos: true, english: false,`,
@@ -343,6 +346,9 @@ const FAULTS = [
   { id: "phone-back-loses-the-place", what: "the phone's back button returns to the top of the screen, not to the place left (9.59)",
     find: `if (BACK_ON && "scrollRestoration" in history) history.scrollRestoration = "manual";`, put: ``,
     suite: "test-ui.js", args: ["--only", "courseReview"], expect: "and so does the phone's back button" },
+  { id: "grid-marks-beside-the-box", what: "a grid's ticks and crosses stand beside the boxes, so a marked grid is wider than the phone (9.63)",
+    find: `.gridt .nw .gmark { position: relative; margin: -36px -10px 0 -12px;`, put: `.gridt .nw .gmark { position: relative; margin: 0;`,
+    suite: "test-ui.js", args: ["--only", "newTypes"], expect: "no grid of the course is wider than the screen" },
   { id: "flag-names-the-old-unit", what: "a report of a flag names the unit its question was in when it was flagged (9.59)",
     find: `return it ? it.unit : f.unit; };`, put: `return f.unit; };`,
     suite: "test-reports.js", expect: "a question that has moved since it was flagged" },

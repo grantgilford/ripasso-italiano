@@ -1345,6 +1345,21 @@ async function newTypes(browser, origin) {
     await tap(page, '[data-act="checkGrid"]'); p = await panel();
     check(L("Fill the grid: a wrong box gives Not quite, crossed with the cell as it should be beneath, the others ticked, and its note"), ok(p, "Not quite") && (await page.$$(".gridt .gmark.bad")).length === 1 && (await page.$$(".gridt .gfix")).length === 1 && /quello zaino/.test(await page.$eval(".gridt .gfix", e => e.textContent)) && /zaino takes lo/.test(p.text), JSON.stringify(p));
     await layout(page, L("Fill the grid, a box wrong"));
+    const wide = await page.evaluate(() => { // every grid of the course (9.63): marked right or wrong, never wider than it was, and never wider than the screen
+      const out = [], w = () => document.querySelector(".gridcard .gridt").getBoundingClientRect().width;
+      for (const it of content.list.filter(i => i.type === "grid")) {
+        const ex = makeExercise(it, Object.assign({}, rec(it.id), { box: 0 }));
+        const show = (fb) => { session = { kind: "unit", unitId: it.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false }; S.screen = "session"; S.feedback = fb; S.retry = null; S.flagOpen = false; if (!fb) resetExState(); render(); };
+        const side = (what) => { const o = document.documentElement.scrollWidth - window.innerWidth; if (o > 1) out.push(`${it.id} ${what}: ${o} px past the screen`); };
+        show(null); side("asked"); const asked = w();
+        for (const ok of [true, false]) {
+          ex.lastCells = {}; ex.boxes.forEach((b, i) => { ex.lastCells[i] = { ok, given: ok ? b.accepted[0] : "x" }; });
+          show({ ok, given: "x", correct: "x" }); side(ok ? "right" : "wrong"); if (w() > asked + 1) out.push(`${it.id} ${ok ? "right" : "wrong"}: ${Math.round(w() - asked)} px wider once marked`);
+        }
+      }
+      return out;
+    });
+    check(L("Fill the grid: no grid of the course is wider than the screen, asked or marked, nor grows when it is marked"), !wide.length, wide.length + ": " + wide.slice(0, 5).join("; "));
 
     // Put it in order: the first line in place, the others tapped into numbered places, speakers hidden until the answer
     ex = await one("dl-u14-z01", 0); c = await cur();
