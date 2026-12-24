@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (96 of them at 9.61:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (98 of them at 9.63:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they

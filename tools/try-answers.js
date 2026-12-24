@@ -19,7 +19,8 @@
   What to write as the answer:
     a sentence      the whole sentence, or only what goes in its blank: either is tried in the blank and as
                     the translation ("tanto stanco" in Sono {molto stanco}. is also tried as Sono tanto
-                    stanco.). A whole sentence that doesn't fit round the blank is tried as a translation only.
+                    stanco.). A whole sentence that doesn't fit round the blank (or a short one with its full stop or
+                    question mark: "Sei Marco?" for {Sei} tu Marco?) is tried as a translation only.
                     Word order is tried too, when the answer uses only words among its tiles.
     a transform     the whole rewrite; Build the rewrite's tiles are tried as word order's are
     endings, grid   the boxes in reading order, with | between them ("e | he"), or, for endings, the
@@ -108,7 +109,7 @@ function tryOn(item, ex, answer) { // [what was typed, the verdict], or [null, w
     const text = item.cloze && item.cloze.text, n = text ? parseCloze(text).blanks.length : 0;
     let blanks = text ? inBlanks(text, answer) : null, whole = answer;
     const short = text && words(answer).length <= Math.max(2, words(arr(item.it)[0]).length * 0.6);
-    if (!blanks && short) { // what goes in the blank, or a sentence far from the item's
+    if (!blanks && short && !/[.?!…]\s*$/.test(answer)) { // what goes in the blank, or a sentence far from the item's
       blanks = n === 1 ? [answer] : answer.includes("|") ? answer.split("|").map(s => s.trim()) : words(answer).length === n ? answer.trim().split(/\s+/) : null;
       if (blanks && blanks.length !== n) blanks = null;
       if (blanks) whole = filled(text, blanks);
