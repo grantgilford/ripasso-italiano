@@ -277,7 +277,7 @@ function REFERENCE() {
   // the text helpers as they were in 9.53
   R.normalize = (s) => String(s || "").toLowerCase().replace(/[\u2018\u2019\u201B\u2032`´]/g, "'").replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim().replace(/(^| )'([^']*\p{L})'(?= |$)/gu, "$1$2");
   R.deaccent = (s) => s.replace(/([aeiou])'(?=\s|$)/g, "$1").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  R.foldEn = (s) => { let x = s; for (const [re, to] of EN_FOLD) x = x.replace(re, to); return x; };
+  R.foldEn = (s) => { let x = s.replace(/\bfor ever\b/g, "forever"); /* one spelling for both from 9.65: added to 9.53's */ for (const [re, to] of EN_FOLD) x = x.replace(re, to); return x; };
   R.sameSet = (a, b) => a.size === b.size && [...a].every(x => b.has(x));
   R.sameIndex = (a, b) => { const ka = Object.keys(a), kb = Object.keys(b); return ka.length === kb.length && ka.every((k, n) => k === kb[n] && a[k].map(i => i.id).join() === b[k].map(i => i.id).join()); };
 }

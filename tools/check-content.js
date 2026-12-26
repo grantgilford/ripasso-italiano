@@ -331,6 +331,10 @@ for (const it of allItems) {
   if (it.pos === "noun") {
     const have = ["art", "indef", "plural", "artPl"].filter(k => it[k]);
     if (have.length && have.length < 4) problem("Nouns with some but not all forms", `${where}: has ${have.join(", ")}`);
+    // `both`: one form for a man and a woman, stored as masculine, so the app takes the feminine article too; `plAlso`: its other right plurals (both from 9.65)
+    if (it.both !== undefined && !(it.both === true && it.gender === "m" && have.length === 4)) problem("Nouns with “both” that aren't masculine with all their forms", where);
+    if (/ista$/.test(arr(it.it)[0]) && it.gender === "m" && have.length === 4 && !it.both) problem("Nouns in -ista without “both” (la turista would be refused)", `${where}: ${arr(it.it)[0]}`);
+    if (it.plAlso !== undefined && !(Array.isArray(it.plAlso) && it.plAlso.length && it.plAlso.every(p => /^(i|gli|le) [^ ]/.test(p) && p !== `${it.artPl} ${it.plural}`))) problem("Nouns whose “plAlso” isn't a list of other plurals with their articles", `${where}: ${JSON.stringify(it.plAlso)}`);
   }
   if (it.forms && !(Array.isArray(it.forms) && it.forms.length === 4)) problem("Adjective forms not four", where);
   if (it.unit === "u18" && !REGISTER.test(it.note || "")) problem("Unit 18 notes without a register label", `${where}: ${it.it}`);
@@ -340,6 +344,7 @@ for (const it of allItems) {
 // Each flashcard pack adds new words: a word (its `it`, case and curly apostrophes aside; accents
 // count, so metà and meta are two words) appears in one flashcard card only. pos codes are the
 // guide's list, and a verb's first gloss (the English → Italian prompt) starts with "to".
+const SINGULAR_I = /^(?:taxi|sci|brindisi|alibi|indomani|[a-z]*(?:si)|(?:asciuga|stuzzica|cava|attacca|batti|porta|appendi|scaccia|copri|salva|para|tosa|lava)[a-z]+)$/; // crisi, analisi, oasi…, and the verb + noun compounds
 const FC_POS = new Set(["nm", "nf", "v", "adj", "adv", "pron", "prep", "conj", "num", "det", "int", "expr", "np", "vp", "advp"]);
 {
   const flashUnits = new Set(Object.values(units).filter(u => u.mode === "flashcards").map(u => u.id));
@@ -355,6 +360,11 @@ const FC_POS = new Set(["nm", "nf", "v", "adj", "adv", "pron", "prep", "conj", "
       if (seenWord[k]) problem("Flashcard words repeated across packs", `“${w}” is ${seenWord[k]} and ${where}`);
       else seenWord[k] = where;
     }
+    // A noun card takes its article too (from 9.65: la birra for beer). The app works it out from pos and the first letters, so a
+    // plural (i pantaloni), a word with two and one that takes none carry it in art. The -i words below are singular as they stand.
+    const isNoun = /^n[mf](\/|$)/.test(String(it.pos || "")), arts = arr(it.art), head = String(arr(it.it)[0]).split(" ")[0];
+    if (it.art !== undefined && (!isNoun || !(it.art === "" || (arts.length && arts.every(a => ["il", "lo", "la", "l'", "i", "gli", "le"].includes(a)))))) problem("Flashcard art that is no noun's article", `${where}: ${JSON.stringify(it.art)}`);
+    if (isNoun && it.art === undefined && /i$/.test(head) && !SINGULAR_I.test(head)) problem("Noun cards in -i with no art (a plural needs its article)", `${where}: ${arr(it.it)[0]}`);
     const en0 = String(arr(it.en)[0] || "");
     if (String(it.pos).split("/")[0] === "v" && !/^to /.test(en0)) look("Flashcard verbs whose prompt lacks “to”", `${where}: “${en0}”`);
   }
@@ -510,7 +520,18 @@ const AMERICAN_OK = /\b(program(me)?s? (in|on) (a )?computer|computer program)\b
 // An English word named in an explanation or a note stands in “curly” quotation marks, never 'straight' ones (from 9.63), which
 // an apostrophe looks just like: called with every English text below.
 const STRAIGHT = /(^|[\s(\[])'([A-Za-z][^'"]*(?:'[a-z][^'"]*)*)'(?=[\s.,;:)?!\]]|$)/;
+// Rules once worded too strongly, or in a way that isn't so, put right in the whole course at 9.65 (the guide, rule 7: one wording
+// per rule): each pattern with the wording settled on. Add to the list when a wording is settled and the old one could come back.
+const SETTLED = [
+  [/\bkeeps? (?:the|its) h\b(?! of)/i, "stanco and dialogo have no h to keep: the plural adds one, or keeps the hard sound"],
+  [/borrowed words never/i, "borrowed words don't take -s in Italian (a few are written with one)"],
+  [/(?<!most )(?<!most of those )(?:nouns in -ie|-ie nouns) (?:don't|never) change/i, "most nouns in -ie don't change (la moglie, le mogli)"],
+  [/(?<!usually )(?<!most )(?:a country|countries) takes? (?:the|an) article/i, "countries usually take the article (Cuba, Malta and Israele don't)"],
+  [/-tore becomes -trice/i, "-tore usually becomes -trice (il dottore, la dottoressa)"],
+  [/only (?:ever )?comes before a feminine/i, "un' only goes with a feminine noun (it can stand before an adjective: un'altra casa)"],
+];
 function british(where, s) {
+  for (const [re, say] of SETTLED) if (re.test(s)) problem("Wordings settled otherwise (the guide, rule 7)", `${where}: “${String(s).match(re)[0]}”: ${say}`);
   const q = String(s).match(STRAIGHT);
   if (q) problem("Straight quotation marks", `${where}: '${q[2]}' should be “${q[2]}”`);
   const m = String(s).match(AMERICAN);

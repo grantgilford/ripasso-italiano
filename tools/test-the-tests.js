@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (102 of them at 9.64:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (112 of them at 9.65:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -294,6 +294,36 @@ const FAULTS = [
   { id: "opening-without-its-reason", what: "the answer panel doesn't say why a greeting that doesn't suit is wrong (9.64)",
     find: `(!fb.ok && ex.mode === "typed" && fb.note ? `, put: `(false ? `,
     suite: "test-ui.js", args: ["--only", "newTypes"], expect: "says that scusi is for someone you call Lei" },
+  { id: "card-article-refused", what: "a flashcard typed in Italian refuses the noun with its article: la birra for beer (9.65)",
+    find: `accepted: arr(item.it).concat(cardWithArticle(item)), shownAnswer`, put: `accepted: arr(item.it), shownAnswer`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "typed “la birra” → right" },
+  { id: "card-any-article", what: "a flashcard takes the noun with an article that isn't its own: il zaino (9.65)",
+    find: `vowel ? "l'" : p === "nf" ? "la" : lo ? "lo" : "il"`, put: `vowel ? "l'" : p === "nf" ? "la" : "il"`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "typed “lo zaino” → right" },
+  { id: "plural-card-without-article", what: "a plural noun card has lost its article, so the app would take la forbici (9.65)",
+    find: `"it":"forbici","en":["scissors"],"pos":"nf","art":"le"`, put: `"it":"forbici","en":["scissors"],"pos":"nf"`,
+    suite: "check-content.js", args: [], expect: "Noun cards in -i with no art" },
+  { id: "one-form-woman-refused", what: "a noun with one form for a man and a woman refuses the feminine article: la turista (9.65)",
+    find: `accepted: [answer].concat(other || []), answer,`, put: `accepted: [answer], answer,`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "turista, definite article: “la” → right" },
+  { id: "one-form-two-right-options", what: "the Article drill offers il and la beside each other for turista, both right (9.65)",
+    find: `a !== answer && a !== other`, put: `a !== answer`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "turista, definite article: only one right article among the options" },
+  { id: "second-plural-refused", what: "a noun's other right plural is refused: i ginocchi (9.65)",
+    find: `accepted: toPl ? [pl].concat(arr(item.plAlso || [])) : [sing]`, put: `accepted: toPl ? [pl] : [sing]`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "ginocchio, plural: “i ginocchi” → right" },
+  { id: "old-wording-back", what: "an explanation says again that stanco keeps the h, which it never had (9.65)",
+    find: `so both plurals add an h: stanchi, stanche.`, put: `so both plurals keep the h: stanchi, stanche.`,
+    suite: "check-content.js", args: [], expect: "Wordings settled otherwise" },
+  { id: "ista-without-both", what: "a noun in -ista has lost its “both”, so la giornalista would be refused (9.65)",
+    find: `"it":"giornalista","en":["journalist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"giornalisti","artPl":"i","both":true`, put: `"it":"giornalista","en":["journalist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"giornalisti","artPl":"i"`,
+    suite: "check-content.js", args: [], expect: "Nouns in -ista without" },
+  { id: "wrong-order-blamed", what: "right words in the wrong order get the reason of a word that wasn't used (9.65)",
+    find: `return !fb.ok && !!fb.given && arr(ex.accepted).some(a => words(a) === words(fb.given)); };`, put: `return false; };`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "the right words in another order are said to be right words" },
+  { id: "grid-note-repeated", what: "a grid's note is said over and over, once for each wrong box (9.65)",
+    find: `for (const [k, m] of missed) why.push(`, put: `for (const [k, m] of [...missed, ...missed]) why.push(`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "a grid: one note for three boxes" },
   { id: "two-words-refused", what: "buon giorno, buona sera and buona notte are refused where one word is asked for (9.64)",
     find: `/i.test(before || "") ? m : (before || "") + good);`, put: `/i.test(before || "") ? m : m);`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "\"Buon giorno, signora!\" for" },
