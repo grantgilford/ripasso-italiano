@@ -36,6 +36,9 @@
     3n. A noun with one form for a man and a woman (il turista, la turista: "both", from 9.65): the feminine article is
        right in typed recall and in the Article drill and is never offered as a wrong option, and the answer panel says so;
        and a noun with more than one right plural (le ginocchia, i ginocchi: "plAlso") takes each of them.
+    3o. Lines of the answer panel (explainFor, from 9.65): the right words in the wrong order said as such, not as a wrong
+       word; a grid's note said once for all the boxes it covers; the article chosen, with its rule; no colon after a
+       sentence that has its own stop.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -440,6 +443,8 @@ function checkerChecks() {
     ["color", ["colour"], EN, LENIENT, true, ""],
     ["colour", ["color"], EN, LENIENT, true, ""],
     ["gray", ["grey"], EN, LENIENT, true, ""],
+    ["goodbye for ever", ["goodbye (forever)"], EN, LENIENT, true, ""], ["forever", ["for ever"], EN, LENIENT, true, ""],
+    ["thanks forever yone", ["thanks for everyone"], EN, LENIENT, false, ""],
     ["theater", ["theatre"], EN, LENIENT, true, ""],
     ["center", ["the centre"], EN, LENIENT, true, ""],
     ["to practice", ["to practise"], EN, LENIENT, true, ""],
@@ -783,6 +788,32 @@ function openingChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3o. what the answer panel says about the mistake made */
+{
+  section("3o. The answer panel names the mistake that was made (from 9.65)");
+  const from = T.total;
+  const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const said = (ex, fb) => app.explainFor(ex, Object.assign({ ok: false }, fb)).why.map(plain);
+  const s = { id: "zz-s", unit: "u02", type: "sentence", it: ["Gli orologi sono vecchi."], en: ["The watches are old."], cloze: { text: "{Gli} orologi sono vecchi.", hint: "article" }, explanation: "Because." };
+  const near = { w: "I", why: "orologi takes gli." }, bank = { item: s, typeKey: "bank", mode: "bank", accepted: s.it, nearMiss: near };
+  check("word order: the right words in another order are said to be right words", same(said(bank, { given: "sono vecchi Gli orologi" }), ["Right words, wrong order.", "Because."]), show(said(bank, { given: "sono vecchi Gli orologi" })));
+  check("word order: the near-miss, used, is still named", same(said(bank, { given: "I orologi sono vecchi" }), ["You chose I: orologi takes gli.", "Because."]), show(said(bank, { given: "I orologi sono vecchi" })));
+  check("word order: with a word left out it isn't called an order mistake", said(bank, { given: "Gli orologi vecchi" })[0] === "Near miss: orologi takes gli.", show(said(bank, { given: "Gli orologi vecchi" })));
+  const t = { id: "zz-t", unit: "u02", type: "transform", it: "Il nome è lungo.", task: "Make it plural", answer: ["I nomi sono lunghi."], explanation: "Because." }, build = { item: t, typeKey: "transformBank", mode: "bank", accepted: t.answer, nearMiss: { w: "Gli", why: "nomi takes i." } };
+  check("build the rewrite: the same", same(said(build, { given: "lunghi sono I nomi" }), ["Right words, wrong order.", "Because."]), show(said(build, { given: "lunghi sono I nomi" })));
+  const g = { id: "zz-g", unit: "u02", type: "grid", prompt: "il or la?", notes: { la: "For a woman, la.", il: "For a man, il." } }, boxes = ["la", "il", "la", "la"].map(a => ({ accepted: [a] }));
+  const grid = { item: g, typeKey: "grid", mode: "grid", boxes, lastCells: [{ ok: false, given: "il" }, { ok: true, given: "il" }, { ok: false, given: "lo" }, { ok: false, given: "il" }] };
+  check("a grid: one note for three boxes, with what was typed in them, each once", same(said(grid, {}), ["la (not il, lo): For a woman, la."]), show(said(grid, {})));
+  const v = { id: "zz-v", unit: "u02", type: "vocab", it: "bugia", en: ["lie"], pos: "noun", gender: "f", art: "la", indef: "una", plural: "bugie", artPl: "le" }, art = { item: v, typeKey: "article", mode: "options", answer: "la" };
+  check("the article: the one chosen has its rule, before the right one's", (w => w[0] === "You chose l': l' is the singular article before a vowel, for both genders." && w[1].startsWith("la is"))(said(art, { given: "l'" })), show(said(art, { given: "l'" })));
+  check("the article: one that isn't an article gets no such line", said(art, { given: "zz" })[0].startsWith("la is"), show(said(art, { given: "zz" })));
+  const re = { id: "zz-r", unit: "u02", type: "reply", answer: ["Il francese è difficile."], options: ["La francese è difficile."], notes: { "La francese è difficile.": "francese is masculine here." } };
+  check("a whole sentence chosen: no colon after its full stop", said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })[0] === "You chose La francese è difficile. francese is masculine here.", show(said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })));
+  const so = { id: "zz-o", unit: "u02", type: "sort", prompt: "The article, or nothing?", groups: ["the article", "nothing"], rows: [{ it: "… gatti sono pigri.", group: "the article", note: "In general." }] };
+  check("sort: no “not nothing” when there are only two groups", said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})[0] === "… gatti sono pigri: the article. In general.", show(said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})));
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3c. the conjugation drill's explanation of a compound tense */
 // Written out by hand: the tables as the compound tenses unit holds them, and the words the explanation must have.
 function compoundChecks() {
@@ -1094,7 +1125,7 @@ function practiceTypesChecks() {
     let ex = app.makeExercise(ASK, at(0));
     check("Ask the question: the options are the first question and every wrong one", ex.options.slice().sort().join(" | ") === ["Di dove sei?", "Dove sei?", "Di dov'è?", "Da dove sei?"].sort().join(" | ") && ex.correct === "Di dove sei?", ex.options.join(" | "));
     const chose = app.pick(ex, "Di dov'è?"), why = plain(app.explainFor(ex, chose).why.join(" "));
-    check("Ask the question: a wrong choice is wrong, with its note and the explanation", !chose.ok && why.includes("You chose Di dov'è?: That is the Lei form; Luca is a friend.") && why.includes("di dove + essere"), why);
+    check("Ask the question: a wrong choice is wrong, with its note and the explanation", !chose.ok && why.includes("You chose Di dov'è? That is the Lei form; Luca is a friend.") && why.includes("di dove + essere"), why);
     // typed: [answer, right?, the note it must carry, if any]
     const TYPED = [["Di dove sei?", true], ["di dove sei", true], ["Da dove vieni?", true], ["Tu di dove sei?", true], ["Di dove sei tu?", true], ["Da dove vieni tu", true],
       ["Da dove vienni?", true, "Check the spelling"], ["Dove sei?", false], ["Di dov'è?", false], ["Da dove sei?", false], ["Lei di dove sei?", false], ["Di dove sei lei?", false], ["Di dove siete?", false]];
