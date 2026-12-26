@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (111 of them at 9.65:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (112 of them at 9.65:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -312,6 +312,9 @@ const FAULTS = [
   { id: "second-plural-refused", what: "a noun's other right plural is refused: i ginocchi (9.65)",
     find: `accepted: toPl ? [pl].concat(arr(item.plAlso || [])) : [sing]`, put: `accepted: toPl ? [pl] : [sing]`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "ginocchio, plural: “i ginocchi” → right" },
+  { id: "old-wording-back", what: "an explanation says again that stanco keeps the h, which it never had (9.65)",
+    find: `so both plurals add an h: stanchi, stanche.`, put: `so both plurals keep the h: stanchi, stanche.`,
+    suite: "check-content.js", args: [], expect: "Wordings settled otherwise" },
   { id: "ista-without-both", what: "a noun in -ista has lost its “both”, so la giornalista would be refused (9.65)",
     find: `"it":"giornalista","en":["journalist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"giornalisti","artPl":"i","both":true`, put: `"it":"giornalista","en":["journalist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"giornalisti","artPl":"i"`,
     suite: "check-content.js", args: [], expect: "Nouns in -ista without" },

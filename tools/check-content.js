@@ -520,7 +520,18 @@ const AMERICAN_OK = /\b(program(me)?s? (in|on) (a )?computer|computer program)\b
 // An English word named in an explanation or a note stands in “curly” quotation marks, never 'straight' ones (from 9.63), which
 // an apostrophe looks just like: called with every English text below.
 const STRAIGHT = /(^|[\s(\[])'([A-Za-z][^'"]*(?:'[a-z][^'"]*)*)'(?=[\s.,;:)?!\]]|$)/;
+// Rules once worded too strongly, or in a way that isn't so, put right in the whole course at 9.65 (the guide, rule 7: one wording
+// per rule): each pattern with the wording settled on. Add to the list when a wording is settled and the old one could come back.
+const SETTLED = [
+  [/\bkeeps? (?:the|its) h\b(?! of)/i, "stanco and dialogo have no h to keep: the plural adds one, or keeps the hard sound"],
+  [/borrowed words never/i, "borrowed words don't take -s in Italian (a few are written with one)"],
+  [/(?<!most )(?<!most of those )(?:nouns in -ie|-ie nouns) (?:don't|never) change/i, "most nouns in -ie don't change (la moglie, le mogli)"],
+  [/(?<!usually )(?<!most )(?:a country|countries) takes? (?:the|an) article/i, "countries usually take the article (Cuba, Malta and Israele don't)"],
+  [/-tore becomes -trice/i, "-tore usually becomes -trice (il dottore, la dottoressa)"],
+  [/only (?:ever )?comes before a feminine/i, "un' only goes with a feminine noun (it can stand before an adjective: un'altra casa)"],
+];
 function british(where, s) {
+  for (const [re, say] of SETTLED) if (re.test(s)) problem("Wordings settled otherwise (the guide, rule 7)", `${where}: “${String(s).match(re)[0]}”: ${say}`);
   const q = String(s).match(STRAIGHT);
   if (q) problem("Straight quotation marks", `${where}: '${q[2]}' should be “${q[2]}”`);
   const m = String(s).match(AMERICAN);

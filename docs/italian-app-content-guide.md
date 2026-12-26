@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.54)
+# Italian Practice App: Content Pack Guide (v3.55)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.64, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.65, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -18,6 +18,14 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.64, Ri
    - *dove* and *come* usually drop their *e* before *è* (*dov'è*, *com'è*); *dove è* and *come è* are right too, so accept them. *qual è* never has an apostrophe, and *chi è* never shortens.
    - A family member in the singular usually drops the article before a possessive (*mio padre*); plurals keep it (*i miei genitori*), *loro* always does (*il loro padre*), and *mamma* and *papà* often do.
    - A possessive agrees with the thing owned, never the owner: *suo marito* is her husband, *sua moglie* his wife. Before a possessive the article is always *il*, *la*, *i* or *le* (*un*, *una*), whatever the noun: *il mio zaino*, *i miei amici*, *una mia amica*.
+   - *-ore* is usually masculine (*la folgore* isn't), *-zione* and *-sione* are feminine, and most *-ma* nouns from Greek are masculine. Fruit trees are masculine and their fruit usually feminine (*il limone*, *il fico*, *il mandarino*).
+   - *-tore* usually becomes *-trice* (*l'attore, l'attrice*; but *il dottore, la dottoressa*), and some *-e* nouns take *-essa*.
+   - *un'* is *una* with its *a* dropped, so it only goes with a feminine noun; it can stand before an adjective (*un'altra casa*). An article takes its shape from the word straight after it.
+   - Most *-e* nouns make their plural in *-i*, whatever their gender, and so do most masculine nouns in *-a* (but *il cinema, i cinema*). Most nouns in *-ie* don't change (*la serie*), but *la moglie, le mogli* and *la superficie, le superfici*. Borrowed words don't take *-s* in Italian: not "never", since a few are written with one.
+   - *-co* and *-go*: the plural **adds** an *h*, or keeps the hard **sound**; *stanco* and *dialogo* have no *h* to keep. *-co* stressed on the second-last syllable usually keeps it (not *amico*, *greco*), and on the third-last usually softens; *-go* nearly always keeps it; mainly *-logo* nouns for people soften (*psicologi*), and *asparago* does too.
+   - *-cia* and *-gia*: a vowel before keeps the *i*, a consonant drops it, a stressed *i* always stays. Dictionaries also allow *valige* and *ciliege*, so accept them.
+   - *le mura* are mostly a city's walls, *i muri* the walls of a room or house (*le mura* can be a building's walls taken together, so accept it there).
+   - For the body Italian usually uses the article, not a possessive: *Ho le mani fredde*; *Le mie mani sono fredde* is right too.
    - *quanto* stays *quanto* when it asks how much (*Quanto costa?*); before a noun, or standing for people or things, it agrees (*quante persone*, *Quanti siete?*).
    - *chi* takes a singular verb, except *essere*, which agrees with the people asked about (*Chi sono quei ragazzi?*).
    - The partitive (*del pane*, *dei libri*) is often optional, and is normally dropped in a negative sentence (*Non ho soldi*), in a list (*pane, latte e uova*) and after *di* (*un chilo di mele*, *ho bisogno di soldi*). A measure or a container takes *di* and no article; the article comes back only for a particular thing (*una fetta della torta di Anna*).
@@ -511,6 +519,19 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **Sort rows with two homes.** *… un problema?* takes *c'è* or *è*, *Oggi … una festa* too, *È malata* can be a cat, and *Lui è stanco, … no* can be *lei* or *Lei*. Try every group in every row.
 - **Usually.** A job after *essere* usually has no article, the capital of *Lei* is often left out, and most countries, not all, take an article.
 - **Conversations.** At this level the lines are short and fit almost anywhere, so start each one with a word of the line before (*Tutti? E Lei chi è?*, *Anna no? Anna, perché non sei pronta?*).
+
+## The nouns unit (u02, bulked in v9.38, reviewed in v9.65)
+
+*Nouns, gender & articles* is the second unit. Its rules nearly all have exceptions the unit itself teaches, so most of what its review found was a rule worded without them, or a right answer of the other gender refused. What to watch when adding to it:
+
+- **Usually, most, nearly always.** Before writing a rule about an ending, try it on the unit's own exceptions: *la mano*, *il problema*, *il cinema*, *la moglie*, *la foto*, *il dottore*, *l'amico*, *il greco*, *l'asparago*, *le ali*. The wordings settled are in rule 7 above, and the content check refuses some of the old ones (`SETTLED` in `tools/check-content.js`).
+- **The other gender.** The poet, the writer, the psychologist, the doctors, the cooks, the students and the kitten can all be female: list *La poetessa è famosa*, *Le cuoche sono brave* and the rest, unless the English says *(m.)*.
+- **One form for a man and a woman** (*turista*, *insegnante*): `"both": true` on the word, so that *la turista* is right (see **vocab** above). In a sentence list both.
+- **The full word and the short one.** *la bici, la bicicletta*; *la foto, la fotografia*; *l'auto, l'automobile*; *la moto, la motocicletta*; *la televisione, la TV*: the word card takes both, as a list in `it`, and a sentence should too.
+- **Twins to accept.** *albergo* and *hotel*, *caro* and *costoso*, *qui* and *qua*, *per favore* and *per piacere* (and *grazie* after an order: *Un caffè, grazie*), *simpatico* and *gentile* of a person, *i soldi* and *il denaro*, the *-issimo* form beside *molto*. *sul tavolo* and *sulla tavola* only for the table laid for a meal.
+- **Two plurals.** *le ginocchia, i ginocchi* and *le orecchie, gli orecchi* mean the same, so both are right; *le braccia, i bracci*, *le ossa, gli ossi* and *le mura, i muri* differ in meaning. In a sort, a row may have one plural only.
+- **Wrong options one letter off** are the easy mistake here, because the rules are about one letter (*arancie*, *albergi*): in a reply or a question they pass as a slip when typed. Put them in a spot the mistake, an ending or a grid instead.
+- **A title that gives the answer.** A grid called Feminine plurals in -a, whose boxes are all *-a*, asks for nothing: name the group by a word (Nouns like il braccio).
 
 ## Requesting a pack
 
