@@ -31,6 +31,14 @@
        slip is forgiven in the kinds that forgive (flashcards, typed recall, translate, reply, listen)
        and never in the others (conjugation, fill in the blank, the Verbs section's forms…).
        From 9.64 also buon giorno, buona sera and buona notte as two words, taken for the usual one word with a note.
+    3m. A flashcard typed in Italian: the noun with its article (la birra, una birra), a wrong article and the
+       reason the panel gives, plurals, the months, words that are no noun (from 9.65).
+    3n. A noun with one form for a man and a woman (il turista, la turista: "both", from 9.65): the feminine article is
+       right in typed recall and in the Article drill and is never offered as a wrong option, and the answer panel says so;
+       and a noun with more than one right plural (le ginocchia, i ginocchi: "plAlso") takes each of them.
+    3o. Lines of the answer panel (explainFor, from 9.65): the right words in the wrong order said as such, not as a wrong
+       word; a grid's note said once for all the boxes it covers; the article chosen, with its rule; no colon after a
+       sentence that has its own stop.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -435,6 +443,8 @@ function checkerChecks() {
     ["color", ["colour"], EN, LENIENT, true, ""],
     ["colour", ["color"], EN, LENIENT, true, ""],
     ["gray", ["grey"], EN, LENIENT, true, ""],
+    ["goodbye for ever", ["goodbye (forever)"], EN, LENIENT, true, ""], ["forever", ["for ever"], EN, LENIENT, true, ""],
+    ["thanks forever yone", ["thanks for everyone"], EN, LENIENT, false, ""],
     ["theater", ["theatre"], EN, LENIENT, true, ""],
     ["center", ["the centre"], EN, LENIENT, true, ""],
     ["to practice", ["to practise"], EN, LENIENT, true, ""],
@@ -686,6 +696,121 @@ function openingChecks() {
     check("a translation doesn't take one: “Ciao Anna, sei libera oggi?” is wrong for Are you free today?", ex.typeKey === "translate" && app.answer(ex, "Ciao Anna, sei libera oggi?").ok === false && app.answer(ex, "Sei libera oggi?").ok === true);
     delete content.items[s.id];
   }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3m. a card's noun typed with its article */
+{
+  section("3m. A flashcard typed in Italian takes the noun with its article too (from 9.65)");
+  const from = T.total;
+  app.clock.t = T0; app.setRandom(seeded(65));
+  const card = (it, pos, en, art) => Object.assign({ id: "fcx-" + it, unit: "fc01", type: "vocab", it, en: [en], pos }, art === undefined ? {} : { art });
+  const wrong = (own) => `The word is right, but its article isn't: ${own}.`;
+  // [card, { typed: true, the start of the note of a right answer or the reason for a wrong one, or false for a plain refusal }]
+  const cases = [
+    [card("birra", "nf", "beer"), { "birra": true, "la birra": true, "una birra": true, "La birra": true, "la bira": "Check the spelling: la birra", "il birra": wrong("la birra, una birra"), "le birra": wrong("la birra, una birra"), "l'birra": wrong("la birra, una birra"), "un'birra": wrong("la birra, una birra"), "labirra": false, "della birra": false, "la casa": false, "la": false }],
+    [card("zaino", "nm", "rucksack"), { "lo zaino": true, "uno zaino": true, "il zaino": wrong("lo zaino, uno zaino"), "un zaino": wrong("lo zaino, uno zaino"), "la zaino": wrong("lo zaino, uno zaino") }],
+    [card("scaffale", "nm", "shelf"), { "lo scaffale": true, "il scaffale": wrong("lo scaffale, uno scaffale") }],
+    [card("sale", "nm", "salt"), { "il sale": true, "un sale": true, "lo sale": wrong("il sale, un sale") }],
+    [card("psicologo", "nm", "psychologist"), { "lo psicologo": true, "uno psicologo": true }],
+    [card("yogurt", "nm", "yoghurt"), { "lo yogurt": true }],
+    [card("weekend", "nm", "weekend"), { "il weekend": true }],
+    [card("uomo", "nm", "man"), { "l'uomo": true, "un uomo": true, "un'uomo": wrong("l'uomo, un uomo"), "lo uomo": wrong("l'uomo, un uomo"), "l uomo": false }],
+    [card("hotel", "nm", "hotel"), { "l'hotel": true, "un hotel": true }],
+    [card("acqua", "nf", "water"), { "l'acqua": true, "un'acqua": true, "la acqua": wrong("l'acqua, un'acqua"), "un acqua": wrong("l'acqua, un'acqua") }],
+    [card("città", "nf", "city"), { "la città": true, "la citta": "Watch the accent: la città", "il citta": wrong("la città, una città") }],
+    [card("collega", "nm/nf", "colleague"), { "il collega": true, "la collega": true, "un collega": true, "una collega": true, "lo collega": wrong("il collega, la collega, un collega, una collega") }],
+    [card("insegnante", "nm/nf", "teacher"), { "l'insegnante": true, "un insegnante": true, "un'insegnante": true }],
+    [card("carta d'identità", "nf", "identity card"), { "la carta d'identità": true }],
+    [card("pantaloni", "nm", "trousers", "i"), { "i pantaloni": true, "pantaloni": true, "il pantaloni": wrong("i pantaloni"), "dei pantaloni": false }],
+    [card("occhiali", "nm", "glasses", "gli"), { "gli occhiali": true, "l'occhiali": wrong("gli occhiali") }],
+    [card("collant", "nm", "tights", ["i", "il"]), { "i collant": true, "il collant": true, "un collant": true }],
+    [card("gennaio", "nm", "January", ""), { "gennaio": true, "il gennaio": "The word is right, but it takes no article on its own: gennaio." }],
+    [card("rosso", "adj", "red"), { "rosso": true, "il rosso": false }],
+    [card("insieme", "adv/nm", "together"), { "insieme": true, "l'insieme": false }],
+    [card("dispiacere", "nm/v", "regret"), { "il dispiacere": true }],
+    [card("potere", "nm/v", "to be able to"), { "potere": true, "il potere": "The word is right, but it takes no article on its own: potere." }],
+  ];
+  for (const [item, tries] of cases) for (const [typed, want] of Object.entries(tries)) {
+    app.reset().settings.fcDir = "en-it"; content.items[item.id] = item;
+    const ex = app.makeExercise(item, { box: 1, due: 0, lapses: 0, lastSeen: 0 }), fb = app.answer(ex, typed), ok = want === true || (typeof want === "string" && /^(Check|Watch)/.test(want));
+    check(`“${item.en[0]}”, typed “${typed}” → ${ok ? "right" : "wrong"}${typeof want === "string" ? ", “" + want + "”" : ""}`, !ex.english && fb.ok === ok && (fb.note || "") === (typeof want === "string" ? want : ""), show({ ok: fb.ok, note: fb.note, retry: fb.retry }));
+    delete content.items[item.id];
+  }
+  { // the panel goes on showing the bare word, and another word with the same English still earns another try when it has its article
+    app.reset().settings.fcDir = "en-it";
+    const cards = app.content().list.filter(i => app.isFlashUnit(i.unit) && i.type === "vocab"), beer = cards.find(i => i.it === "birra");
+    const ex = app.makeExercise(beer, { box: 1, due: 0, lapses: 0, lastSeen: 0 });
+    check("the beer card shows birra as its answer, without an article", ex.shownAnswer === "birra", show(ex.shownAnswer));
+    const twin = cards.map(i => [i, app.makeExercise(i, { box: 1, due: 0, lapses: 0, lastSeen: 0 })]).find(([i, x]) => /^n[mf]$/.test(i.pos) && x.alts.some(a => a.forms.length > 1));
+    const alt = twin && twin[1].alts.find(a => a.forms.length > 1), r = twin && app.answer(twin[1], alt.forms[1]);
+    check("another card's noun with the same English earns another try with its article too", !!(r && /also means this/.test(r.retry || "")), show({ card: twin && twin[0].it, typed: alt && alt.forms[1], r }));
+  }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3n. one form for a man and a woman; two right plurals */
+{
+  section("3n. A noun with one form for a man and a woman, and one with two right plurals (from 9.65)");
+  const from = T.total;
+  app.clock.t = T0; app.reset(); app.setRandom(seeded(66));
+  const noun = (it, en, art, indef, plural, artPl, more) => Object.assign({ id: "zz-" + it, unit: "u02", type: "vocab", it, en: [en], pos: "noun", gender: "m", art, indef, plural, artPl }, more);
+  const box = (b) => ({ box: b, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
+  const both = { both: true };
+  const make = (item, key, b, want) => { for (let n = 0; n < 80; n++) { const ex = app.makeExercise(item, box(b), key); if (ex && ex.typeKey === key && want(ex)) return ex; } return null; };
+  const asks = (label) => (ex) => ex.promptHtml.includes('<div class="hint">' + label + "</div>");
+  // [noun, { drill: [label or null, { typed: right? }] }]
+  const cases = [
+    [noun("turista", "tourist", "il", "un", "turisti", "i", both), [["recall", null, { "il turista": 1, "la turista": 1, "lo turista": 0 }], ["article", "definite article", { il: 1, la: 1, lo: 0 }], ["article", "indefinite article", { un: 1, una: 1, uno: 0 }], ["article", "plural definite article", { i: 1, le: 0, gli: 0 }]]],
+    [noun("cantante", "singer", "il", "un", "cantanti", "i", both), [["article", "plural definite article", { i: 1, le: 1, gli: 0 }]]],
+    [noun("insegnante", "teacher", "l'", "un", "insegnanti", "gli", both), [["recall", null, { "l'insegnante": 1, "la insegnante": 0 }], ["article", "indefinite article", { un: 1, "un'": 1, una: 0 }], ["article", "plural definite article", { gli: 1, le: 1, i: 0 }]]],
+    [noun("medico", "doctor", "il", "un", "medici", "i"), [["recall", null, { "il medico": 1, "la medico": 0 }], ["article", "definite article", { il: 1, la: 0 }]]],
+    [noun("ginocchio", "knee", "il", "un", "ginocchia", "le", { plAlso: ["i ginocchi"] }), [["plural", null, { "le ginocchia": 1, "i ginocchi": 1, "i ginocchia": 0 }]]],
+    [noun("braccio", "arm", "il", "un", "braccia", "le"), [["plural", null, { "le braccia": 1, "i bracci": 0 }]]],
+  ];
+  const c = app.content();
+  for (const [item, drills] of cases) {
+    c.items[item.id] = item;
+    for (const [key, label, tries] of drills) {
+      const ex = make(item, key, 5, x => label ? asks(label)(x) : key !== "plural" || x.toPl);
+      for (const [typed, ok] of Object.entries(tries)) check(`${item.it}, ${label || key}: “${typed}” → ${ok ? "right" : "wrong"}`, !!ex && app.answer(ex, typed).ok === !!ok, ex ? show(ex.accepted) : "no exercise");
+    }
+    if (item.both) for (const label of ["definite article", "indefinite article", "plural definite article"]) {
+      const right = { turista: ["il la", "un una", "i"], cantante: ["il la", "un una", "i le"], insegnante: ["l'", "un un'", "gli le"] }[item.it][["definite article", "indefinite article", "plural definite article"].indexOf(label)].split(" ");
+      let seen = 0, twice = 0;
+      for (let n = 0; n < 200; n++) { const ex = app.makeExercise(item, box(1), "article"); if (ex.typeKey !== "article" || !asks(label)(ex)) continue; seen++; if (ex.options.filter(o => right.includes(o)).length !== 1) twice++; }
+      check(`${item.it}, ${label}: only one right article among the options`, seen > 10 && !twice, show({ seen, twice }));
+    }
+    delete c.items[item.id];
+  }
+  { const item = cases[0][0]; c.items[item.id] = item; const ex = make(item, "article", 5, asks("definite article")), why = ex ? app.explainFor(ex, { ok: false, given: "lo" }).why.join(" ") : ""; delete c.items[item.id];
+    check("the panel says turista has one form, and gives la turista", why.includes("turista has one form for a man and a woman: for a woman, la turista."), show(why)); }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3o. what the answer panel says about the mistake made */
+{
+  section("3o. The answer panel names the mistake that was made (from 9.65)");
+  const from = T.total;
+  const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const said = (ex, fb) => app.explainFor(ex, Object.assign({ ok: false }, fb)).why.map(plain);
+  const s = { id: "zz-s", unit: "u02", type: "sentence", it: ["Gli orologi sono vecchi."], en: ["The watches are old."], cloze: { text: "{Gli} orologi sono vecchi.", hint: "article" }, explanation: "Because." };
+  const near = { w: "I", why: "orologi takes gli." }, bank = { item: s, typeKey: "bank", mode: "bank", accepted: s.it, nearMiss: near };
+  check("word order: the right words in another order are said to be right words", same(said(bank, { given: "sono vecchi Gli orologi" }), ["Right words, wrong order.", "Because."]), show(said(bank, { given: "sono vecchi Gli orologi" })));
+  check("word order: the near-miss, used, is still named", same(said(bank, { given: "I orologi sono vecchi" }), ["You chose I: orologi takes gli.", "Because."]), show(said(bank, { given: "I orologi sono vecchi" })));
+  check("word order: with a word left out it isn't called an order mistake", said(bank, { given: "Gli orologi vecchi" })[0] === "Near miss: orologi takes gli.", show(said(bank, { given: "Gli orologi vecchi" })));
+  const t = { id: "zz-t", unit: "u02", type: "transform", it: "Il nome è lungo.", task: "Make it plural", answer: ["I nomi sono lunghi."], explanation: "Because." }, build = { item: t, typeKey: "transformBank", mode: "bank", accepted: t.answer, nearMiss: { w: "Gli", why: "nomi takes i." } };
+  check("build the rewrite: the same", same(said(build, { given: "lunghi sono I nomi" }), ["Right words, wrong order.", "Because."]), show(said(build, { given: "lunghi sono I nomi" })));
+  const g = { id: "zz-g", unit: "u02", type: "grid", prompt: "il or la?", notes: { la: "For a woman, la.", il: "For a man, il." } }, boxes = ["la", "il", "la", "la"].map(a => ({ accepted: [a] }));
+  const grid = { item: g, typeKey: "grid", mode: "grid", boxes, lastCells: [{ ok: false, given: "il" }, { ok: true, given: "il" }, { ok: false, given: "lo" }, { ok: false, given: "il" }] };
+  check("a grid: one note for three boxes, with what was typed in them, each once", same(said(grid, {}), ["la (not il, lo): For a woman, la."]), show(said(grid, {})));
+  const v = { id: "zz-v", unit: "u02", type: "vocab", it: "bugia", en: ["lie"], pos: "noun", gender: "f", art: "la", indef: "una", plural: "bugie", artPl: "le" }, art = { item: v, typeKey: "article", mode: "options", answer: "la" };
+  check("the article: the one chosen has its rule, before the right one's", (w => w[0] === "You chose l': l' is the singular article before a vowel, for both genders." && w[1].startsWith("la is"))(said(art, { given: "l'" })), show(said(art, { given: "l'" })));
+  check("the article: one that isn't an article gets no such line", said(art, { given: "zz" })[0].startsWith("la is"), show(said(art, { given: "zz" })));
+  const re = { id: "zz-r", unit: "u02", type: "reply", answer: ["Il francese è difficile."], options: ["La francese è difficile."], notes: { "La francese è difficile.": "francese is masculine here." } };
+  check("a whole sentence chosen: no colon after its full stop", said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })[0] === "You chose La francese è difficile. francese is masculine here.", show(said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })));
+  const so = { id: "zz-o", unit: "u02", type: "sort", prompt: "The article, or nothing?", groups: ["the article", "nothing"], rows: [{ it: "… gatti sono pigri.", group: "the article", note: "In general." }] };
+  check("sort: no “not nothing” when there are only two groups", said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})[0] === "… gatti sono pigri: the article. In general.", show(said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})));
   tally(from);
 }
 
@@ -1000,7 +1125,7 @@ function practiceTypesChecks() {
     let ex = app.makeExercise(ASK, at(0));
     check("Ask the question: the options are the first question and every wrong one", ex.options.slice().sort().join(" | ") === ["Di dove sei?", "Dove sei?", "Di dov'è?", "Da dove sei?"].sort().join(" | ") && ex.correct === "Di dove sei?", ex.options.join(" | "));
     const chose = app.pick(ex, "Di dov'è?"), why = plain(app.explainFor(ex, chose).why.join(" "));
-    check("Ask the question: a wrong choice is wrong, with its note and the explanation", !chose.ok && why.includes("You chose Di dov'è?: That is the Lei form; Luca is a friend.") && why.includes("di dove + essere"), why);
+    check("Ask the question: a wrong choice is wrong, with its note and the explanation", !chose.ok && why.includes("You chose Di dov'è? That is the Lei form; Luca is a friend.") && why.includes("di dove + essere"), why);
     // typed: [answer, right?, the note it must carry, if any]
     const TYPED = [["Di dove sei?", true], ["di dove sei", true], ["Da dove vieni?", true], ["Tu di dove sei?", true], ["Di dove sei tu?", true], ["Da dove vieni tu", true],
       ["Da dove vienni?", true, "Check the spelling"], ["Dove sei?", false], ["Di dov'è?", false], ["Da dove sei?", false], ["Lei di dove sei?", false], ["Di dove sei lei?", false], ["Di dove siete?", false]];

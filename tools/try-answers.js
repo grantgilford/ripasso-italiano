@@ -58,7 +58,7 @@ app.reset();
 const BOXES = [0, 1, 2, 3, 5], RUNS = 40; // 40 builds of an item at a box give every kind it has there (the rarest is about one in ten)
 const DERIVED = ["article", "plural", "agreement"]; // answered from the item's forms
 const LABEL = { cloze: "Fill in the blank", translate: "Translate", bank: "Word order", transform: "Transform", transformBank: "Build the rewrite", recall: "Typed recall", meanType: "What does it mean?",
-  reply: "Write the reply", ask: "Write the question", place: "Add it", spot: "Spot the mistake, the fix", endings: "Complete the endings", grid: "Fill the grid", conjugation: "Conjugation", number: "Number", clock: "Clock", preparticle: "Preposition + article" };
+  reply: "Write the reply", ask: "Write the question", place: "Add it", spot: "Spot the mistake, the fix", endings: "Complete the endings", grid: "Fill the grid", conjugation: "Conjugation", flashcard: "Flashcard", number: "Number", clock: "Clock", preparticle: "Preposition + article" };
 
 // Every exercise of the item where something is typed (or built from tiles), once each, with the boxes it is met at.
 function exercisesOf(item) {
@@ -73,6 +73,10 @@ function exercisesOf(item) {
   for (const box of BOXES) {
     app.setRandom(seeded(hash(item.id + "|" + box)));
     for (let k = 0; k < RUNS; k++) add(app.makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: box ? 3 : 0, lastRight: 0 }), "box " + box);
+    if (app.isFlashUnit(item.unit)) { // a card is typed both ways: English for the Italian, as a new device asks, and Italian for the English (from 9.65)
+      const s = app.progress().settings, was = s.fcDir; s.fcDir = "en-it";
+      add(app.makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: box ? 3 : 0, lastRight: 0 }), "box " + box); s.fcDir = was;
+    }
   }
   for (let k = 0; k < RUNS; k++) add(app.makeExercise(item, { box: 0, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 1, lastRight: 0 }, "production"), "follow-up");
   return [...out.values()];
@@ -131,7 +135,7 @@ for (const [id, list] of Object.entries(tries)) {
     for (const { ex, where } of exs) {
       const [given, r] = tryOn(item, ex, answer);
       if (given == null) { if (r) out.push({ kind: ex.typeKey, boxes: boxesText(where), skipped: r }); continue; }
-      out.push(Object.assign({ kind: ex.typeKey, boxes: boxesText(where), given }, r));
+      out.push(Object.assign({ kind: ex.typeKey, boxes: boxesText(where), given }, ex.typeKey === "flashcard" ? { way: ex.english ? "into English" : "into Italian" } : {}, r));
     }
     const tried = out.filter(o => !o.skipped);
     // a word is typed in Italian in one exercise and in English in another: right in either is right
@@ -142,7 +146,7 @@ for (const [id, list] of Object.entries(tries)) {
     lines.push(`  “${answer}”: ${!tried.length ? "NOT TRIED (nothing is typed, or it doesn't fit)" : ok ? "accepted" : tried.some(o => o.ok) ? "REFUSED in some" : "REFUSED"}`);
     for (const o of out) {
       if (item.type === "vocab" && ok && !o.ok) continue;
-      const name = LABEL[o.kind] || o.kind;
+      const name = (LABEL[o.kind] || o.kind) + (o.way ? ", " + o.way : "");
       lines.push(o.skipped ? `      · ${name}: ${o.skipped}` : `      ${o.ok ? "✓" : "✕"} ${name} (${o.boxes})${normalize(o.given) !== normalize(answer) ? `, as “${o.given}”` : ""}${o.note ? ": " + o.note : ""}`);
     }
     if (item.type === "place") {

@@ -37,7 +37,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-03 Full forms where Italian usually shortens: *anche io*, *dove è*, *come è* (S)
 - Kind: answer checker
-- Seen in: u01, 24 December 2026
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (*Dove è la stazione?*, *Come è il tempo?*)
 - Problem: *anche io* for *anch'io* is right, and is added by hand to each item (this review added it to 11). *Dove è il museo?* is unusual but understood, and refused.
 - Proposal: accept *anche io* (and *anche lui*'s kind never shortens) for *anch'io* everywhere except where the shortening is what is asked. For *dove è*, *come è* and *cosa è*, a retry ("usually *dov'è*") rather than a right answer.
   - Must accept: *Anche io sono di Roma.*
@@ -55,9 +55,9 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-05 Pairs of words that mean the same everywhere: *qui* and *qua*, *lì* and *là* (S)
 - Kind: answer checker
-- Seen in: u01, 24 December 2026
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (*qua*; and *per favore*, *per piacere*, *per cortesia*, which this review added by hand to about 15 items)
 - Problem: each is added by hand, sentence by sentence.
-- Proposal: a short list of exact twins, tried when an answer is refused. Not *molto* and *tanto*, nor *o* and *oppure*: they differ often enough to stay in the items.
+- Proposal: a short list of exact twins, with *per favore, per piacere, per cortesia* (but not where the item is about one of them), tried when an answer is refused. Not *molto* and *tanto*, nor *o* and *oppure*: they differ often enough to stay in the items.
   - Must accept: *Sono qua.* for *Sono qui.*
   - Must refuse: *di qua e di qui* for *di qua e di là*, and *qui* where the item asks for the difference between here and there.
 - Status: open
@@ -68,6 +68,15 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Problem: B-01 takes greetings, words that ask for attention, names and titles. Still to be listed in each item: *per favore* before a question (*Per favore, c'è un bancomat qui vicino?*), *allora*, *pronto* on the phone, *piacere*, and another greeting where the `cue` asks for one (*Salve, come sta?* for *Buongiorno, come sta?*). A slip in the greeting itself (*Buongiono*) isn't forgiven, an accent left out of a name (*Papa* for *Papà*) passes with no note, and *scusate* to the staff of a shop or a hotel is refused, though it is often said, because the lesson keeps it for several people.
 - Proposal: *per favore* in front or at the end wherever the `cue` is a request; the rest only if reports ask for them.
 - Status: open
+
+### B-22 A slip that is the very spelling the unit teaches (M)
+- Kind: answer checker
+- Seen in: u02, 26 December 2026
+- Problem: in a translation or a reply, one letter out is forgiven (“Check the spelling”). In a unit on spelling that forgives the mistake being practised: *I medichi sono bravi* for *medici*, *I lagi* for *laghi*, *Le faccie* for *facce* are all marked right, though the same words are refused in the blank.
+- Proposal: when the one letter that differs is the *h* or *i* after *c* or *g* near the end of a word (*-chi/-ci*, *-ghi/-gi*, *-cie/-ce*, *-gie/-ge*), don't forgive it, in every unit: it is always a rule of the language, hardly ever a slip of the finger. Say why with the plural's rule.
+  - Must refuse: *I medichi sono bravi.*; *I lagi sono grandi.*; *Le faccie sono rosse.*; *Sono stanci.*
+  - Must go on accepting as a slip: *I medicci sono bravi.*; *I lahgi*; *chisa* for *chiesa*; and as right the second spellings dictionaries give: *valige*, *ciliege*.
+- Status: open; Grant's question 2 in `u02-2026-12-26.md`
 
 ## Checks a script could make
 
@@ -80,7 +89,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-07 Typed options one letter from the right answer (S)
 - Kind: check
-- Seen in: corrected by hand in the units on irregular verbs (9.41) and past and future (9.42)
+- Seen in: corrected by hand in the units on irregular verbs (9.41), past and future (9.42) and nouns (9.65: *Quattro arancie* in `re-u02-z07`, *due albergi* in `re-u02-w09`)
 - Problem: where a question is chosen first and typed later, a wrong option one letter away from a right answer can be forgiven as a slip when typed.
 - Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip.
 - Status: open
@@ -99,13 +108,35 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: list the sentences with *anche* whose English ends in *too*, has no bracket, and accepts only one place for *anche*; read them once for the whole course.
 - Status: open
 
+### B-25 Spot the mistake where a word is missing (S)
+- Kind: exercise type
+- Seen in: u02, 26 December 2026 (`sp-u02-w16` *Cani sono fedeli*, `sp-u02-w18` *Caffè italiano è buono*)
+- Problem: the exercise asks which word is wrong; here none is, an article is missing, and the learner has to guess that the noun stands for the gap. The panel then says “it should be I cani”.
+- Proposal: a line of its own for these (“A word is missing: tap the word it goes before”), when the fix ends in the wrong word itself; the tapping stays as it is. First count them in the course: `fix` = something + `wrong`.
+- Status: open
+
 ## Course-wide content
+
+### B-23 Near-repeats in Unit 2 (M)
+- Kind: course-wide content
+- Seen in: u02, 26 December 2026
+- Problem: right as they stand, but close to another item: `en-u02-z07`, `en-u02-z09`, `en-u02-z11`, `sp-u02-z04`, `sp-u02-z07`, `t-u02-z02`, `t-u02-z17`, `g-u02-z09`, `g-u02-z12`, `g-u02-z14`, `s-u02-z09`, `gr-u02-w35`.
+- Proposal: as for Unit 1 (B-14): new sentences in their place, their progress joined to the item each repeats, spent on the unit's thinnest sections: Every noun has a gender (11 items), Same word, different meaning (20), When Italian uses the article (23), The article follows the next word (24); the others have 26 to 95.
+- Status: open; Grant's question 1 in `u02-2026-12-26.md`
+
+### B-27 The other gender where the English doesn't say (M)
+- Kind: course-wide content, check
+- Seen in: u02, 26 December 2026 (about 20 items: *La poetessa è famosa*, *Le cuoche sono brave*, *la psicologa*)
+- Problem: *The poet is famous* can be a woman. Where an item lists the man only, a right answer is refused. Done item by item in Unit 2; the other units have the same sentences.
+- Proposal: a script that lists the sentences, replies and questions with a noun that has a form for a woman (from the glossary: *-tore/-trice*, *-essa*, *-o/-a*, one-form nouns) or an adjective about *I*, *you* or *they*, whose English names no sex, and whose accepted answers hold one gender only; then a reading by hand, since a bracket or a name often settles it.
+- Status: open
 
 ### B-10 Copies of a word with different meanings (M)
 - Kind: course-wide content
 - Seen in: u01, 7 December 2026 (68 of its words had a copy with another meaning or note)
 - Problem: a word in two units is one card to the learner. In 9.63 the copies of the words changed in Unit 1 were brought into line; at 9.63, 32 of the 144 grammar words with copies still list different meanings, and 21 ask for the Italian with a different first meaning. Some are meant (*volta*: time, and time as occasion; *chi*: who, and the person who); others not (*subito*: immediately, right away; *allora*: so, then).
 - Proposal: one pass over the 32, then a "worth a look" line in the content check, with the deliberate ones named.
+- Also seen in u02, 26 December 2026: a unit's word and its flashcard in a pack with different meanings (*la lezione*: class; *la strada*: way; *il tema*: topic): right in one place and refused in the other. The words of Unit 2 were brought into line in 9.65. The same check can compare each unit word with its pack card; what matters is a first meaning of one that the other refuses.
 - Status: open
 
 ### B-11 Straight quotation marks round English words (S)
@@ -122,7 +153,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-13 Italian words in explanations look like the English around them (L)
 - Kind: course-wide content, interface
-- Seen in: u01, 24 December 2026, by the reader of the screens
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*)
 - Problem: the lessons set Italian in italics; explanations and notes can't. So *No answers the question*, *is siete. americani is plural* or *To a lady you call Lei, è.* take a second reading.
 - Proposal: let explanations and notes use the lessons' `*…*`, drawn in italics; then a scripted first pass that marks the words the content knows as Italian, read over unit by unit. The reports, Look up and the tests that read explanations must ignore the marks.
 - Status: open, for later. Grant (24 December 2026): not yet, but a good idea to come back to. Start with a trial on one unit
@@ -138,10 +169,10 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-15 The answer panel's way to the rule, by what was asked (M)
 - Kind: interface
-- Seen in: u01, 24 December 2026
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (`v-u02-x-dialogo`: a note about the plural after a question on the article)
 - Problem: a word has one lesson section, whatever the exercise asks. Miss *un'infermiera* and Read the rule opens What *essere* is used for (jobs without an article); miss *gli amici* and it opens Adjectives agree. In the same way a word's note is shown after every exercise: the plural of *amico* after its meaning.
 - Proposal: for the article and plural exercises, open the section on articles or plurals in Unit 2; for the note, a mark for notes that are only about the plural.
-- Status: open
+- Status: open. In 9.65 a wrong article is explained by its own rule on the panel (“You chose lo: …”), which was the worst of it; the section and the note are still the word's, whatever was asked
 
 ### B-16 A long answer panel doesn't show that it scrolls (S)
 - Kind: interface
@@ -159,7 +190,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-18 A long list of "also right" answers (S)
 - Kind: interface
-- Seen in: u01, 24 December 2026
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (16 lines in `re-u02-w12` and `aq-u02-w11`, also when the answer was chosen, not typed)
 - Problem: after a reply or a question the panel lists every other accepted answer, up to 15 that differ by a word.
 - Proposal: show the three that differ most, with "and 9 more" to open the rest.
 - Status: open
@@ -176,4 +207,18 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u01, 24 December 2026
 - Problem: Which word means city? offered *città* with three people (`v-u01-y-citta`), so the ending and the sense give it away.
 - Proposal: in `distractorsFor`, prefer nouns of the same sort. The content has no such label; a first step is to prefer words linked to the same lesson section or that are often mixed up.
+- Status: open
+
+### B-24 “Which of these say…” with its English in quotation marks (S)
+- Kind: course-wide content
+- Seen in: u02, 26 December 2026
+- Problem: *Which of these say: She's Italian too, like him?* runs the question into the sentence, so a statement seems to be asking something. 167 of the course's 168 questions of this kind are worded so; the other has quotation marks (*Which of these say “Speak up!”?*).
+- Proposal: a scripted edit of the 167 prompts: *Which of these say “She's Italian too, like him”?*, keeping a question mark that belongs to the sentence, and the content check to refuse the colon from then on. `tools/test-ui.js` measures the longest.
+- Status: open; Grant's question 4 in `u02-2026-12-26.md`
+
+### B-26 One style for the lines round an exercise (S)
+- Kind: interface
+- Seen in: u02, 26 December 2026, by the reader of the screens
+- Problem: small lines differ from one kind of exercise to another: some begin with a capital and some don't, some end in a full stop, and the other right answers are led in by “Also right:”, “also right:” or nothing.
+- Proposal: list every such line in `index.html`, choose one style (a capital, no full stop on a label), and change them together. The tests that read the lines have to follow.
 - Status: open
