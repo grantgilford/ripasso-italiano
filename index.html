@@ -30611,8 +30611,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.64";
-const CHANGES = "When you write a reply or a question, you can now add a greeting or the person's name (Ciao Anna, … or Scusi, signora, …) in every unit, and buon giorno counts as two words too. Seven repeated questions in the first unit are replaced by new ones, most of them on accents."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.65";
+const CHANGES = "A flashcard now takes a noun with its article (la birra, una birra), in every pack. The second unit, on nouns and articles, was checked word by word: it takes many more right answers (la turista, i ginocchi, le poetesse…), and a wrong article or word order is explained."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());
