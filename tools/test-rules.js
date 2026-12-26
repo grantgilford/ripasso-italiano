@@ -33,6 +33,9 @@
        From 9.64 also buon giorno, buona sera and buona notte as two words, taken for the usual one word with a note.
     3m. A flashcard typed in Italian: the noun with its article (la birra, una birra), a wrong article and the
        reason the panel gives, plurals, the months, words that are no noun (from 9.65).
+    3n. A noun with one form for a man and a woman (il turista, la turista: "both", from 9.65): the feminine article is
+       right in typed recall and in the Article drill and is never offered as a wrong option, and the answer panel says so;
+       and a noun with more than one right plural (le ginocchia, i ginocchi: "plAlso") takes each of them.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -738,6 +741,45 @@ function openingChecks() {
     const alt = twin && twin[1].alts.find(a => a.forms.length > 1), r = twin && app.answer(twin[1], alt.forms[1]);
     check("another card's noun with the same English earns another try with its article too", !!(r && /also means this/.test(r.retry || "")), show({ card: twin && twin[0].it, typed: alt && alt.forms[1], r }));
   }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3n. one form for a man and a woman; two right plurals */
+{
+  section("3n. A noun with one form for a man and a woman, and one with two right plurals (from 9.65)");
+  const from = T.total;
+  app.clock.t = T0; app.reset(); app.setRandom(seeded(66));
+  const noun = (it, en, art, indef, plural, artPl, more) => Object.assign({ id: "zz-" + it, unit: "u02", type: "vocab", it, en: [en], pos: "noun", gender: "m", art, indef, plural, artPl }, more);
+  const box = (b) => ({ box: b, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 });
+  const both = { both: true };
+  const make = (item, key, b, want) => { for (let n = 0; n < 80; n++) { const ex = app.makeExercise(item, box(b), key); if (ex && ex.typeKey === key && want(ex)) return ex; } return null; };
+  const asks = (label) => (ex) => ex.promptHtml.includes('<div class="hint">' + label + "</div>");
+  // [noun, { drill: [label or null, { typed: right? }] }]
+  const cases = [
+    [noun("turista", "tourist", "il", "un", "turisti", "i", both), [["recall", null, { "il turista": 1, "la turista": 1, "lo turista": 0 }], ["article", "definite article", { il: 1, la: 1, lo: 0 }], ["article", "indefinite article", { un: 1, una: 1, uno: 0 }], ["article", "plural definite article", { i: 1, le: 0, gli: 0 }]]],
+    [noun("cantante", "singer", "il", "un", "cantanti", "i", both), [["article", "plural definite article", { i: 1, le: 1, gli: 0 }]]],
+    [noun("insegnante", "teacher", "l'", "un", "insegnanti", "gli", both), [["recall", null, { "l'insegnante": 1, "la insegnante": 0 }], ["article", "indefinite article", { un: 1, "un'": 1, una: 0 }], ["article", "plural definite article", { gli: 1, le: 1, i: 0 }]]],
+    [noun("medico", "doctor", "il", "un", "medici", "i"), [["recall", null, { "il medico": 1, "la medico": 0 }], ["article", "definite article", { il: 1, la: 0 }]]],
+    [noun("ginocchio", "knee", "il", "un", "ginocchia", "le", { plAlso: ["i ginocchi"] }), [["plural", null, { "le ginocchia": 1, "i ginocchi": 1, "i ginocchia": 0 }]]],
+    [noun("braccio", "arm", "il", "un", "braccia", "le"), [["plural", null, { "le braccia": 1, "i bracci": 0 }]]],
+  ];
+  const c = app.content();
+  for (const [item, drills] of cases) {
+    c.items[item.id] = item;
+    for (const [key, label, tries] of drills) {
+      const ex = make(item, key, 5, x => label ? asks(label)(x) : key !== "plural" || x.toPl);
+      for (const [typed, ok] of Object.entries(tries)) check(`${item.it}, ${label || key}: “${typed}” → ${ok ? "right" : "wrong"}`, !!ex && app.answer(ex, typed).ok === !!ok, ex ? show(ex.accepted) : "no exercise");
+    }
+    if (item.both) for (const label of ["definite article", "indefinite article", "plural definite article"]) {
+      const right = { turista: ["il la", "un una", "i"], cantante: ["il la", "un una", "i le"], insegnante: ["l'", "un un'", "gli le"] }[item.it][["definite article", "indefinite article", "plural definite article"].indexOf(label)].split(" ");
+      let seen = 0, twice = 0;
+      for (let n = 0; n < 200; n++) { const ex = app.makeExercise(item, box(1), "article"); if (ex.typeKey !== "article" || !asks(label)(ex)) continue; seen++; if (ex.options.filter(o => right.includes(o)).length !== 1) twice++; }
+      check(`${item.it}, ${label}: only one right article among the options`, seen > 10 && !twice, show({ seen, twice }));
+    }
+    delete c.items[item.id];
+  }
+  { const item = cases[0][0]; c.items[item.id] = item; const ex = make(item, "article", 5, asks("definite article")), why = ex ? app.explainFor(ex, { ok: false, given: "lo" }).why.join(" ") : ""; delete c.items[item.id];
+    check("the panel says turista has one form, and gives la turista", why.includes("turista has one form for a man and a woman: for a woman, la turista."), show(why)); }
   tally(from);
 }
 

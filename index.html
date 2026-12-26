@@ -1490,7 +1490,7 @@ const BUILTIN = {
     {"id":"v-ragazza","unit":"u01","type":"vocab","it":"ragazza","en":["girl","girlfriend","young woman"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"ragazze","artPl":"le"},
     {"id":"v-amico","unit":"u01","type":"vocab","it":"amico","en":["friend (male)","friend"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"amici","artPl":"gli","note":"Plural amici: -co becomes -ci here (unlike stanco → stanchi)."},
     {"id":"v-amica","unit":"u01","type":"vocab","it":"amica","en":["friend (female)","female friend"],"pos":"noun","gender":"f","art":"l'","indef":"un'","plural":"amiche","artPl":"le","note":"un' with an apostrophe goes before a feminine word that starts with a vowel: un'amica, but un amico. The plural keeps the hard sound: amiche."},
-    {"id":"v-insegnante","unit":"u01","type":"vocab","it":"insegnante","en":["teacher"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"insegnanti","artPl":"gli","note":"Same form for a female teacher: l'insegnante, un'insegnante."},
+    {"id":"v-insegnante","unit":"u01","type":"vocab","it":"insegnante","en":["teacher"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"insegnanti","artPl":"gli","both":true,"plAlso":["le insegnanti"],"note":"Same form for a female teacher: l'insegnante, un'insegnante."},
     {"id":"v-stanco","unit":"u01","type":"vocab","it":"stanco","en":["tired"],"pos":"adjective","forms":["stanco","stanca","stanchi","stanche"],"note":"stanca (f), stanchi (m pl), stanche (f pl)"},
     {"id":"v-felice","unit":"u01","type":"vocab","it":"felice","en":["happy"],"pos":"adjective","forms":["felice","felice","felici","felici"],"note":"-e adjectives have one singular form for both genders."},
     {"id":"v-contento","unit":"u01","type":"vocab","it":"contento","en":["glad","pleased","happy","content"],"pos":"adjective","forms":["contento","contenta","contenti","contente"]},
@@ -2207,7 +2207,7 @@ const BUILTIN = {
     {"id":"v-u02-x-braccio","unit":"u02","type":"vocab","it":"braccio","en":["arm"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"braccia","artPl":"le","note":"Body parts with -a plurals switch gender: il braccio, le braccia."},
     {"id":"v-u02-x-dito","unit":"u02","type":"vocab","it":"dito","en":["finger","toe"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"dita","artPl":"le","note":"il dito, le dita (feminine plural)."},
     {"id":"v-u02-x-poeta","unit":"u02","type":"vocab","it":"poeta","en":["poet"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"poeti","artPl":"i","note":"Masculine -a noun; plural in -i like problema."},
-    {"id":"v-u02-x-turista","unit":"u02","type":"vocab","it":"turista","en":["tourist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"turisti","artPl":"i","note":"-ista nouns are masculine or feminine (la turista); plural -isti (m) / -iste (f)."},
+    {"id":"v-u02-x-turista","unit":"u02","type":"vocab","it":"turista","en":["tourist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"turisti","artPl":"i","both":true,"note":"-ista nouns are masculine or feminine (la turista); plural -isti (m) / -iste (f)."},
     {"id":"v-u02-x-cinema","unit":"u02","type":"vocab","it":"cinema","en":["cinema"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"cinema","artPl":"i","note":"Short for cinematografo: masculine and invariable."},
     {"id":"v-u02-x-caffe","unit":"u02","type":"vocab","it":"caffè","en":["coffee","café"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"caffè","artPl":"i","note":"Accented final vowel: invariable in the plural, i caffè."},
     {"id":"s-u02-x01","unit":"u02","type":"sentence","it":["Ho due uova.","Io ho due uova."],"en":["I have two eggs."],"cloze":{"text":"Ho due {uova}.","hint":"uovo, plural"},"explanation":"uovo has the irregular plural uova, which is feminine: le uova."},
@@ -3192,8 +3192,8 @@ const BUILTIN = {
     {"id":"v-u01-y-cameriera","unit":"u01","type":"vocab","it":"cameriera","en":["waitress","maid","chambermaid"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"cameriere","artPl":"le","note":"The plural le cameriere looks like the masculine singular: the article tells them apart."},
     {"id":"v-u01-y-cuoco","unit":"u01","type":"vocab","it":"cuoco","en":["cook","chef"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"cuochi","artPl":"i","note":"-co → -chi (stress on CUO-co). A woman is la cuoca."},
     {"id":"v-u01-y-commesso","unit":"u01","type":"vocab","it":"commesso","en":["shop assistant","sales assistant"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"commessi","artPl":"i","note":"A woman is la commessa."},
-    {"id":"v-u01-y-turista","unit":"u01","type":"vocab","it":"turista","en":["tourist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"turisti","artPl":"i","note":"la turista / le turiste for women."},
-    {"id":"v-u01-y-collega","unit":"u01","type":"vocab","it":"collega","en":["colleague","workmate","co-worker"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"colleghi","artPl":"i","note":"la collega / le colleghe for women."},
+    {"id":"v-u01-y-turista","unit":"u01","type":"vocab","it":"turista","en":["tourist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"turisti","artPl":"i","both":true,"note":"la turista / le turiste for women."},
+    {"id":"v-u01-y-collega","unit":"u01","type":"vocab","it":"collega","en":["colleague","workmate","co-worker"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"colleghi","artPl":"i","both":true,"note":"la collega / le colleghe for women."},
     {"id":"v-u01-y-vicino","unit":"u01","type":"vocab","it":"vicino","en":["neighbour"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"vicini","artPl":"i","note":"la vicina / le vicine for women. qui vicino is near here."},
     {"id":"v-u01-y-citta","unit":"u01","type":"vocab","it":"città","en":["city","town"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"città","artPl":"le"},
     {"id":"v-u01-y-paese","unit":"u01","type":"vocab","it":"paese","en":["country (nation)","country","village","town","small town"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"paesi","artPl":"i"},
@@ -3274,10 +3274,10 @@ const BUILTIN = {
     {"id":"v-u01-z-impiegato","unit":"u01","type":"vocab","it":"impiegato","en":["office worker","clerk","employee"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"impiegati","artPl":"gli","note":"A woman is l'impiegata."},
     {"id":"v-u01-z-operaio","unit":"u01","type":"vocab","it":"operaio","en":["factory worker","labourer","worker"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"operai","artPl":"gli","note":"The i of -aio is unstressed, so the plural has one i: operai. A woman is l'operaia."},
     {"id":"v-u01-z-architetto","unit":"u01","type":"vocab","it":"architetto","en":["architect"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"architetti","artPl":"gli"},
-    {"id":"v-u01-z-farmacista","unit":"u01","type":"vocab","it":"farmacista","en":["pharmacist","chemist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"farmacisti","artPl":"i","note":"-ista: il farmacista, la farmacista; plural i farmacisti, le farmaciste."},
-    {"id":"v-u01-z-cantante","unit":"u01","type":"vocab","it":"cantante","en":["singer"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"cantanti","artPl":"i","note":"One form for both: il cantante, la cantante; plural i cantanti, le cantanti."},
+    {"id":"v-u01-z-farmacista","unit":"u01","type":"vocab","it":"farmacista","en":["pharmacist","chemist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"farmacisti","artPl":"i","both":true,"note":"-ista: il farmacista, la farmacista; plural i farmacisti, le farmaciste."},
+    {"id":"v-u01-z-cantante","unit":"u01","type":"vocab","it":"cantante","en":["singer"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"cantanti","artPl":"i","both":true,"note":"One form for both: il cantante, la cantante; plural i cantanti, le cantanti."},
     {"id":"v-u01-z-poliziotto","unit":"u01","type":"vocab","it":"poliziotto","en":["police officer","policeman"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"poliziotti","artPl":"i","note":"A woman is la poliziotta."},
-    {"id":"v-u01-z-autista","unit":"u01","type":"vocab","it":"autista","en":["driver"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"autisti","artPl":"gli","note":"-ista: l'autista for a man or a woman (un'autista)."},
+    {"id":"v-u01-z-autista","unit":"u01","type":"vocab","it":"autista","en":["driver"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"autisti","artPl":"gli","both":true,"plAlso":["le autiste"],"note":"-ista: l'autista for a man or a woman (un'autista)."},
     {"id":"v-u01-z-pensionato","unit":"u01","type":"vocab","it":"pensionato","en":["pensioner","retired person","retired","retiree"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"pensionati","artPl":"i","note":"Also an adjective: sono pensionato (I'm retired); a woman is pensionata."},
     {"id":"v-u01-z-marito","unit":"u01","type":"vocab","it":"marito","en":["husband"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"mariti","artPl":"i","note":"A family member in the singular usually drops the article before a possessive: mio marito."},
     {"id":"v-u01-z-moglie","unit":"u01","type":"vocab","it":"moglie","en":["wife"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"mogli","artPl":"le","note":"Irregular plural: le mogli. In the singular, mia moglie, with no article."},
@@ -3768,15 +3768,15 @@ const BUILTIN = {
     {"id":"v-u02-y-radio","unit":"u02","type":"vocab","it":"radio","en":["radio"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"radio","artPl":"le","note":"Feminine and invariable."},
     {"id":"v-u02-y-bici","unit":"u02","type":"vocab","it":"bici","en":["bike"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"bici","artPl":"le","note":"Short for bicicletta, so feminine; invariable: la bici, le bici."},
     {"id":"v-u02-y-papa","unit":"u02","type":"vocab","it":"papà","en":["dad"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"papà","artPl":"i","note":"Masculine despite -à; invariable."},
-    {"id":"v-u02-y-artista","unit":"u02","type":"vocab","it":"artista","en":["artist"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"artisti","artPl":"gli","note":"-ista: l'artista, gli artisti / le artiste."},
-    {"id":"v-u02-y-giornalista","unit":"u02","type":"vocab","it":"giornalista","en":["journalist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"giornalisti","artPl":"i"},
-    {"id":"v-u02-y-dentista","unit":"u02","type":"vocab","it":"dentista","en":["dentist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"dentisti","artPl":"i"},
-    {"id":"v-u02-y-pianista","unit":"u02","type":"vocab","it":"pianista","en":["pianist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"pianisti","artPl":"i"},
-    {"id":"v-u02-y-collega","unit":"u02","type":"vocab","it":"collega","en":["colleague","workmate","co-worker"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"colleghi","artPl":"i","note":"la collega → le colleghe."},
-    {"id":"v-u02-y-ginocchio","unit":"u02","type":"vocab","it":"ginocchio","en":["knee"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"ginocchia","artPl":"le","note":"Body part with a feminine -a plural: le ginocchia."},
-    {"id":"v-u02-y-orecchio","unit":"u02","type":"vocab","it":"orecchio","en":["ear"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"orecchie","artPl":"le","note":"le orecchie (feminine plural)."},
+    {"id":"v-u02-y-artista","unit":"u02","type":"vocab","it":"artista","en":["artist"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"artisti","artPl":"gli","both":true,"plAlso":["le artiste"],"note":"-ista: l'artista, gli artisti / le artiste."},
+    {"id":"v-u02-y-giornalista","unit":"u02","type":"vocab","it":"giornalista","en":["journalist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"giornalisti","artPl":"i","both":true},
+    {"id":"v-u02-y-dentista","unit":"u02","type":"vocab","it":"dentista","en":["dentist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"dentisti","artPl":"i","both":true},
+    {"id":"v-u02-y-pianista","unit":"u02","type":"vocab","it":"pianista","en":["pianist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"pianisti","artPl":"i","both":true},
+    {"id":"v-u02-y-collega","unit":"u02","type":"vocab","it":"collega","en":["colleague","workmate","co-worker"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"colleghi","artPl":"i","both":true,"note":"la collega → le colleghe."},
+    {"id":"v-u02-y-ginocchio","unit":"u02","type":"vocab","it":"ginocchio","en":["knee"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"ginocchia","artPl":"le","plAlso":["i ginocchi"],"note":"Body part with a feminine -a plural: le ginocchia."},
+    {"id":"v-u02-y-orecchio","unit":"u02","type":"vocab","it":"orecchio","en":["ear"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"orecchie","artPl":"le","plAlso":["gli orecchi"],"note":"le orecchie (feminine plural)."},
     {"id":"v-u02-y-labbro","unit":"u02","type":"vocab","it":"labbro","en":["lip"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"labbra","artPl":"le","note":"le labbra."},
-    {"id":"v-u02-y-osso","unit":"u02","type":"vocab","it":"osso","en":["bone"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"ossa","artPl":"le","note":"le ossa (the bones of a body)."},
+    {"id":"v-u02-y-osso","unit":"u02","type":"vocab","it":"osso","en":["bone"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"ossa","artPl":"le","plAlso":["gli ossi"],"note":"le ossa (the bones of a body)."},
     {"id":"v-u02-y-centinaio","unit":"u02","type":"vocab","it":"centinaio","en":["about a hundred"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"centinaia","artPl":"le","note":"Plural le centinaia."},
     {"id":"v-u02-y-dio","unit":"u02","type":"vocab","it":"dio","en":["god"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"dei","artPl":"gli","note":"Irregular: il dio, gli dei (gli before dei)."},
     {"id":"v-u02-y-bue","unit":"u02","type":"vocab","it":"bue","en":["ox"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"buoi","artPl":"i","note":"Irregular plural: buoi."},
@@ -3840,7 +3840,7 @@ const BUILTIN = {
     {"id":"v-u02-z-biologo","unit":"u02","type":"vocab","it":"biologo","en":["biologist"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"biologi","artPl":"i","note":"-logo nouns for people soften: i biologi."},
     {"id":"v-u02-z-catalogo","unit":"u02","type":"vocab","it":"catalogo","en":["catalogue"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"cataloghi","artPl":"i","note":"Things in -logo keep the h: cataloghi."},
     {"id":"v-u02-z-addio","unit":"u02","type":"vocab","it":"addio","en":["farewell","goodbye (for ever)"],"pos":"noun","gender":"m","art":"l'","indef":"un","plural":"addii","artPl":"gli","note":"The i is stressed (ad-DI-o), so both stay in the plural: addii."},
-    {"id":"v-u02-z-valigia","unit":"u02","type":"vocab","it":"valigia","en":["suitcase"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"valigie","artPl":"le","note":"A vowel comes before -gia, so the i stays: valigie."},
+    {"id":"v-u02-z-valigia","unit":"u02","type":"vocab","it":"valigia","en":["suitcase"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"valigie","artPl":"le","plAlso":["le valige"],"note":"A vowel comes before -gia, so the i stays: valigie."},
     {"id":"v-u02-z-arancia","unit":"u02","type":"vocab","it":"arancia","en":["orange (fruit)"],"pos":"noun","gender":"f","art":"l'","indef":"un'","plural":"arance","artPl":"le","note":"A consonant comes before -cia, so the i drops: arance. The tree is l'arancio."},
     {"id":"v-u02-z-bugia","unit":"u02","type":"vocab","it":"bugia","en":["lie"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"bugie","artPl":"le","note":"The i is stressed (bu-GI-a), so it always stays: bugie."},
     {"id":"v-u02-z-migliaio","unit":"u02","type":"vocab","it":"migliaio","en":["about a thousand"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"migliaia","artPl":"le","note":"Like il centinaio: the plural le migliaia is feminine."},
@@ -3850,7 +3850,7 @@ const BUILTIN = {
     {"id":"v-u02-z-grattacielo","unit":"u02","type":"vocab","it":"grattacielo","en":["skyscraper"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"grattacieli","artPl":"i","note":"gratta + cielo (scratch + sky): only the end changes, i grattacieli."},
     {"id":"v-u02-z-capitale","unit":"u02","type":"vocab","it":"capitale","en":["capital (city)"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"capitali","artPl":"le","note":"Masculine il capitale is capital in the sense of money."},
     {"id":"v-u02-z-fronte","unit":"u02","type":"vocab","it":"fronte","en":["forehead"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"fronti","artPl":"le","note":"Masculine il fronte is the front line."},
-    {"id":"v-u02-z-muro","unit":"u02","type":"vocab","it":"muro","en":["wall"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"muri","artPl":"i","note":"i muri are the walls of a room or house; le mura are city walls."},
+    {"id":"v-u02-z-muro","unit":"u02","type":"vocab","it":"muro","en":["wall"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"muri","artPl":"i","plAlso":["le mura"],"note":"i muri are the walls of a room or house; le mura are city walls."},
     {"id":"v-u02-z-portone","unit":"u02","type":"vocab","it":"portone","en":["main door","front door (of a building)"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"portoni","artPl":"i","note":"la porta + -one becomes masculine: il portone."},
     {"id":"v-u02-z-gattino","unit":"u02","type":"vocab","it":"gattino","en":["kitten"],"pos":"noun","gender":"m","art":"il","indef":"un","plural":"gattini","artPl":"i","note":"gatto + -ino (small, endearing)."},
     {"id":"v-u02-z-parolaccia","unit":"u02","type":"vocab","it":"parolaccia","en":["swear word"],"pos":"noun","gender":"f","art":"la","indef":"una","plural":"parolacce","artPl":"le","note":"parola + -accia (bad, nasty); a consonant comes before -cia, so parolacce."},
@@ -25473,7 +25473,7 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
       if (key === "agreement") { const a = agreementDrill(ex, item); if (a) return a; }
       Object.assign(ex, { type: "Typed recall", typeKey: "recall", kind: "production", mode: "typed", typos: true,
         promptHtml: `<span class="en">${esc(en)}</span>` + (isNoun ? `<div class="hint">type the noun with its definite article</div>` : ""),
-        accepted: isNoun ? arr(item.it).map(w => joinArt(item.art, w)) : arr(item.it), shownAnswer: isNoun ? joinArt(item.art, it) : it, alts: altWords(item, "gr") });
+        accepted: isNoun ? [item.art].concat(womanArt(item, "def") || []).flatMap(a => arr(item.it).map(w => joinArt(a, w))) : arr(item.it), shownAnswer: isNoun ? joinArt(item.art, it) : it, alts: altWords(item, "gr") });
       return ex;
     }
     case "verb": {
@@ -25786,14 +25786,24 @@ function listenDrill(ex, item) {
     promptHtml: `<div class="listen"><button type="button" class="say solo big" data-say="${esc(it)}" aria-label="Play the sentence"></button><button type="button" class="slowbtn" data-say="${esc(it)}" data-rate="slow">Slow</button></div><div class="hint">type the Italian you hear</div>`,
     accepted: [it], shownAnswer: it, meaning: sentenceGloss(arr(item.en)[0]) });
 }
-// plural: a noun with its article, made plural (or singular)
+// plural: a noun with its article, made plural (or singular); `plAlso` on the word lists its other right plurals, with their
+// articles (from 9.65: il ginocchio, le ginocchia, also i ginocchi)
 function pluralDrill(ex, item) {
   const sing = joinArt(item.art, arr(item.it)[0]), pl = joinArt(item.artPl, item.plural), toPl = Math.random() < 0.7;
   return Object.assign(ex, { type: toPl ? "Make it plural" : "Make it singular", typeKey: "plural", kind: "production", mode: "typed", typos: false, say: toPl ? sing : pl, toPl,
-    promptHtml: `${esc(toPl ? sing : pl)}<div class="hint">${toPl ? "the plural, with its article" : "the singular, with its article"}</div>`, accepted: [toPl ? pl : sing], shownAnswer: toPl ? pl : sing,
+    promptHtml: `${esc(toPl ? sing : pl)}<div class="hint">${toPl ? "the plural, with its article" : "the singular, with its article"}</div>`, accepted: toPl ? [pl].concat(arr(item.plAlso || [])) : [sing], shownAnswer: toPl ? pl : sing,
     meaning: glossLine([arr(item.it)[0], item]) });
 }
 function joinArt(art, w) { return art.endsWith("'") ? art + w : art + " " + w; }
+/* `both` on a noun (from 9.65): one form for a man and a woman (il turista, la turista), stored with its masculine article. With
+   nothing else to say which is meant, the feminine article is right too: this gives it for the definite and indefinite article
+   and the plural one, or "" where the word has no `both`, the article is the same (l') or its plural has a form of its own
+   (i turisti, le turiste; but i cantanti, le cantanti). */
+function womanArt(item, variant) {
+  if (!item.both) return "";
+  const vowel = item.art === "l'";
+  return variant === "def" ? (vowel ? "" : "la") : variant === "indef" ? (vowel ? "un'" : "una") : /e$/.test(arr(item.it)[0]) ? "le" : "";
+}
 /* A flashcard asks for the bare word (beer: birra), and from 9.65 it takes the article that goes with a noun as well, as the English
    side takes a leading the, a or an: la birra, una birra. The card's pos gives the gender (nm/nf: either) and the word's first letters
    the form; `art` on the card gives what they can't: a plural (i, gli, le), a word with two (a list), or "" for one that takes none
@@ -26067,21 +26077,22 @@ function agreementDrill(ex, item) {
   const idx = (plural ? 2 : 0) + (fem(plural) ? 1 : 0);
   return Object.assign(ex, { type: "Agreement", typeKey: "agreement", kind: "production", mode: "typed", typos: false, noun, plural,
     promptHtml: `${esc(phrase)} <span class="blank">&nbsp;</span><div class="hint">(${esc(item.forms[0])})</div>`,
-    accepted: [item.forms[idx]], shownAnswer: item.forms[idx], answerInContext: phrase + " " + item.forms[idx], meaning: glossLine([arr(item.it)[0], item], [arr(noun.it)[0], noun]) });
+    accepted: [item.forms[idx]].concat(noun.both && !plural && noun.art === "l'" ? item.forms[1] : []), shownAnswer: item.forms[idx], answerInContext: phrase + " " + item.forms[idx], meaning: glossLine([arr(item.it)[0], item], [arr(noun.it)[0], noun]) });
 }
 function articleDrill(ex, item, box) {
   const it = arr(item.it)[0];
   const variant = pick(["def", "indef", "pl"]);
   const noun = variant === "pl" ? item.plural : it;
   const answer = variant === "def" ? item.art : variant === "indef" ? item.indef : item.artPl;
+  const other = womanArt(item, variant); // right too for a word with one form for both, so never offered beside the answer as a wrong one
   const label = variant === "def" ? "definite article" : variant === "indef" ? "indefinite article" : "plural definite article";
   const promptHtml = `<span class="blank">&nbsp;</span> ${esc(noun)}<div class="hint">${label}</div>`, meaning = glossLine([it, item]);
   if (box <= 1) {
     const pool = variant === "indef" ? INDEF_ARTS : DEF_ARTS;
-    const opts = shuffle([answer].concat(shuffle(pool.filter(a => a !== answer)).slice(0, 3)));
+    const opts = shuffle([answer].concat(shuffle(pool.filter(a => a !== answer && a !== other)).slice(0, 3)));
     return Object.assign(ex, { type: "Article", typeKey: "article", kind: "recognition", mode: "options", promptHtml, options: opts, correct: answer, answer, shownAnswer: joinArt(answer, noun), meaning });
   }
-  return Object.assign(ex, { type: "Article", typeKey: "article", kind: "production", mode: "typed", typos: false, promptHtml, accepted: [answer], answer, shownAnswer: joinArt(answer, noun), answerInContext: joinArt(answer, noun), meaning });
+  return Object.assign(ex, { type: "Article", typeKey: "article", kind: "production", mode: "typed", typos: false, promptHtml, accepted: [answer].concat(other || []), answer, shownAnswer: joinArt(answer, noun), answerInContext: joinArt(answer, noun), meaning });
 }
 
 /* ---------- explanations (derived from content data, never guessed) ---------- */
@@ -26112,8 +26123,12 @@ function nounForms(item) {
   return joinArt(item.art, arr(item.it)[0]) + " · " + joinArt(item.indef, arr(item.it)[0]) + " · " + joinArt(item.artPl, item.plural);
 }
 function articleWhy(art, item) {
-  const rule = ART_RULE[art] || "";
-  const g = item && item.gender ? `${esc(arr(item.it)[0])} is ${item.gender === "m" ? "masculine" : "feminine"}.` : "";
+  const rule = ART_RULE[art] || "", w = item && arr(item.it)[0];
+  if (item && item.both) { // one form for a man and a woman (from 9.65)
+    const a = womanArt(item, INDEF_ARTS.includes(art) ? "indef" : art === item.artPl ? "pl" : "def");
+    return [rule, `${esc(w)} has one form for a man and a woman${a ? `: for a woman, ${esc(joinArt(a, art === item.artPl ? item.plural : w))}` : ""}.`].filter(Boolean).join(" ");
+  }
+  const g = item && item.gender ? `${esc(w)} is ${item.gender === "m" ? "masculine" : "feminine"}.` : "";
   return [rule, g].filter(Boolean).join(" ");
 }
 const TENSE_INFO = {
@@ -26299,7 +26314,7 @@ function glossLine(...words) { // [Italian, item] pairs → "<b>sognare:</b> to 
 const sentenceGloss = (en, label) => en ? `<b>${esc(label || "In English")}:</b> ${esc(en)}` : ""; // a sentence's English, after the Italian is answered
 function vocabFacts(item, noAlso) {
   const bits = [];
-  const pl = posLabel(item.pos, item.gender); if (pl) bits.push(pl);
+  const pl = item.both ? posLabel("nm/nf") : posLabel(item.pos, item.gender); if (pl) bits.push(pl);
   const nf = nounForms(item); if (nf) bits.push(nf);
   if (item.forms && Array.isArray(item.forms)) bits.push(formsText(item.forms));
   const ens = enList(item); if (!noAlso && ens.length > 1) bits.push("also: " + ens.slice(1).join(", "));

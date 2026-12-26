@@ -331,6 +331,10 @@ for (const it of allItems) {
   if (it.pos === "noun") {
     const have = ["art", "indef", "plural", "artPl"].filter(k => it[k]);
     if (have.length && have.length < 4) problem("Nouns with some but not all forms", `${where}: has ${have.join(", ")}`);
+    // `both`: one form for a man and a woman, stored as masculine, so the app takes the feminine article too; `plAlso`: its other right plurals (both from 9.65)
+    if (it.both !== undefined && !(it.both === true && it.gender === "m" && have.length === 4)) problem("Nouns with “both” that aren't masculine with all their forms", where);
+    if (/ista$/.test(arr(it.it)[0]) && it.gender === "m" && have.length === 4 && !it.both) problem("Nouns in -ista without “both” (la turista would be refused)", `${where}: ${arr(it.it)[0]}`);
+    if (it.plAlso !== undefined && !(Array.isArray(it.plAlso) && it.plAlso.length && it.plAlso.every(p => /^(i|gli|le) [^ ]/.test(p) && p !== `${it.artPl} ${it.plural}`))) problem("Nouns whose “plAlso” isn't a list of other plurals with their articles", `${where}: ${JSON.stringify(it.plAlso)}`);
   }
   if (it.forms && !(Array.isArray(it.forms) && it.forms.length === 4)) problem("Adjective forms not four", where);
   if (it.unit === "u18" && !REGISTER.test(it.note || "")) problem("Unit 18 notes without a register label", `${where}: ${it.it}`);
