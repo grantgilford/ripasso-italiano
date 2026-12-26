@@ -39,6 +39,9 @@
     3o. Lines of the answer panel (explainFor, from 9.65): the right words in the wrong order said as such, not as a wrong
        word; a grid's note said once for all the boxes it covers; the article chosen, with its rule; no colon after a
        sentence that has its own stop.
+    3p. The spelling of c and g (from 9.66): an h or an i missing or added after them is a mistake, with its reason
+       (medichi, lagi, faccie, mangierò), while other slips are forgiven as before; the plurals with two spellings
+       (valigie, valige); and the other right answers in the answer panel, three and a button for the rest.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -429,7 +432,8 @@ function checkerChecks() {
     ["il ragazo", ["ragazzo"], TYPOS, LENIENT, false, undefined],
     ["la ragazo simpatco", ["la ragazzo simpatico"], TYPOS, LENIENT, false, undefined],
     ["citá", ["città"], TYPOS, LENIENT, true, "Check the spelling: città"],
-    ["buongorno", ["buongiorno"], TYPOS, LENIENT, true, "Check the spelling: buongiorno"],
+    ["buonjiorno", ["buongiorno"], TYPOS, LENIENT, true, "Check the spelling: buongiorno"],
+    ["buongorno", ["buongiorno"], TYPOS, LENIENT, false, undefined, "buongiorno"], // an i missing after g is a mistake (3p)
     // a slip that makes another word of the course is a different word, never a typo
     ["quando", ["quanto"], TYPOS, LENIENT, false, undefined],
     ["siamo", ["siano"], TYPOS, LENIENT, false, undefined],
@@ -546,7 +550,7 @@ function checkerChecks() {
   ];
   const known = (w, en) => app.knownWords(en).has(w);
   check("the words the “another word” cases rely on are words of the course (quando, siamo, ragazza; night, house)", known("quando") && known("siamo") && known("ragazza") && known("night", true) && known("house", true));
-  check("… and the slips forgiven are not (ragazo, buongorno, beatiful)", !known("ragazo") && !known("buongorno") && !known("beatiful", true));
+  check("… and the slips forgiven are not (ragazo, buonjiorno, buongorno, beatiful)", !known("ragazo") && !known("buonjiorno") && !known("buongorno") && !known("beatiful", true));
   for (const [typed, accepted, opts, settings, ok, note, closest] of table) {
     const p = app.reset(); Object.assign(p.settings, settings);
     const r = app.checkAnswer(typed, accepted, opts);
@@ -811,6 +815,60 @@ function openingChecks() {
   check("a whole sentence chosen: no colon after its full stop", said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })[0] === "You chose La francese è difficile. francese is masculine here.", show(said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })));
   const so = { id: "zz-o", unit: "u02", type: "sort", prompt: "The article, or nothing?", groups: ["the article", "nothing"], rows: [{ it: "… gatti sono pigri.", group: "the article", note: "In general." }] };
   check("sort: no “not nothing” when there are only two groups", said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})[0] === "… gatti sono pigri: the article. In general.", show(said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})));
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3p. the spelling of c and g; three other right answers */
+{
+  section("3p. An h or an i missing or added after c or g is a mistake; three other right answers (from 9.66)");
+  const from = T.total, TYPOS = { typos: true };
+  const HARD = (w, c, v) => `${w} has an h after the ${c}: without it, ${c} before ${v} has the soft sound.`, SOFT = (w, c, v) => `${w} has no h after the ${c}: with one, ${c} before ${v} has the hard sound.`;
+  // [typed, the right answer, the reason the panel gives]
+  const WRONG = [
+    ["I medichi sono bravi.", "I medici sono bravi.", SOFT("medici", "c", "i")], ["gli amichi", "gli amici", SOFT("amici", "c", "i")], ["gli psicologhi", "gli psicologi", SOFT("psicologi", "g", "i")],
+    ["I lagi sono grandi", "I laghi sono grandi.", HARD("laghi", "g", "i")], ["Sono stanci.", "Sono stanchi.", HARD("stanchi", "c", "i")], ["ciesa", "chiesa", HARD("chiesa", "c", "i")],
+    ["percé", "perché", HARD("perché", "c", "e")], ["pagerò io", "pagherò io", HARD("pagherò", "g", "e")], ["parceggio", "parcheggio", HARD("parcheggio", "c", "e")], ["giaccio", "ghiaccio", HARD("ghiaccio", "g", "i")],
+    ["Le faccie sono rosse", "Le facce sono rosse.", "facce has no i before the e: c is already soft before e."], ["le spiaggie", "le spiagge", "spiagge has no i before the e: g is already soft before e."],
+    ["Mangierò la pizza.", "Mangerò la pizza.", "Mangerò has no i before the e: g is already soft before e."],
+    ["la scenza", "la scienza", "scienza is written with an i before the e."],
+    ["buongorno", "buongiorno", "buongiorno has an i after the g: without it, g before o has the hard sound."], ["la camica", "la camicia", null], ["mangamo", "mangiamo", "mangiamo has an i after the g: without it, g before a has the hard sound."],
+    ["la bancha", "la banca", "banca has no h after the c: c is already hard before a."], ["l'amicho", "l'amico", "l'amico has no h after the c: c is already hard before o."],
+    ["la musicia", "la musica", "musica has no i after the c: with one, c before a has the soft sound."],
+  ];
+  for (const settings of [{}, { accents: "strict" }]) for (const [typed, right, why] of WRONG) {
+    Object.assign(app.reset().settings, settings);
+    const r = app.checkAnswer(typed, [right], TYPOS);
+    check(`${typed} for ${right}${settings.accents ? " (strict accents)" : ""}: a mistake${why ? ", with its reason" : ""}`, !r.ok && (why === null || settings.accents || r.note === why), `checkAnswer gave ${show(r)}`);
+  }
+  // Other slips are forgiven as before, and so is one in a name
+  for (const [typed, right] of [["I medicci sono bravi.", "I medici sono bravi."], ["chisa", "chiesa"], ["ghiacio", "ghiaccio"], ["cioccolatto", "cioccolato"], ["camicia bianga", "camicia bianca"], ["Le vecche case", "Le vecchie case"], ["Giorgio e Gulia", "Giorgio e Giulia"]]) {
+    app.reset(); const r = app.checkAnswer(typed, [right], TYPOS);
+    check(`${typed} for ${right}: still a slip, forgiven`, r.ok && r.note === "Check the spelling: " + right, `checkAnswer gave ${show(r)}`);
+  }
+  { app.reset(); const r = app.checkAnswer("le bancha", ["la banca", "le banche"], TYPOS); check("le bancha for la banca or le banche: right for neither", !r.ok, show(r)); }
+  { app.reset(); const r = app.checkAnswer("yogurt", ["yoghurt"], { english: true, typos: true }); check("the rule is for Italian: yogurt for yoghurt gets no such reason", !/after the g/.test(r.note || ""), show(r)); }
+  { Object.assign(app.reset().settings, { typos: false }); const r = app.checkAnswer("medichi", ["medici"], TYPOS); check("with Typo tolerance off it is a mistake like any other", !r.ok, show(r)); }
+  { app.reset(); const r = app.checkAnswer("Buongiorno Anna, i medichi", ["I medici."], { typos: true, to: { type: "reply", who: "Anna", answer: ["I medici."] } }); check("behind a greeting it is a mistake too", !r.ok, show(r)); }
+  // The plurals dictionaries spell two ways: the less usual one is right, everywhere, with the usual one named
+  for (const [typed, right, usual] of [["Le valige sono pronte.", "Le valigie sono pronte.", "valigie"], ["Ciliege", "ciliegie", "ciliegie"], ["le giacche grige", "le giacche grigie", "grigie"], ["le provincie", "le province", "province"]]) {
+    app.reset(); const r = app.checkAnswer(typed, [right], {});
+    check(`${typed} for ${right}: right, usually spelt ${usual}`, r.ok && r.note === `Usually spelt ${usual}.`, show(r));
+  }
+  { app.reset(); const r = app.checkAnswer("le camice", ["le camicie"], TYPOS); check("le camice isn't one of them: camicie keeps its i", !r.ok, show(r)); }
+  // Three other right answers, then the button. The one given, or shown after a mistake, isn't among them.
+  const it = { id: "zz-re", unit: "u02", type: "reply", line: "?", answer: ["È bella.", "È molto bella.", "Bella.", "La casa è bella.", "La casa nuova è bella e grande.", "È bella la casa."], explanation: "Because." };
+  const plain = (h) => String(h).replace(/<button.*/, "").replace(/<span id="moreRight"[^>]*hidden>.*/, "").replace(/<[^>]+>/g, "").trim(), rest = (h) => ((String(h).match(/hidden> · (.*?)<\/span>/) || [])[1] || "").split(" · ").filter(Boolean);
+  const facts = (item, fb) => app.explainFor({ item, typeKey: item.type, mode: "typed", accepted: item.answer, correct: item.answer[0] }, fb).facts || "";
+  const list = (h) => plain(h).replace(/^Also right: /, "").split(" · ");
+  const ok = facts(it, { ok: true, given: "La casa è bella" }), bad = facts(it, { ok: false, given: "Bello", closest: "Bella." });
+  check("after a right answer: three others, the item's main answer first, and a button for the other two", list(ok).length === 3 && list(ok)[0] === "È bella." && / data-act="moreRight">and 2 more</.test(ok) && rest(ok).length === 2, ok);
+  check("… the one given isn't listed", !list(ok).concat(rest(ok)).includes("La casa è bella."), ok);
+  check("… and every other answer is there, once", same(list(ok).concat(rest(ok)).sort(), it.answer.filter(a => a !== "La casa è bella.").sort()), ok);
+  check("after a wrong answer: the one shown isn't listed", list(bad).length === 3 && !list(bad).concat(rest(bad)).includes("Bella.") && rest(bad).length === 2, bad);
+  check("once opened, all of them stay, with no button", ((h) => !/<button/.test(h) && !/hidden/.test(h) && plain(h).split(" · ").length === 5)(facts(it, { ok: true, given: "La casa è bella", more: true })));
+  const few = Object.assign({}, it, { answer: it.answer.slice(0, 4) }), one = Object.assign({}, it, { answer: it.answer.slice(0, 1) });
+  check("three others or fewer: no button", ((h) => list(h).length === 3 && !/<button/.test(h))(facts(few, { ok: true, given: "Bella" })), facts(few, { ok: true, given: "Bella" }));
+  check("one answer only: no such line", facts(one, { ok: true, given: "È bella" }) === "", facts(one, { ok: true, given: "È bella" }));
   tally(from);
 }
 

@@ -76,7 +76,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: when the one letter that differs is the *h* or *i* after *c* or *g* near the end of a word (*-chi/-ci*, *-ghi/-gi*, *-cie/-ce*, *-gie/-ge*), don't forgive it, in every unit: it is always a rule of the language, hardly ever a slip of the finger. Say why with the plural's rule.
   - Must refuse: *I medichi sono bravi.*; *I lagi sono grandi.*; *Le faccie sono rosse.*; *Sono stanci.*
   - Must go on accepting as a slip: *I medicci sono bravi.*; *I lahgi*; *chisa* for *chiesa*; and as right the second spellings dictionaries give: *valige*, *ciliege*.
-- Status: open; Grant's question 2 in `u02-2026-12-26.md`
+- Status: done in 9.66, in every unit and anywhere in the word (*ciesa*, *mangierò*, *buongorno* too), with the reason in the answer panel (`softHard`); *valige*, *ciliege*, *grige* and *provincie* are right everywhere, with a note (`SPELT_TOO`). Other slips are forgiven as before
 
 ## Checks a script could make
 
@@ -122,7 +122,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u02, 26 December 2026
 - Problem: right as they stand, but close to another item: `en-u02-z07`, `en-u02-z09`, `en-u02-z11`, `sp-u02-z04`, `sp-u02-z07`, `t-u02-z02`, `t-u02-z17`, `g-u02-z09`, `g-u02-z12`, `g-u02-z14`, `s-u02-z09`, `gr-u02-w35`.
 - Proposal: as for Unit 1 (B-14): new sentences in their place, their progress joined to the item each repeats, spent on the unit's thinnest sections: Every noun has a gender (11 items), Same word, different meaning (20), When Italian uses the article (23), The article follows the next word (24); the others have 26 to 95.
-- Status: open; Grant's question 1 in `u02-2026-12-26.md`
+- Status: done in 9.66: the twelve gone, their progress joined to the item each repeats, and twelve new questions on the four sections named
 
 ### B-27 The other gender where the English doesn't say (M)
 - Kind: course-wide content, check
@@ -193,7 +193,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u01, 24 December 2026, and u02, 26 December 2026 (16 lines in `re-u02-w12` and `aq-u02-w11`, also when the answer was chosen, not typed)
 - Problem: after a reply or a question the panel lists every other accepted answer, up to 15 that differ by a word.
 - Proposal: show the three that differ most, with "and 9 more" to open the rest.
-- Status: open
+- Status: done in 9.66 (`otherAnswers`), also for a rewrite, a clock time, an added word and a translation
 
 ### B-19 The formal *Lei* called *lui/lei* in a note (S)
 - Kind: interface
@@ -214,11 +214,11 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u02, 26 December 2026
 - Problem: *Which of these say: She's Italian too, like him?* runs the question into the sentence, so a statement seems to be asking something. 167 of the course's 168 questions of this kind are worded so; the other has quotation marks (*Which of these say “Speak up!”?*).
 - Proposal: a scripted edit of the 167 prompts: *Which of these say “She's Italian too, like him”?*, keeping a question mark that belongs to the sentence, and the content check to refuse the colon from then on. `tools/test-ui.js` measures the longest.
-- Status: open; Grant's question 4 in `u02-2026-12-26.md`
+- Status: done in 9.66, together with the English and the lines of speech named in other prompts, tasks and cues (371 questions in all); the content check refuses the colon
 
 ### B-26 One style for the lines round an exercise (S)
 - Kind: interface
 - Seen in: u02, 26 December 2026, by the reader of the screens
 - Problem: small lines differ from one kind of exercise to another: some begin with a capital and some don't, some end in a full stop, and the other right answers are led in by “Also right:”, “also right:” or nothing.
 - Proposal: list every such line in `index.html`, choose one style (a capital, no full stop on a label), and change them together. The tests that read the lines have to follow.
-- Status: open
+- Status: open; from 9.66 the other right answers are always led in by “Also right:”

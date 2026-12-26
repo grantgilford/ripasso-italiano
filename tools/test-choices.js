@@ -297,7 +297,7 @@ function nodeChecks() {
       const ens = arr(item.en).map(String).concat(item.lineEn ? [item.lineEn] : []);
       const shows = ens.some(e => ex.promptHtml.includes(app.esc(e)) || (ex.introHtml || "").includes(app.esc(e)));
       const asks = !!ex.english || (ex.correct != null && arr(item.en).includes(ex.correct))
-        || (ex.typeKey === "multi" && normalize(plain(ex.promptHtml)).includes(normalize(arr(item.en)[0]))) // Which ones work?: the English in its question (Which of these say: …?)
+        || (ex.typeKey === "multi" && normalize(plain(ex.promptHtml)).includes(normalize(arr(item.en)[0]))) // Which ones work?: the English in its question (Which of these say “…”?)
         || (ex.typeKey === "dialogue" && item.lines.every(l => ex.answerLine.includes(app.esc(l[2])))); // Put it in order: every line's English in the answer panel
       const k2 = ex.typeKey + (ex.typeKey === "conjugation" && ex.mode === "options" ? " (options)" : ""); // Pick the form (9.34) shows the verb's English in its prompt
       kinds[k2] = kinds[k2] || { n: 0, meaning: 0 }; kinds[k2].n++;

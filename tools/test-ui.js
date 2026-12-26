@@ -1108,6 +1108,20 @@ async function newTypes(browser, origin) {
     await page.fill("#answer", "Io mi chiamo Anna"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Reply: a written reply with the subject pronoun added gives Correct"), ex.mode === "typed" && ok(p, "Correct"), JSON.stringify(p));
 
+    // Three other right answers, and a button for the rest (from 9.66)
+    ex = await one("re-u02-w12", 3);
+    await page.fill("#answer", "La gente gentile"); await page.press("#answer", "Enter"); p = await panel();
+    const others = () => page.evaluate(() => { const f = document.querySelector(".fb .facts"), b = f && f.querySelector(".more"), r = b && b.getBoundingClientRect(); return !f ? null : { text: f.innerText.replace(/\s+/g, " ").trim(), n: f.innerText.replace(/and \d+ more/, "").split(" · ").length, button: b ? b.textContent : "", h: r ? r.height : 0, focus: document.activeElement === f.querySelector("#moreRight"), wide: document.documentElement.scrollWidth > innerWidth }; });
+    let o3 = await others();
+    check(L("Also right: three other answers and a button for the rest, 44 px high"), ok(p, "Not quite") && !!o3 && o3.n === 3 && /^Also right: /.test(o3.text) && /^and \d+ more$/.test(o3.button) && o3.h >= 44, JSON.stringify([o3, p]));
+    await layout(page, L("Also right, closed"));
+    const said3 = o3 && +(o3.button.match(/\d+/) || [0])[0];
+    await tap(page, '[data-act="moreRight"]'); o3 = await others();
+    check(L("Also right: the button shows them all, takes the focus to them and goes"), !!o3 && o3.n === 3 + said3 && !o3.button && o3.focus && !o3.wide, JSON.stringify(o3));
+    await layout(page, L("Also right, open"));
+    await page.evaluate(() => render()); o3 = await others();
+    check(L("Also right: they stay open when the screen is drawn again"), !!o3 && o3.n === 3 + said3 && !o3.button, JSON.stringify(o3));
+
     // Complete the endings
     ex = await one("en-u01-z01", 1);
     await layout(page, L("Complete the endings"));
@@ -1315,7 +1329,7 @@ async function newTypes(browser, origin) {
     await tap(page, `[data-gap="${c.n}"]`);
     check(L("Where does it go?: a tapped gap shows the word in place, pressed"), await page.$eval(`[data-gap="${c.n}"]`, b => b.textContent.trim() === "mai" && b.getAttribute("aria-pressed") === "true") && !(await page.$eval('[data-act="checkPlace"]', b => b.disabled)));
     await tap(page, '[data-act="checkPlace"]'); p = await panel();
-    check(L("Where does it go?: a wrong gap gives Not quite, the finished sentence with a tick, the learner's with a cross, and the gap's note"), ok(p, "Not quite") && /You put mai at the end/.test(p.text) && (await page.$$(".plin.ok")).length === 1 && (await page.$$(".plin.bad")).length === 1 && /also right: Non sono stato mai a Roma/.test(p.text), JSON.stringify(p));
+    check(L("Where does it go?: a wrong gap gives Not quite, the finished sentence with a tick, the learner's with a cross, and the gap's note"), ok(p, "Not quite") && /You put mai at the end/.test(p.text) && (await page.$$(".plin.ok")).length === 1 && (await page.$$(".plin.bad")).length === 1 && /Also right: Non sono stato mai a Roma/.test(p.text), JSON.stringify(p));
     await layout(page, L("Where does it go?, answered"));
     ex = await one("pl-u08-z04", 0); c = await cur();
     await tap(page, `[data-gap="${c.gaps[0]}"]`); await tap(page, '[data-act="checkPlace"]'); p = await panel();

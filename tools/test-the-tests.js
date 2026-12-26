@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (112 of them at 9.65:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (117 of them at 9.66:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -59,6 +59,15 @@ const FAULTS = [
   { id: "typed-always-right", what: "a typed answer is always marked right",
     find: `finishAnswer(res.ok, res.note, text, res.closest);`, put: `finishAnswer(true, res.note, text, res.closest);`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "a one-letter slip is never forgiven" },
+  { id: "medichi-forgiven", what: "an h or an i missing or added after c or g is forgiven as a slip: medichi for medici (9.66)",
+    find: `if (!why) return { ok: true, note: "Check the spelling: "`, put: `if (true) return { ok: true, note: "Check the spelling: "`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "medichi" },
+  { id: "valige-refused", what: "a plural dictionaries spell two ways is right in the usual spelling only: valige refused (9.66)",
+    find: `const SPELT_TOO = { valige: "valigie", ciliege:`, put: `const SPELT_TOO = { ciliege:`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "right, usually spelt valigie" },
+  { id: "all-other-answers", what: "the answer panel lists every other right answer at once, not three and a button (9.66)",
+    find: `while (first.length < 3 && first.length < rest.length)`, put: `while (first.length < rest.length)`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "a button for the other two" },
   { id: "new-items-unlimited", what: "the daily limit on new items is never reached",
     find: `function newLeftToday() { return Math.max(0, (progress.settings.newPerDay || 10) - (today().new || 0)); }`, put: `function newLeftToday() { return 9999; }`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "new items: 6 left after four new items" },
@@ -124,6 +133,9 @@ const FAULTS = [
     find: `    else if (plain && !sameData(da, m)) p.days[d] = m; //`, put: `    //`,
     suite: "test-storage.js", expect: "they settle on one form, and stop writing" },
   // ---- the interface (test-ui.js)
+  { id: "more-right-closed-again", what: "the other right answers, opened, close again when the screen is drawn again (9.66)",
+    find: `fb.more = true; more.hidden = false;`, put: `more.hidden = false;`,
+    suite: "test-ui.js", args: ["--only", "newTypes"], expect: "stay open when the screen is drawn again" },
   { id: "chip-under-44px", what: "a lesson's chips are 40 px high, under the 44 px a finger needs",
     find: `.chip { flex: none; max-width: 270px; min-height: 44px;`, put: `.chip { flex: none; max-width: 270px; min-height: 40px;`,
     suite: "test-ui.js", expect: "every control is at least 44 × 44 px" },
@@ -217,8 +229,11 @@ const FAULTS = [
     find: `"forms":{"presente":["rifaccio","rifai","rifà","rifacciamo","rifate","rifanno"]}`, put: `"forms":{"presente":["rifaccio","rifai","rifà","rifaciamo","rifate","rifanno"]}`,
     suite: "check-content.js", expect: "rifaciamo" },
   { id: "multi-en-list", what: "a Which ones work? item gives its English as a list, of which only the first is shown (9.40)",
-    find: `"id":"mu-u03-w01","unit":"u03","type":"multi","prompt":"Which of these say: I work?","en":"I work."`, put: `"id":"mu-u03-w01","unit":"u03","type":"multi","prompt":"Which of these say: I work?","en":["I work.","I'm working."]`,
+    find: `"id":"mu-u03-w01","unit":"u03","type":"multi","prompt":"Which of these say “I work”?","en":"I work."`, put: `"id":"mu-u03-w01","unit":"u03","type":"multi","prompt":"Which of these say “I work”?","en":["I work.","I'm working."]`,
     suite: "check-content.js", expect: "Which ones work?: English as a list" },
+  { id: "multi-colon", what: "a Which ones work? question runs into its sentence after a colon: Which of these say: I work? (9.66)",
+    find: `"prompt":"Which of these say “I work”?"`, put: `"prompt":"Which of these say: I work?"`,
+    suite: "check-content.js", expect: "Which ones work?: a sentence after a colon" },
   { id: "compound-ne-not-elided", what: "the compound tenses never elide ne: se ne era andato (9.33)",
     find: `const last = pr[pr.length - 1], elide = (last === "ne" || last === "la") && /^[aeiouàèéìòùh]/i.test(a);`, put: `const last = pr[pr.length - 1], elide = last === "la" && /^[aeiouàèéìòùh]/i.test(a);`,
     suite: "check-content.js", expect: "compoundForms disagrees with the Verbs section" },
