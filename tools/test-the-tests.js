@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (98 of them at 9.63:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (102 of them at 9.64:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -285,6 +285,18 @@ const FAULTS = [
   { id: "ask-pronoun-after-refused", what: "Write the question refuses a subject pronoun at the end of the question: Di dove sei tu? (9.36)",
     find: `  if (opts.question) { // Ask the question:`, put: `  if (false) { // Ask the question:`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Ask the question, typed: “Di dove sei tu?” is right" },
+  { id: "opening-refused", what: "Write the question refuses a greeting and a name in front of a right question: Ciao Anna, sei libera oggi? (9.64)",
+    find: `for (const o of opts.to ? openingsOff(text, opts.to) : []) {`, put: `for (const o of []) {`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "To a friend: “Ciao Anna, sei libera oggi?” is right" },
+  { id: "opening-any-register", what: "scusa and ciao are taken in front of a question to someone called Lei, scusi to a friend (9.64)",
+    find: `if (!o.suits || !form ||`, put: `if (o.suits !== null ||`,
+    suite: "test-course.js", args: ["--units", "u01"], expect: "Scusi to a friend, and Scusa or Ciao to someone called Lei, are refused" },
+  { id: "opening-without-its-reason", what: "the answer panel doesn't say why a greeting that doesn't suit is wrong (9.64)",
+    find: `(!fb.ok && ex.mode === "typed" && fb.note ? `, put: `(false ? `,
+    suite: "test-ui.js", args: ["--only", "newTypes"], expect: "says that scusi is for someone you call Lei" },
+  { id: "two-words-refused", what: "buon giorno, buona sera and buona notte are refused where one word is asked for (9.64)",
+    find: `/i.test(before || "") ? m : (before || "") + good);`, put: `/i.test(before || "") ? m : m);`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "\"Buon giorno, signora!\" for" },
   { id: "place-any-gap-right", what: "Where does it go? marks every gap right (9.36)",
     find: `finishAnswer(ex.gaps.some(x => x.gap === g), "",`, put: `finishAnswer(true, "",`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Where does it go?: gap 5 is wrong" },

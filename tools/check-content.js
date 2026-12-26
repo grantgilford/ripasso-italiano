@@ -233,7 +233,7 @@ for (const it of allItems) {
     else if (opts.length < 2 || opts.length > 3) problem("Ask the question: options not two or three", `${where}: ${opts.length} option${opts.length === 1 ? "" : "s"}`);
     for (const o of opts) {
       count("wrong options checked");
-      if (app.checkAnswer(o, ans, { typos: false, pronounAny: true }).ok) problem("Wrong options that are accepted answers", `${where}: ask option “${o}” is accepted as a question`);
+      if (app.checkAnswer(o, ans, { typos: false, pronounAny: true, question: true, to: it }).ok) problem("Wrong options that are accepted answers", `${where}: ask option “${o}” is accepted as a question`);
       checkNote(where, o, notes[o]);
     }
     for (const k of Object.keys(notes)) if (!opts.includes(k)) look("Notes for options that no longer exist", `${where}: ask note for “${k}”`);

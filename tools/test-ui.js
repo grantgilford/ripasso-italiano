@@ -1068,7 +1068,7 @@ async function newTypes(browser, origin) {
     await page.fill("#answer", "stanca"); await page.press("#answer", "Enter");
     p = await panel();
     check(L("Spot the mistake: typing it right, with Enter, gives Correct and the corrected sentence"), ok(p, "Correct") && /Anna è stanca/.test(p.text), JSON.stringify(p));
-    await one("sp-u01-z13", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
+    await one("sp-u01-w03", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
     check(L("Spot the mistake: No mistake on a right sentence gives Correct"), ok(p, "Correct"), JSON.stringify(p));
     await one("sp-u01-z06", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
     check(L("Spot the mistake: No mistake on a wrong sentence gives Not quite, naming the mistake"), ok(p, "Not quite") && /You chose No mistake/.test(p.text), JSON.stringify(p));
@@ -1296,6 +1296,15 @@ async function newTypes(browser, origin) {
     ex = await one("aq-u09-z01", 3);
     await page.fill("#answer", "Dove sei?"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Ask the question: a wrong question written gives Not quite, with the right one and the explanation"), ok(p, "Not quite") && /Di dove sei\?/.test(p.text) && /di dove \+ essere/.test(p.text), JSON.stringify(p));
+
+    // a greeting or a name in front (from 9.64): taken where it suits, else refused with its reason under what was typed; buon giorno in two words
+    ex = await one("aq-u09-z01", 3);
+    await page.fill("#answer", "Buon giorno Luca, di dove sei?"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Ask the question: a greeting and the friend's name in front give Correct, and buon giorno in two words its note"), ok(p, "Correct") && /Usually one word: buongiorno\./.test(p.text), JSON.stringify(p));
+    ex = await one("aq-u09-z01", 3);
+    await page.fill("#answer", "Scusi, di dove sei?"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Ask the question: Scusi to a friend gives Not quite, and says that scusi is for someone you call Lei"), ok(p, "Not quite") && /You typed: Scusi, di dove sei\?/.test(p.text) && /Scusi is for someone you call Lei\. Here you're speaking to someone you call tu: scusa\./.test(p.text), JSON.stringify(p));
+    await layout(page, L("Write the question, the greeting wrong"));
 
     // Where does it go?: a gap tapped when new, the whole sentence typed later
     ex = await one("pl-u08-z04", 0);
