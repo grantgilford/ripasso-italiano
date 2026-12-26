@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (102 of them at 9.64:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (105 of them at 9.65:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -294,6 +294,15 @@ const FAULTS = [
   { id: "opening-without-its-reason", what: "the answer panel doesn't say why a greeting that doesn't suit is wrong (9.64)",
     find: `(!fb.ok && ex.mode === "typed" && fb.note ? `, put: `(false ? `,
     suite: "test-ui.js", args: ["--only", "newTypes"], expect: "says that scusi is for someone you call Lei" },
+  { id: "card-article-refused", what: "a flashcard typed in Italian refuses the noun with its article: la birra for beer (9.65)",
+    find: `accepted: arr(item.it).concat(cardWithArticle(item)), shownAnswer`, put: `accepted: arr(item.it), shownAnswer`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "typed “la birra” → right" },
+  { id: "card-any-article", what: "a flashcard takes the noun with an article that isn't its own: il zaino (9.65)",
+    find: `vowel ? "l'" : p === "nf" ? "la" : lo ? "lo" : "il"`, put: `vowel ? "l'" : p === "nf" ? "la" : "il"`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "typed “lo zaino” → right" },
+  { id: "plural-card-without-article", what: "a plural noun card has lost its article, so the app would take la forbici (9.65)",
+    find: `"it":"forbici","en":["scissors"],"pos":"nf","art":"le"`, put: `"it":"forbici","en":["scissors"],"pos":"nf"`,
+    suite: "check-content.js", args: [], expect: "Noun cards in -i with no art" },
   { id: "two-words-refused", what: "buon giorno, buona sera and buona notte are refused where one word is asked for (9.64)",
     find: `/i.test(before || "") ? m : (before || "") + good);`, put: `/i.test(before || "") ? m : m);`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "\"Buon giorno, signora!\" for" },

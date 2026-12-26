@@ -340,6 +340,7 @@ for (const it of allItems) {
 // Each flashcard pack adds new words: a word (its `it`, case and curly apostrophes aside; accents
 // count, so metà and meta are two words) appears in one flashcard card only. pos codes are the
 // guide's list, and a verb's first gloss (the English → Italian prompt) starts with "to".
+const SINGULAR_I = /^(?:taxi|sci|brindisi|alibi|indomani|[a-z]*(?:si)|(?:asciuga|stuzzica|cava|attacca|batti|porta|appendi|scaccia|copri|salva|para|tosa|lava)[a-z]+)$/; // crisi, analisi, oasi…, and the verb + noun compounds
 const FC_POS = new Set(["nm", "nf", "v", "adj", "adv", "pron", "prep", "conj", "num", "det", "int", "expr", "np", "vp", "advp"]);
 {
   const flashUnits = new Set(Object.values(units).filter(u => u.mode === "flashcards").map(u => u.id));
@@ -355,6 +356,11 @@ const FC_POS = new Set(["nm", "nf", "v", "adj", "adv", "pron", "prep", "conj", "
       if (seenWord[k]) problem("Flashcard words repeated across packs", `“${w}” is ${seenWord[k]} and ${where}`);
       else seenWord[k] = where;
     }
+    // A noun card takes its article too (from 9.65: la birra for beer). The app works it out from pos and the first letters, so a
+    // plural (i pantaloni), a word with two and one that takes none carry it in art. The -i words below are singular as they stand.
+    const isNoun = /^n[mf](\/|$)/.test(String(it.pos || "")), arts = arr(it.art), head = String(arr(it.it)[0]).split(" ")[0];
+    if (it.art !== undefined && (!isNoun || !(it.art === "" || (arts.length && arts.every(a => ["il", "lo", "la", "l'", "i", "gli", "le"].includes(a)))))) problem("Flashcard art that is no noun's article", `${where}: ${JSON.stringify(it.art)}`);
+    if (isNoun && it.art === undefined && /i$/.test(head) && !SINGULAR_I.test(head)) problem("Noun cards in -i with no art (a plural needs its article)", `${where}: ${arr(it.it)[0]}`);
     const en0 = String(arr(it.en)[0] || "");
     if (String(it.pos).split("/")[0] === "v" && !/^to /.test(en0)) look("Flashcard verbs whose prompt lacks “to”", `${where}: “${en0}”`);
   }

@@ -31,6 +31,8 @@
        slip is forgiven in the kinds that forgive (flashcards, typed recall, translate, reply, listen)
        and never in the others (conjugation, fill in the blank, the Verbs section's forms…).
        From 9.64 also buon giorno, buona sera and buona notte as two words, taken for the usual one word with a note.
+    3m. A flashcard typed in Italian: the noun with its article (la birra, una birra), a wrong article and the
+       reason the panel gives, plurals, the months, words that are no noun (from 9.65).
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -685,6 +687,56 @@ function openingChecks() {
     content.items[s.id] = s;
     check("a translation doesn't take one: “Ciao Anna, sei libera oggi?” is wrong for Are you free today?", ex.typeKey === "translate" && app.answer(ex, "Ciao Anna, sei libera oggi?").ok === false && app.answer(ex, "Sei libera oggi?").ok === true);
     delete content.items[s.id];
+  }
+  tally(from);
+}
+
+/* ------------------------------------------------------------------ 3m. a card's noun typed with its article */
+{
+  section("3m. A flashcard typed in Italian takes the noun with its article too (from 9.65)");
+  const from = T.total;
+  app.clock.t = T0; app.setRandom(seeded(65));
+  const card = (it, pos, en, art) => Object.assign({ id: "fcx-" + it, unit: "fc01", type: "vocab", it, en: [en], pos }, art === undefined ? {} : { art });
+  const wrong = (own) => `The word is right, but its article isn't: ${own}.`;
+  // [card, { typed: true, the start of the note of a right answer or the reason for a wrong one, or false for a plain refusal }]
+  const cases = [
+    [card("birra", "nf", "beer"), { "birra": true, "la birra": true, "una birra": true, "La birra": true, "la bira": "Check the spelling: la birra", "il birra": wrong("la birra, una birra"), "le birra": wrong("la birra, una birra"), "l'birra": wrong("la birra, una birra"), "un'birra": wrong("la birra, una birra"), "labirra": false, "della birra": false, "la casa": false, "la": false }],
+    [card("zaino", "nm", "rucksack"), { "lo zaino": true, "uno zaino": true, "il zaino": wrong("lo zaino, uno zaino"), "un zaino": wrong("lo zaino, uno zaino"), "la zaino": wrong("lo zaino, uno zaino") }],
+    [card("scaffale", "nm", "shelf"), { "lo scaffale": true, "il scaffale": wrong("lo scaffale, uno scaffale") }],
+    [card("sale", "nm", "salt"), { "il sale": true, "un sale": true, "lo sale": wrong("il sale, un sale") }],
+    [card("psicologo", "nm", "psychologist"), { "lo psicologo": true, "uno psicologo": true }],
+    [card("yogurt", "nm", "yoghurt"), { "lo yogurt": true }],
+    [card("weekend", "nm", "weekend"), { "il weekend": true }],
+    [card("uomo", "nm", "man"), { "l'uomo": true, "un uomo": true, "un'uomo": wrong("l'uomo, un uomo"), "lo uomo": wrong("l'uomo, un uomo"), "l uomo": false }],
+    [card("hotel", "nm", "hotel"), { "l'hotel": true, "un hotel": true }],
+    [card("acqua", "nf", "water"), { "l'acqua": true, "un'acqua": true, "la acqua": wrong("l'acqua, un'acqua"), "un acqua": wrong("l'acqua, un'acqua") }],
+    [card("città", "nf", "city"), { "la città": true, "la citta": "Watch the accent: la città", "il citta": wrong("la città, una città") }],
+    [card("collega", "nm/nf", "colleague"), { "il collega": true, "la collega": true, "un collega": true, "una collega": true, "lo collega": wrong("il collega, la collega, un collega, una collega") }],
+    [card("insegnante", "nm/nf", "teacher"), { "l'insegnante": true, "un insegnante": true, "un'insegnante": true }],
+    [card("carta d'identità", "nf", "identity card"), { "la carta d'identità": true }],
+    [card("pantaloni", "nm", "trousers", "i"), { "i pantaloni": true, "pantaloni": true, "il pantaloni": wrong("i pantaloni"), "dei pantaloni": false }],
+    [card("occhiali", "nm", "glasses", "gli"), { "gli occhiali": true, "l'occhiali": wrong("gli occhiali") }],
+    [card("collant", "nm", "tights", ["i", "il"]), { "i collant": true, "il collant": true, "un collant": true }],
+    [card("gennaio", "nm", "January", ""), { "gennaio": true, "il gennaio": "The word is right, but it takes no article on its own: gennaio." }],
+    [card("rosso", "adj", "red"), { "rosso": true, "il rosso": false }],
+    [card("insieme", "adv/nm", "together"), { "insieme": true, "l'insieme": false }],
+    [card("dispiacere", "nm/v", "regret"), { "il dispiacere": true }],
+    [card("potere", "nm/v", "to be able to"), { "potere": true, "il potere": "The word is right, but it takes no article on its own: potere." }],
+  ];
+  for (const [item, tries] of cases) for (const [typed, want] of Object.entries(tries)) {
+    app.reset().settings.fcDir = "en-it"; content.items[item.id] = item;
+    const ex = app.makeExercise(item, { box: 1, due: 0, lapses: 0, lastSeen: 0 }), fb = app.answer(ex, typed), ok = want === true || (typeof want === "string" && /^(Check|Watch)/.test(want));
+    check(`“${item.en[0]}”, typed “${typed}” → ${ok ? "right" : "wrong"}${typeof want === "string" ? ", “" + want + "”" : ""}`, !ex.english && fb.ok === ok && (fb.note || "") === (typeof want === "string" ? want : ""), show({ ok: fb.ok, note: fb.note, retry: fb.retry }));
+    delete content.items[item.id];
+  }
+  { // the panel goes on showing the bare word, and another word with the same English still earns another try when it has its article
+    app.reset().settings.fcDir = "en-it";
+    const cards = app.content().list.filter(i => app.isFlashUnit(i.unit) && i.type === "vocab"), beer = cards.find(i => i.it === "birra");
+    const ex = app.makeExercise(beer, { box: 1, due: 0, lapses: 0, lastSeen: 0 });
+    check("the beer card shows birra as its answer, without an article", ex.shownAnswer === "birra", show(ex.shownAnswer));
+    const twin = cards.map(i => [i, app.makeExercise(i, { box: 1, due: 0, lapses: 0, lastSeen: 0 })]).find(([i, x]) => /^n[mf]$/.test(i.pos) && x.alts.some(a => a.forms.length > 1));
+    const alt = twin && twin[1].alts.find(a => a.forms.length > 1), r = twin && app.answer(twin[1], alt.forms[1]);
+    check("another card's noun with the same English earns another try with its article too", !!(r && /also means this/.test(r.retry || "")), show({ card: twin && twin[0].it, typed: alt && alt.forms[1], r }));
   }
   tally(from);
 }
