@@ -531,6 +531,12 @@ const SETTLED = [
   [/(?<!usually )(?<!most )(?:a country|countries) takes? (?:the|an) article/i, "countries usually take the article (Cuba, Malta and Israele don't)"],
   [/-tore becomes -trice/i, "-tore usually becomes -trice (il dottore, la dottoressa)"],
   [/only (?:ever )?comes before a feminine/i, "un' only goes with a feminine noun (it can stand before an adjective: un'altra casa)"],
+  // from 9.67, the regular -are verbs
+  [/(?<!nearly )\b(?:every|an|all) infinitives? ends?\b/i, "nearly every infinitive ends in -are, -ere or -ire (tradurre, porre and alzarsi don't)"],
+  [/only the dictionary form/i, "the infinitive has uses of its own (Viaggiare è bello): “lavorare is the infinitive; the verb needs its ending”"],
+  [/(?<!in the present )the h appears only before i\b/i, "in the present only: the h is back before e in the future (giocherò)"],
+  [/a clock time takes alle/i, "a clock time usually takes alle (all'una, a mezzogiorno)"],
+  [/\bbuon before a masculine/i, "buono shortens to buon wherever the article would be un (un buono studente)"],
 ];
 function british(where, s) {
   for (const [re, say] of SETTLED) if (re.test(s)) problem("Wordings settled otherwise (the guide, rule 7)", `${where}: “${String(s).match(re)[0]}”: ${say}`);
@@ -544,6 +550,8 @@ for (const it of allItems) {
   if (arr(it.en).length) british(where + " first gloss", arr(it.en)[0]);
   for (const k of ["explanation", "note", "prompt", "task", "cue", "lineEn"]) if (it[k]) british(where, it[k]);
   for (const v of Object.values(it.distractorNotes || {})) british(where, v);
+  // the options too, from 9.67 (a wrong one may say anything, so only its quotation marks are looked at)
+  if (it.type === "grammar_mc") for (const o of arr(it.options)) { const q = String(o).match(STRAIGHT); if (q) problem("Straight quotation marks", `${where} option: '${q[2]}' should be “${q[2]}”`); }
   for (const v of Object.values((it.cloze && it.cloze.notes) || {})) british(where, v);
   if (["spot", "reply", "ask", "place", "grid"].includes(it.type)) for (const v of Object.values(it.notes || {})) british(where, v);
   if (it.type === "ask") british(where, it.replyEn || "");
