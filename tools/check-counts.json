@@ -8,12 +8,12 @@
   "test-perf.js": 50,
   "test-progress.js": 136,
   "test-reports.js": 44,
-  "test-rules.js": 1874,
-  "test-rules.js --no-browser": 1862,
+  "test-rules.js": 1938,
+  "test-rules.js --no-browser": 1926,
   "test-sessions.js": 135,
   "test-speedups.js": 83,
   "test-storage.js": 146,
   "test-storage.js --require-old": 146,
-  "test-ui.js": 2512,
+  "test-ui.js": 2545,
   "test-verbs.js": 33
 }

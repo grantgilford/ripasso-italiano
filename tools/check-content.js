@@ -257,6 +257,8 @@ for (const it of allItems) {
   if (it.type === "multi") {
     const opts = arr(it.options), n = opts.filter(o => o && o.ok).length;
     if (!arr(it.en).length) problem("Which ones work?: no English", where);
+    // A sentence run on after a colon seems to be asked itself (Which of these say: The bike is new?): in “quotation marks” (Grant, from 9.66)
+    if (/\b(says?|asks?|means?|answers?): /i.test(it.prompt || "")) problem("Which ones work?: a sentence after a colon", `${where}: ${it.prompt} (put the sentence in “quotation marks”: Which of these say “The bike is new”?)`);
     if (arr(it.en).length > 1) problem("Which ones work?: English as a list", `${where}: only the first entry is shown (“${arr(it.en)[0]}”); give one line: the options' English in order where that doesn't give the answer away, or else the prompt itself, which the app then doesn't repeat`);
     for (const s of [it.it || "", ...arr(it.en), ...opts.map(o => o && o.it)]) if (/"/.test(s || "")) problem("Straight quotation marks in sentences", `${where}: ${s}`);
     if (opts.length < 4 || opts.length > 5) problem("Which ones work?: options not four or five", `${where}: ${opts.length}`);
