@@ -57,14 +57,15 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Kind: answer checker
 - Seen in: u01, 24 December 2026, and u02, 26 December 2026 (*qua*; and *per favore*, *per piacere*, *per cortesia*, which this review added by hand to about 15 items), and u03, 27 December 2026 (*qua* in 43 answers and *questa sera* for *stasera* in 57, all added by hand)
 - Problem: each is added by hand, sentence by sentence.
+- Done: in the app (`TWINS`), for whole sentences: *stasera* and *questa sera* (and the morning and the night), *qui* and *qua*, *lì* and *là*, *per favore*, *per piacere* and *per cortesia*, *mi dispiace* and *mi spiace*. Not in a blank, on a word's own card or in a set phrase (*di qua*, *più in là*). About 175 questions of the course gained an answer they had refused.
 - Proposal: a short list of exact twins, with *per favore, per piacere, per cortesia* and *stasera, questa sera* (but not where the item is about one of them), tried when an answer is refused. Not *molto* and *tanto*, nor *o* and *oppure*: they differ often enough to stay in the items.
   - Must accept: *Sono qua.* for *Sono qui.*
   - Must refuse: *di qua e di qui* for *di qua e di là*, and *qui* where the item asks for the difference between here and there.
-- Status: open
+- Status: done in 9.70
 
 ### B-21 Other openings in a reply or a question (S)
 - Kind: answer checker
-- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question)
+- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question; both are taken from 9.70, and so is the pronoun after *sì*, *no* or *perché* in a reply), and u04, 28 December 2026 (*per favore* at the other end of four requests)
 - Problem: B-01 takes greetings, words that ask for attention, names and titles. Still to be listed in each item: *per favore* before a question (*Per favore, c'è un bancomat qui vicino?*), *allora*, *pronto* on the phone, *piacere*, and another greeting where the `cue` asks for one (*Salve, come sta?* for *Buongiorno, come sta?*). A slip in the greeting itself (*Buongiono*) isn't forgiven, an accent left out of a name (*Papa* for *Papà*) passes with no note, and *scusate* to the staff of a shop or a hotel is refused, though it is often said, because the lesson keeps it for several people.
 - Proposal: *per favore* in front or at the end wherever the `cue` is a request; the rest only if reports ask for them.
 - Status: open
@@ -111,6 +112,24 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
   - Must go on accepting: a slip in a noun or an adjective that looks like a participle (*il vestato* for *il vestito*).
 - Status: open
 
+### B-36 The pronoun on either side of a modal (M)
+- Kind: answer checker
+- Seen in: u04, 28 December 2026 (26 answers of this kind added by hand, in a dozen items)
+- Problem: *Mi può dare una mano?* and *Può darmi una mano?* are the same question, and so are *Non la posso aprire* and *Non posso aprirla*, but an item takes the second only if someone listed it.
+- Proposal: in a whole sentence, when an answer is refused, move one unstressed pronoun between its two places round a form of *potere*, *volere*, *dovere*, *sapere* or *cominciare a*, *riuscire a*, and compare again, as `oneTwin` does for *stasera*.
+  - Must accept: *Può darmi una mano?* for *Mi può dare una mano?*; *Devo farlo oggi* for *Lo devo fare oggi*; *Ci possiamo sedere?* for *Possiamo sederci?*
+  - Must refuse: *Mi può darmi una mano?* (both places); *Posso lo aprire*; the other place in a rewrite or a word to place whose task is the place of the pronoun (u13), and in a blank; *mi piace* and the reflexives after *fare*, *lasciare*, *vedere*, where the two places mean different things.
+- Status: open
+
+### B-37 *A me piace* for *Mi piace*, and what is liked first (S)
+- Kind: answer checker
+- Seen in: u04, 28 December 2026 (18 items took one order or one pronoun and refused the other)
+- Problem: *Mi piace la pizza*, *A me piace la pizza* and *La pizza mi piace* all say I like pizza, and which of them an item took was chance.
+- Proposal: for a sentence whose verb is a form of *piacere*, *sembrare*, *parere*, *dispiacere*, *servire*, *mancare* or *interessare* with an unstressed pronoun, take *a me*, *a te*… for the pronoun, and the subject in front of the pronoun.
+  - Must accept: *A me piacciono i gatti*, *I gatti mi piacciono* for *Mi piacciono i gatti*; *A noi non piace il freddo* for *Non ci piace il freddo*.
+  - Must refuse: *A me mi piace* (common in speech, counted as a mistake at school); *Me piace*; *Io piace la pizza*; a changed verb (*A me piace i gatti*).
+- Status: open
+
 ## Checks a script could make
 
 ### B-06 A grid's answer standing in the same row (S)
@@ -125,7 +144,8 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: corrected by hand in the units on irregular verbs (9.41), past and future (9.42) and nouns (9.65: *Quattro arancie* in `re-u02-z07`, *due albergi* in `re-u02-w09`) and regular -are verbs (9.67: two of the three wrong options of `re-u03-08`)
 - Problem: where a question is chosen first and typed later, a wrong option one letter away from a right answer can be forgiven as a slip when typed.
 - Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip. The other way round needs a look too: an accepted answer one letter from a wrong option is the one the panel shows for it, and may contradict the note (*Giochi al calcio?* beside *Giochi il calcio?* in `aq-u03-w22`, taken back in 9.67). At 9.69 nine replies take one of their own wrong options when it is typed: `re-u04-03` (*veno*), `re-u04-w08` (*Stano*), `re-u05-05` (*Anderò*), `re-u07-01` (*ventiotto*), `re-u08-04` (*lentomente*), `re-u08-07` (*pocchi*), `re-u09-w04` (*Depende*), `re-u10-11` (*Dall'aeroporto*, from the airport, for *All'aeroporto*) and `re-u21-03` (*un pò*). The simplest cure is in the app: an answer that is one of the item's wrong options is never a slip, and shows that option's note.
-- Status: open
+- Done: that cure, with the option's note after a typed answer too, and a check in `tools/test-rules.js` (3t) that types every wrong option of every reply and question. The other way round is still for the eye: an accepted answer one letter from a wrong option may contradict its note.
+- Status: done in 9.70
 
 ### B-08 Screens that fit above the keyboard here and not on GitHub (S)
 - Kind: check
@@ -201,7 +221,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-13 Italian words in explanations look like the English around them (L)
 - Kind: course-wide content, interface
-- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*), and u03, 27 December 2026 (*A town takes a, a country in*; *A sport takes a after giocare*: the preposition *a* reads as the English one)
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*), and u03, 27 December 2026 (*A town takes a, a country in*; *A sport takes a after giocare*: the preposition *a* reads as the English one), and u04, 28 December 2026, by the reader of the screens (*So is right*, *non riesco a is trying and failing*)
 - Problem: the lessons set Italian in italics; explanations and notes can't. So *No answers the question*, *is siete. americani is plural* or *To a lady you call Lei, è.* take a second reading.
 - Proposal: let explanations and notes use the lessons' `*…*`, drawn in italics; then a scripted first pass that marks the words the content knows as Italian, read over unit by unit. The reports, Look up and the tests that read explanations must ignore the marks.
 - Status: open, for later. Grant (24 December 2026): not yet, but a good idea to come back to. Start with a trial on one unit
@@ -224,7 +244,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-16 A long answer panel doesn't show that it scrolls (S)
 - Kind: interface
-- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured)
+- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it)
 - Problem: the panel stops at about 500 pixels and its text scrolls inside. Where the cut falls between two lines nothing shows that there is more, and Read the rule and Flag this item may be out of sight.
 - Proposal: a soft edge above Continue while there is more below. Must keep the contrast rules in both themes.
 - Status: open
@@ -280,8 +300,29 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-26 One style for the lines round an exercise (S)
 - Kind: interface
-- Seen in: u02, 26 December 2026, and u03, 27 December 2026, by the readers of the screens
+- Seen in: u02, 26 December 2026, and u03, 27 December 2026, by the readers of the screens, and u04, 28 December 2026 (*Finalmente … a capire!: riuscire* after a sort, and *These work: … / · …* with a stray dot where a line begins)
 - Problem: small lines differ from one kind of exercise to another: some begin with a capital and some don't, some end in a full stop, and the other right answers are led in by “Also right:”, “also right:” or nothing.
 - Proposal: list every such line in `index.html`, choose one style (a capital, no full stop on a label), and change them together. The tests that read the lines have to follow.
 - To take up with it (u03): “Tick every one that works” and “These work:” under a question such as *Which of these are infinitives?*, where “Tick every right one” would fit every prompt; and *(formal)* inside the quotation marks of what someone says (55 replies): “Good evening, what would you like?” (formal), moved where the line is drawn, not in the data, which the checker reads.
 - Status: open; from 9.66 the other right answers are always led in by “Also right:”, and from 9.67 the other meanings of a word too
+
+### B-38 The speaker beside a sentence with a word missing (S)
+- Kind: interface
+- Seen in: u04, 28 December 2026, by the reader of the screens (`pl-u04-w03`, `pl-u04-w06`)
+- Problem: in Where does it go? and Add it, the speaker on the question reads the sentence without its word. Where the word is an adverb that is good Italian; where it isn't (*Non riesco trovare il telefono*, *La lezione sta finire*), the learner hears a mistake read out in a good voice.
+- Proposal: leave that speaker out where the sentence is wrong without the word (a flag on the item, or by the word: *a*, *di*, *per*, *che*, *non*), and keep the panel's, which reads the whole sentence. The interface test counts the speakers.
+- Status: open
+
+### B-39 “Complete the endings” where the whole verb is missing (S)
+- Kind: interface
+- Seen in: u04, 28 December 2026, by the reader of the screens (`en-u04-11`; about 26 of the unit's 34)
+- Problem: the exercise is called Complete the endings, but in many items a box wants a whole word (*Oggi {fa} freddo*), and only the empty box says so.
+- Proposal: call it Complete the sentence where every box is a whole word (a space or an apostrophe before the brace). The name is also in the guide, in Stats and in the tests.
+- Status: open
+
+### B-40 The panel of an irregular verb (M)
+- Kind: interface
+- Seen in: u04, 28 December 2026, by the reader of the screens (`vb-scegliere`, `vb-andare`, `s-u04-z61`)
+- Problem: after a conjugation the six forms are listed in a sentence (“scegliere is irregular in the presente, so its forms are memorised: …”) and again in the table under it. And after *Mi dispiace* the table gives *dispiaccio, dispiaci…*, from which a beginner may conclude that “I'm sorry” is *io dispiaccio*.
+- Proposal: leave the list out of the sentence where the table follows, in plainer words (“scegliere is irregular in the present: learn its forms by heart”); and for the verbs used mostly in the third person (*dispiacere*, *convenire*, *parere*, *bastare*…) show *mi dispiace, ti dispiace, le dispiace…* instead of the table.
+- Status: open
