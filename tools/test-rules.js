@@ -49,6 +49,10 @@
     3r. The endings that tell the groups of verbs apart (from 9.69): one for another is a mistake, with its reason (abitono,
        parlete, parlevo, parlarò; Prendano for Prendono, a real form, has its reason too), in every kind of exercise that
        forgives a slip, while a slip elsewhere in the verb, or in a noun or a participle, is forgiven as before.
+    3s. Words that mean exactly the same (from 9.70): questa sera for stasera, qua for qui, là for lì, per piacere for per
+       favore, in a whole sentence, never in a blank, a word's own card or a set phrase (di qua, più in là).
+    3t. One of a reply's or a question's own wrong options, typed instead of chosen (from 9.70): never forgiven as a slip,
+       and its note says why; and none of the course's is taken.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -953,6 +957,62 @@ function verbEndChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3s. words that mean the same; 3t. a wrong option that is typed */
+function twinChecks() {
+  section("3s. Words that mean exactly the same: stasera and questa sera, qui and qua (from 9.70)");
+  let from = T.total;
+  const TWINS = { typos: true, twins: true };
+  for (const [typed, right] of [["Usciamo questa sera?", "Usciamo stasera?"], ["Questa sera esco.", "Stasera esco."], ["Stasera esco.", "Questa sera esco."], ["Questa mattina piove.", "Stamattina piove."], ["Lavora questa notte.", "Lavora stanotte."],
+    ["Sono qua.", "Sono qui."], ["Sono qui.", "Sono qua."], ["Qua dentro fa caldo.", "Qui dentro fa caldo."], ["Il museo è là.", "Il museo è lì."], ["Un caffè, per piacere.", "Un caffè, per favore."], ["Per cortesia, parli piano.", "Per favore, parli piano."],
+    ["Per piacere, vieni qua questa sera.", "Per favore, vieni qui stasera."], ["Questa sera io esco.", "Stasera io esco."]]) {
+    app.reset(); const r = app.checkAnswer(typed, [right], TWINS);
+    check(`${typed} for ${right}: right`, r.ok && !r.note, show(r));
+  }
+  for (const [typed, right] of [["di qua e di qui", "di qua e di là"], ["qui e là", "qua e là"], ["Vieni di qua.", "Vieni di lì."], ["Più in lì.", "Più in là."], ["Abito là.", "Abito qui."], ["Questa sera usciamo?", "Usciamo domani?"], ["la sera", "stasera"], ["Che piacere!", "Che favore!"], ["dall'acqua", "dall'acqui"]]) {
+    app.reset(); const r = app.checkAnswer(typed, [right], { twins: true });
+    check(`${typed} for ${right}: wrong`, !r.ok, show(r));
+  }
+  { app.reset(); const r = app.checkAnswer("questa sera", ["stasera"], { typos: true }); check("a blank, or a word's own card, asks for the word itself", !r.ok, show(r)); }
+  { app.reset(); const r = app.checkAnswer("Loro questa sera mangiono qua.", ["Loro stasera mangiano qui."], TWINS); check("a mistake beside one keeps its reason", !r.ok && /^-are verbs have -ano for loro/.test(r.note || "") && r.closest === "Loro stasera mangiano qui.", show(r)); }
+  { app.reset(); const r = app.checkAnswer("Questa sera ressto a casa.", ["Stasera resto a casa."], TWINS); check("a slip beside one is forgiven, with the spelling to check", r.ok && /^Check the spelling/.test(r.note || ""), show(r)); }
+  { app.reset(); const r = app.checkAnswer("Ciao Anna, sono qua.", ["Sono qui."], { typos: true, twins: true, to: { type: "reply", who: "Anna", answer: ["Sono qui."] } }); check("behind a greeting it is right too", r.ok, show(r)); }
+  { app.reset(); const r = app.checkAnswer("this evening", ["stasera"], { english: true, twins: true }); check("only in Italian", !r.ok, show(r)); }
+  { // through answerTyped: every kind that asks for a whole sentence, and not a blank
+    const item = { id: "made-up-twin", unit: "u01", type: "sentence", it: ["Stasera resto qui."], en: ["I'm staying here tonight."], cloze: { text: "Stasera resto {qui}.", hint: "here" }, explanation: "x" }; content.items[item.id] = item;
+    for (const [kind, text, ok] of [["translate", "Questa sera resto qua.", true], ["cloze", "qua", false]]) {
+      let ex = null; app.reset(); app.setRandom(seeded(70));
+      for (let n = 0; n < 600 && !ex; n++) { const e = app.makeExercise(item, { box: 5, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === kind && e.mode === "typed") ex = e; }
+      const fb = ex ? app.answer(ex, text) : {};
+      check(`${kind}: ${text} is ${ok ? "right" : "Not quite"}`, !!ex && fb.ok === ok, show([!!ex, fb.ok, fb.note]));
+    }
+    delete content.items[item.id];
+  }
+  tally(from);
+
+  section("3t. One of the item's own wrong options, typed, is never a slip (from 9.70)");
+  from = T.total;
+  const reply = { id: "made-up-option", unit: "u01", type: "reply", who: "Anna", line: "Vieni con noi?", lineEn: "Are you coming with us?", cue: "Say yes, you're coming too.", answer: ["Sì, vengo anch'io!"], options: ["Sì, veno anch'io!", "Sì, viene anch'io!"], notes: { "Sì, veno anch'io!": "venire takes a g: vengo.", "Sì, viene anch'io!": "viene is for he or she." }, explanation: "x" };
+  const ask = { id: "made-up-option-ask", unit: "u01", type: "ask", who: "Anna", cue: "Ask Anna if she's coming.", reply: "Sì, vengo.", replyEn: "Yes, I'm coming.", answer: ["Vieni?"], options: ["Veni?", "Viene?"], notes: { "Veni?": "The stem changes: vieni.", "Viene?": "viene is for he or she." }, explanation: "x" };
+  for (const [item, typed, note] of [[reply, "Sì, veno anch'io!", "venire takes a g: vengo."], [reply, "si veno anch'io", "venire takes a g: vengo."], [reply, "Ciao Anna, sì, veno anch'io!", "venire takes a g: vengo."], [ask, "Veni?", "The stem changes: vieni."]]) {
+    content.items[item.id] = item; app.reset(); app.setRandom(seeded(71));
+    let ex = null; for (let n = 0; n < 600 && !ex; n++) { const e = app.makeExercise(item, { box: 5, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === item.type && e.mode === "typed") ex = e; }
+    const fb = ex ? app.answer(ex, typed) : {}, why = ex ? String([].concat(app.explainFor(ex, fb).why || []).join(" ")) : "";
+    check(`${typed}: Not quite, with the option's own note`, !!ex && fb.ok === false && why.includes("You typed") && why.includes(note), show([!!ex, fb.ok, why]));
+    const other = item === ask ? "Vienni?" : "Sì, venggo anch'io!", slip = ex ? app.answer(ex, other) : {};
+    check(`… and ${other}, a slip that isn't one of the options, is still forgiven`, slip.ok === true, show(slip));
+    delete content.items[item.id];
+  }
+  { // every reply and question of the course: none of its wrong options is taken, whatever the settings forgive, but for a missing or added accent alone
+    let n = 0; const bad = []; app.reset();
+    for (const it of content.list) if ((it.type === "reply" || it.type === "ask") && it.options) for (const o of it.options) {
+      n++; const r = app.checkAnswer(o, it.answer, { typos: true, pronounAny: true, question: it.type === "ask", to: it, now: it, twins: true });
+      if (r.ok && !/^Watch the accent/.test(r.note || "")) bad.push(`${it.id} ${o}`);
+    }
+    check(`none of the ${n} wrong options of the course's replies and questions is taken when typed`, n > 1500 && !bad.length, bad.slice(0, 5).join(" | "));
+  }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3p. the spelling of c and g; three other right answers */
 {
   section("3p. An h or an i missing or added after c or g is a mistake; three other right answers (from 9.66)");
@@ -1580,6 +1640,7 @@ async function browserChecks() {
   stareDrillChecks();
   progressiveChecks();
   verbEndChecks();
+  twinChecks();
   prepDrillChecks();
   practiceTypesChecks();
   wildChecks();

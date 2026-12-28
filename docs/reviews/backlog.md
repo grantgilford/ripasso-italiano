@@ -57,10 +57,11 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Kind: answer checker
 - Seen in: u01, 24 December 2026, and u02, 26 December 2026 (*qua*; and *per favore*, *per piacere*, *per cortesia*, which this review added by hand to about 15 items), and u03, 27 December 2026 (*qua* in 43 answers and *questa sera* for *stasera* in 57, all added by hand)
 - Problem: each is added by hand, sentence by sentence.
+- Done: in the app (`TWINS`), for whole sentences: *stasera* and *questa sera* (and the morning and the night), *qui* and *qua*, *lì* and *là*, *per favore*, *per piacere* and *per cortesia*. Not in a blank, on a word's own card or in a set phrase (*di qua*, *più in là*). About 175 questions of the course gained an answer they had refused.
 - Proposal: a short list of exact twins, with *per favore, per piacere, per cortesia* and *stasera, questa sera* (but not where the item is about one of them), tried when an answer is refused. Not *molto* and *tanto*, nor *o* and *oppure*: they differ often enough to stay in the items.
   - Must accept: *Sono qua.* for *Sono qui.*
   - Must refuse: *di qua e di qui* for *di qua e di là*, and *qui* where the item asks for the difference between here and there.
-- Status: open
+- Status: done in 9.70
 
 ### B-21 Other openings in a reply or a question (S)
 - Kind: answer checker
@@ -125,7 +126,8 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: corrected by hand in the units on irregular verbs (9.41), past and future (9.42) and nouns (9.65: *Quattro arancie* in `re-u02-z07`, *due albergi* in `re-u02-w09`) and regular -are verbs (9.67: two of the three wrong options of `re-u03-08`)
 - Problem: where a question is chosen first and typed later, a wrong option one letter away from a right answer can be forgiven as a slip when typed.
 - Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip. The other way round needs a look too: an accepted answer one letter from a wrong option is the one the panel shows for it, and may contradict the note (*Giochi al calcio?* beside *Giochi il calcio?* in `aq-u03-w22`, taken back in 9.67). At 9.69 nine replies take one of their own wrong options when it is typed: `re-u04-03` (*veno*), `re-u04-w08` (*Stano*), `re-u05-05` (*Anderò*), `re-u07-01` (*ventiotto*), `re-u08-04` (*lentomente*), `re-u08-07` (*pocchi*), `re-u09-w04` (*Depende*), `re-u10-11` (*Dall'aeroporto*, from the airport, for *All'aeroporto*) and `re-u21-03` (*un pò*). The simplest cure is in the app: an answer that is one of the item's wrong options is never a slip, and shows that option's note.
-- Status: open
+- Done: that cure, with the option's note after a typed answer too, and a check in `tools/test-rules.js` (3t) that types every wrong option of every reply and question. The other way round is still for the eye: an accepted answer one letter from a wrong option may contradict its note.
+- Status: done in 9.70
 
 ### B-08 Screens that fit above the keyboard here and not on GitHub (S)
 - Kind: check

@@ -25347,11 +25347,26 @@ const oneWord = (s) => String(s).replace(/(\p{L}+\s+)?(?<![\p{L}'’])(buon(?=\s
 // Plurals the dictionaries spell two ways (Treccani: "pl. -gie o -ge"): the less usual spelling is as right as the usual one (from 9.66)
 const SPELT_TOO = { valige: "valigie", ciliege: "ciliegie", grige: "grigie", provincie: "province" };
 const usualSpelling = (s) => String(s).replace(/\p{L}+/gu, w => { const u = Object.hasOwn(SPELT_TOO, w.toLowerCase()) && SPELT_TOO[w.toLowerCase()]; return u ? (w[0] === w[0].toLowerCase() ? u : u[0].toUpperCase() + u.slice(1)) : w; });
+/* Words that mean exactly the same, so that a whole sentence with one is as right as with the other (from 9.70): questa sera for
+   stasera, qua for qui, là for lì, per piacere and per cortesia for per favore. Only here, never in a blank or on a word's own card, which ask
+   for the word itself; and not qua or là in a set phrase (di qua, più in là, qua e là), where the two aren't always the same. Add a pair only
+   when no sentence tells its two words apart: not molto and tanto, nor o and oppure. */
+const TWINS = [[/(?<!\p{L})questa sera(?!\p{L})/giu, "stasera"], [/(?<!\p{L})questa mattina(?!\p{L})/giu, "stamattina"], [/(?<!\p{L})questa notte(?!\p{L})/giu, "stanotte"],
+  [/(?<!\p{L})per (?:piacere|cortesia)(?!\p{L})/giu, "per favore"], [/(?<![\p{L}'’])(?<!(?:^|[^\p{L}])(?:di|da|in) )qua(?! e (?:là|la|lì|li)(?!\p{L}))(?![\p{L}'’])/giu, "qui"],
+  [/(?<![\p{L}'’])(?<!(?:^|[^\p{L}])(?:di|da|in|e) )là(?![\p{L}'’])/giu, "lì"]];
+const oneTwin = (s) => TWINS.reduce((x, [re, to]) => x.replace(re, m => m[0] === m[0].toLowerCase() ? to : to[0].toUpperCase() + to.slice(1)), String(s));
 /* Is the answer typed right? matchAnswer compares it with the accepted answers. An Italian answer it refuses is tried again with the
    usual spelling of a plural that has two (from 9.66), and (from 9.64) with buon giorno written as one word and, where opts.to is the
    item of a reply or a question, without its opening; and (from 9.68), where opts.now is the item, as stare + gerund (inProgress).
+   Where opts.twins is set (a whole sentence), it is then compared with one word for each pair of twins (oneTwin, from 9.70).
    Gives { ok, note, shown, closest }; a note on a wrong answer says what alone made it wrong. */
 function checkAnswer(typed, accepted, opts) {
+  if (opts.twins && !opts.english) { // questa sera for stasera (from 9.70)
+    const plain = Object.assign({}, opts, { twins: false }), res = checkAnswer(typed, accepted, plain), one = oneTwin(typed), all = arr(accepted).map(oneTwin);
+    if (res.ok || one === String(typed) && all.every((a, i) => a === String(arr(accepted)[i]))) return res;
+    const r = checkAnswer(one, all, plain), own = (a) => { const i = all.indexOf(a); return i >= 0 ? arr(accepted)[i] : a; };
+    return r.ok ? r : r.note && !res.note ? Object.assign(res, { note: r.note, closest: own(r.closest) }) : res;
+  }
   const res = matchAnswer(typed, accepted, opts);
   if (res.ok || opts.english) return res;
   const usual = usualSpelling(typed);
@@ -25377,6 +25392,12 @@ function checkAnswer(typed, accepted, opts) {
     if (k) return Object.assign(res, { note: STARE_WHY.keep, closest: k });
   }
   return res;
+}
+/* The wrong option of a reply or a question that was typed (from 9.70), accents and an opening aside: its note then says why, as it
+   does when the option is chosen. null when it is none of them. */
+function typedOption(item, typed) {
+  const said = new Set([String(typed)].concat(openingsOff(String(typed), item).map(o => o.rest)).map(s => deaccent(normalize(s))));
+  const o = arr(item.options).find(x => said.has(deaccent(normalize(x)))); return o == null ? null : o;
 }
 function matchAnswer(typed, accepted, opts) {
   const norm = opts.english ? normEn : normalize;
@@ -25409,6 +25430,7 @@ function matchAnswer(typed, accepted, opts) {
     for (let k = 0; k < list.length; k++) for (const f of tForms) {
       const a = list[k], near = (words) => typoMatch(f, a, words) ? [f, a] : lenient && typoMatch(deaccent(f), deaccent(a), words) ? [deaccent(f), deaccent(a)] : null;
       const pair = near(known); if (!pair && (opts.english || !near(null))) continue; // with no pair, another real word (Prendano for Prendono): never a slip, but a verb's ending has its reason
+      if (pair && opts.to && typedOption(opts.to, typed) != null) return { ok: false, shown: canonical, closest: accepted[src[k]] }; // one of the item's own wrong options is what it asks about, never a slip (from 9.70)
       const why = opts.english ? "" : (pair && (softHard(...pair, accepted[src[k]]) || gerundEnd(...pair))) || verbEnd(f, a);
       if (pair && !why) return { ok: true, note: "Check the spelling: " + accepted[src[k]] };
       if (!why) continue;
@@ -26655,7 +26677,8 @@ function explainFor(ex, fb) {
       break;
     }
     case "reply": {
-      if (!fb.ok && ex.mode === "options" && fb.given && it.notes && it.notes[fb.given]) why.push(`${youChose(fb.given)} ${esc(it.notes[fb.given])}`);
+      const opt = !fb.ok && fb.given ? ex.mode === "options" ? fb.given : typedOption(it, fb.given) : null; // chosen, or (from 9.70) typed
+      if (opt && it.notes && it.notes[opt]) why.push(`${youChose(opt).replace("You chose", ex.mode === "options" ? "You chose" : "You typed")} ${esc(it.notes[opt])}`);
       if (it.explanation) why.push(esc(it.explanation));
       out.facts = otherAnswers(ex, fb, arr(it.answer));
       break;
@@ -26667,7 +26690,8 @@ function explainFor(ex, fb) {
     }
     // the practice types added in 9.36
     case "ask": {
-      if (!fb.ok && ex.mode === "options" && fb.given && it.notes && it.notes[fb.given]) why.push(`${youChose(fb.given)} ${esc(it.notes[fb.given])}`);
+      const opt = !fb.ok && fb.given ? ex.mode === "options" ? fb.given : typedOption(it, fb.given) : null; // chosen, or (from 9.70) typed
+      if (opt && it.notes && it.notes[opt]) why.push(`${youChose(opt).replace("You chose", ex.mode === "options" ? "You chose" : "You typed")} ${esc(it.notes[opt])}`);
       if (it.explanation) why.push(esc(it.explanation));
       out.facts = otherAnswers(ex, fb, arr(it.answer));
       break;
@@ -28738,7 +28762,7 @@ function startSession(kind, unitId) {
 function current() { return session && session.queue[session.pos]; }
 function answerTyped(text) {
   const q = current(), ex = q.ex;
-  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey) });
+  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey), twins: /^(?:translate|transform|reply|ask|place)$/.test(ex.typeKey) });
   if (!res.ok && ex.alts && ex.alts.length && !S.retry) {
     const alt = ex.alts.find(a => checkAnswer(text, a.forms, { typos: false }).ok);
     if (alt) {
