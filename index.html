@@ -25514,7 +25514,8 @@ function pronounPlaceWhy(typed, ok) {
 function checkAnswer(typed, accepted, opts) {
   if (opts.ways && !opts.english) { // Può darmi for Mi può dare, A me piace for Mi piace (from 9.71)
     const plain = Object.assign({}, opts, { ways: null }), res = checkAnswer(typed, accepted, plain); if (res.ok || typedOption(opts.ways, typed) != null) return res;
-    const more = otherWays(accepted, opts.ways), all = arr(accepted).concat(more.map(x => x.text)), r = more.length ? checkAnswer(typed, all, plain) : res;
+    const toWhom = /(?<!\p{L})a (?:me|te|lui|lei|noi|voi|loro)(?!\p{L})/iu.test(typed); // a me, a te… only to someone who typed one: a wrong answer without it is never shown A me piace as the right one
+    const more = otherWays(accepted, opts.ways).filter(x => !x.stress || toWhom), all = arr(accepted).concat(more.map(x => x.text)), r = more.length ? checkAnswer(typed, all, plain) : res;
     if (r.ok) { const s = more.filter(x => x.stress).find(x => checkAnswer(typed, [x.text], plain).ok); return s ? Object.assign(r, { note: [r.note, s.stress].filter(Boolean).join(" ") }) : r; }
     if (res.note) return res;
     return r.note ? r : Object.assign(r, { note: pronounPlaceWhy(typed, (t) => checkAnswer(t, all, plain).ok) });
