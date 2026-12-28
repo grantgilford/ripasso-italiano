@@ -57,7 +57,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Kind: answer checker
 - Seen in: u01, 24 December 2026, and u02, 26 December 2026 (*qua*; and *per favore*, *per piacere*, *per cortesia*, which this review added by hand to about 15 items), and u03, 27 December 2026 (*qua* in 43 answers and *questa sera* for *stasera* in 57, all added by hand)
 - Problem: each is added by hand, sentence by sentence.
-- Done: in the app (`TWINS`), for whole sentences: *stasera* and *questa sera* (and the morning and the night), *qui* and *qua*, *lì* and *là*, *per favore*, *per piacere* and *per cortesia*. Not in a blank, on a word's own card or in a set phrase (*di qua*, *più in là*). About 175 questions of the course gained an answer they had refused.
+- Done: in the app (`TWINS`), for whole sentences: *stasera* and *questa sera* (and the morning and the night), *qui* and *qua*, *lì* and *là*, *per favore*, *per piacere* and *per cortesia*, *mi dispiace* and *mi spiace*. Not in a blank, on a word's own card or in a set phrase (*di qua*, *più in là*). About 175 questions of the course gained an answer they had refused.
 - Proposal: a short list of exact twins, with *per favore, per piacere, per cortesia* and *stasera, questa sera* (but not where the item is about one of them), tried when an answer is refused. Not *molto* and *tanto*, nor *o* and *oppure*: they differ often enough to stay in the items.
   - Must accept: *Sono qua.* for *Sono qui.*
   - Must refuse: *di qua e di qui* for *di qua e di là*, and *qui* where the item asks for the difference between here and there.
@@ -65,7 +65,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-21 Other openings in a reply or a question (S)
 - Kind: answer checker
-- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question; both are taken from 9.70, and so is the pronoun after *sì*, *no* or *perché* in a reply)
+- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question; both are taken from 9.70, and so is the pronoun after *sì*, *no* or *perché* in a reply), and u04, 28 December 2026 (*per favore* at the other end of four requests)
 - Problem: B-01 takes greetings, words that ask for attention, names and titles. Still to be listed in each item: *per favore* before a question (*Per favore, c'è un bancomat qui vicino?*), *allora*, *pronto* on the phone, *piacere*, and another greeting where the `cue` asks for one (*Salve, come sta?* for *Buongiorno, come sta?*). A slip in the greeting itself (*Buongiono*) isn't forgiven, an accent left out of a name (*Papa* for *Papà*) passes with no note, and *scusate* to the staff of a shop or a hotel is refused, though it is often said, because the lesson keeps it for several people.
 - Proposal: *per favore* in front or at the end wherever the `cue` is a request; the rest only if reports ask for them.
 - Status: open
@@ -110,6 +110,24 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Problem: `verbEnd` knows the endings that say who and when. Three others with the same idea behind them are still forgiven as a slip: a participle's (*Ho mangiuto*, *Ho vendito* for *venduto*), an infinitive's (*Voglio mangiere*, and on a card *vendire* for *vendere*), and an ending with a letter missing rather than changed (*Parlamo* for *Parliamo*, *Parlerano* for *Parleranno*).
 - Proposal: the participle after a form of *avere* or *essere*, as `verbEnd` does; the infinitive only where the item isn't a flashcard, or ask Grant; *-amo* for *-iamo* as a mistake, and a single *n* or *m* in the future and the condizionale to be decided.
   - Must go on accepting: a slip in a noun or an adjective that looks like a participle (*il vestato* for *il vestito*).
+- Status: open
+
+### B-35 The pronoun on either side of a modal (M)
+- Kind: answer checker
+- Seen in: u04, 28 December 2026 (26 answers of this kind added by hand, in a dozen items)
+- Problem: *Mi può dare una mano?* and *Può darmi una mano?* are the same question, and so are *Non la posso aprire* and *Non posso aprirla*, but an item takes the second only if someone listed it.
+- Proposal: in a whole sentence, when an answer is refused, move one unstressed pronoun between its two places round a form of *potere*, *volere*, *dovere*, *sapere* or *cominciare a*, *riuscire a*, and compare again, as `oneTwin` does for *stasera*.
+  - Must accept: *Può darmi una mano?* for *Mi può dare una mano?*; *Devo farlo oggi* for *Lo devo fare oggi*; *Ci possiamo sedere?* for *Possiamo sederci?*
+  - Must refuse: *Mi può darmi una mano?* (both places); *Posso lo aprire*; the other place in a rewrite or a word to place whose task is the place of the pronoun (u13), and in a blank; *mi piace* and the reflexives after *fare*, *lasciare*, *vedere*, where the two places mean different things.
+- Status: open
+
+### B-36 *A me piace* for *Mi piace*, and what is liked first (S)
+- Kind: answer checker
+- Seen in: u04, 28 December 2026 (18 items took one order or one pronoun and refused the other)
+- Problem: *Mi piace la pizza*, *A me piace la pizza* and *La pizza mi piace* all say I like pizza, and which of them an item took was chance.
+- Proposal: for a sentence whose verb is a form of *piacere*, *sembrare*, *parere*, *dispiacere*, *servire*, *mancare* or *interessare* with an unstressed pronoun, take *a me*, *a te*… for the pronoun, and the subject in front of the pronoun.
+  - Must accept: *A me piacciono i gatti*, *I gatti mi piacciono* for *Mi piacciono i gatti*; *A noi non piace il freddo* for *Non ci piace il freddo*.
+  - Must refuse: *A me mi piace* (common in speech, counted as a mistake at school); *Me piace*; *Io piace la pizza*; a changed verb (*A me piace i gatti*).
 - Status: open
 
 ## Checks a script could make

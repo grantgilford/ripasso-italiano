@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.59)
+# Italian Practice App: Content Pack Guide (v3.60)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.69, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.70, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -43,6 +43,16 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.69, Ri
    - *visitare* is mostly for places; to visit a person is usually *andare a trovare*. *lavorare* is mainly for people; a machine that works *funziona* (and *non va* when it doesn't).
    - After a question word the verb comes next, and a noun subject after it (*Dove lavora Marco?*); in speech the subject often comes first as the topic (*Marco dove lavora?*), and after *perché* it can also stand before the verb (*Perché Marco non mangia?*).
    - *buono* shortens to *buon* wherever the article would be *un*: *un buon amico*, but *un buono studente*. A clock time usually takes *alle* (but *all'una*, *a mezzogiorno*).
+   - The weather usually takes *fare* (*Fa freddo*), but *È freddo* and *È caldo* are said too: accept them, and never make them the mistake. *Ho freddo* is only how a person feels.
+   - About to is *stare per* + infinitive; *essere per* (*Il treno è per partire*) is right too, only much less usual, so it can't be the mistake either.
+   - *dà* always takes an accent, *fa*, *va* and *sta* never do. *do* (I give) is normally written without one; *dò* is a second spelling, so don't make it the mistake.
+   - *cuocere* and *muovere* keep *uo* all through the present (*cuociamo*, *muoviamo*; *cociamo* is older), but not everywhere (*cotto*, *mosso*). *devo* has a rarer twin, *debbo* (and *debbono*).
+   - Before another *a* the preposition *a* often becomes *ad* (*Non riesco ad aprirla*); before the other vowels plain *a* is more usual.
+   - To sit down is *sedersi* (*mi siedo*, *ci sediamo*); *siedo* on its own usually means I'm sitting.
+   - *sapere* is for facts and skills, *conoscere* for people, places and things you're familiar with. With a few things you have learned both are right: *So la strada* or *Conosco la strada*, *l'italiano*, *il suo nome*.
+   - “Can't” has three verbs: *non so* (never learned), *non posso* (something stops me), *non riesco a* (trying and failing). *Non riesco a venire* is right beside *Non posso venire*.
+   - Countries usually take *in*, towns *a* (but *a Cuba*, *negli Stati Uniti*).
+   - *mi spiace* is a shorter *mi dispiace*, right wherever that is.
 8. **Register labels for colloquial content.** In the colloquial unit (u18) every note about a word or phrase starts with its register in brackets, and from v9.60 so does every explanation and every note on a wrong option: *(neutral)*, *(mild)* (a softened swear word, fine in any company), *(informal)*, *(slang)*, *(youth slang)*, *(vulgar)* or *(regional)*, with a place or a qualifier after a comma where it helps: *(regional, Rome)*, *(youth slang, Milan)*, *(informal, blunt)*. A note about a wrong grammatical form (*mi ne vado*, *ce l'ho fatto*) has none. The unit's first note explains the scale, and the labels settled for the words opinions differ on are in the section on that unit. Vulgar items are limited to the few a learner needs to recognise.
 
 ## Pack format
@@ -559,6 +569,19 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **An explanation that quotes the dialogue** must quote words that are in it: two named a verb that wasn't.
 - **The 26 of v9.68.** Twenty-six near-repeats gave way to new questions on the four thinnest sections (the three families of verbs, where the stress falls, the infinitive on its own, everyday verbs by theme): a learner looking up *cerchi*, a recipe, a sign, the noun beside its verb. Don't add another *Where is the stress in …ano?* (three), *Amo viaggiare / viaggiando* (four) or *… è difficile* with an infinitive.
 - **An answer one letter from a wrong option** is the one the panel shows to whoever types that option: *Giochi al calcio?* beside *Giochi il calcio?* contradicted the note.
+
+## The irregular verbs unit (u04, bulked in v9.8 and v9.41, reviewed in v9.70)
+
+*Irregular verbs, present tense* is the fourth unit, and more than half of what its review found was right answers refused: these are the verbs people answer, offer and invite with, and each has many ordinary answers. What to watch when adding to it:
+
+- **An invitation has many answers.** *Volentieri!*, *Certo!*, *Con piacere!*, *Sì, mi piacerebbe!*, *Vengo volentieri!* and *Va bene!* all accept; *Mi dispiace, non posso*, *Mi spiace, ma non posso* and *Purtroppo devo lavorare* decline. List each with and without *sì* or *no*, and with *grazie* or *mi dispiace* first and last.
+- **A favour has many forms.** For each request take the plain present (*Mi dai una mano?*), *puoi* and *potresti* with the pronoun on either side (*Mi puoi dare*, *Puoi darmi*), *aiutare* beside *dare una mano*, and *per favore* at both ends; with *Lei*, the same with *dà*, *può* and *potrebbe*.
+- **What is liked can come first** (*Il calcio piace a Marco*), and the person can be *a me*, *a te* (*A me piace la pizza*): list both.
+- **The verbs with a twin.** *fare* or *dare una festa*, *fare*, *dare* or *sostenere un esame*, *togliere* or *togliersi le scarpe*, *restare* beside *rimanere*, *prendere* beside *bere*: a blank whose hint doesn't name the verb must take each that fits.
+- **“Are you coming?” isn't “Do you want to come?”** An answer that changes what the English says stays out, however natural: *Vuoi un caffè?* for Do you feel like a coffee?
+- **Taken out as mistakes,** because they are right: *Oggi è freddo*, *Il treno è per partire*, *Dò un libro*, *Signora, vuole aspettare un momento?*. A mistake to spot has to be one in every context, not only the less usual way.
+- **The note on a wrong *lui* form.** *sta*, *va* and *dice* are he, she **and** formal *Lei*: say all three, or say whose form was needed.
+- **The 25 of v9.70.** Twenty-five near-repeats gave way to new questions on the thinnest sections (avere, sapere and conoscere, “can”, asking and offering, the pattern of the irregular forms). Don't add another *Ho paura dei cani*, *So nuotare* (five are left), *Vado dal medico*, *dobbiamo* or *Ti va di uscire?*
 
 ## Requesting a pack
 

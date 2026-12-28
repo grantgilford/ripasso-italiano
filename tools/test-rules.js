@@ -50,7 +50,7 @@
        parlete, parlevo, parlarò; Prendano for Prendono, a real form, has its reason too), in every kind of exercise that
        forgives a slip, while a slip elsewhere in the verb, or in a noun or a participle, is forgiven as before.
     3s. Words that mean exactly the same (from 9.70): questa sera for stasera, qua for qui, là for lì, per piacere for per
-       favore, in a whole sentence, never in a blank, a word's own card or a set phrase (di qua, più in là).
+       favore, mi spiace for mi dispiace, in a whole sentence, never in a blank, a word's own card or a set phrase (di qua, più in là).
        Also the pronoun the verb shows, after the word a reply opens with (Sì, noi abbiamo due figli) and after E in a question.
     3t. One of a reply's or a question's own wrong options, typed instead of chosen (from 9.70): never forgiven as a slip,
        and its note says why; and none of the course's is taken.
@@ -965,11 +965,11 @@ function twinChecks() {
   const TWINS = { typos: true, twins: true };
   for (const [typed, right] of [["Usciamo questa sera?", "Usciamo stasera?"], ["Questa sera esco.", "Stasera esco."], ["Stasera esco.", "Questa sera esco."], ["Questa mattina piove.", "Stamattina piove."], ["Lavora questa notte.", "Lavora stanotte."],
     ["Sono qua.", "Sono qui."], ["Sono qui.", "Sono qua."], ["Qua dentro fa caldo.", "Qui dentro fa caldo."], ["Il museo è là.", "Il museo è lì."], ["Un caffè, per piacere.", "Un caffè, per favore."], ["Per cortesia, parli piano.", "Per favore, parli piano."],
-    ["Per piacere, vieni qua questa sera.", "Per favore, vieni qui stasera."], ["Questa sera io esco.", "Stasera io esco."]]) {
+    ["Per piacere, vieni qua questa sera.", "Per favore, vieni qui stasera."], ["Questa sera io esco.", "Stasera io esco."], ["Mi spiace, non posso.", "Mi dispiace, non posso."], ["Ti dispiace se apro?", "Ti spiace se apro?"]]) {
     app.reset(); const r = app.checkAnswer(typed, [right], TWINS);
     check(`${typed} for ${right}: right`, r.ok && !r.note, show(r));
   }
-  for (const [typed, right] of [["di qua e di qui", "di qua e di là"], ["qui e là", "qua e là"], ["Vieni di qua.", "Vieni di lì."], ["Più in lì.", "Più in là."], ["Abito là.", "Abito qui."], ["Questa sera usciamo?", "Usciamo domani?"], ["la sera", "stasera"], ["Che piacere!", "Che favore!"], ["dall'acqua", "dall'acqui"]]) {
+  for (const [typed, right] of [["di qua e di qui", "di qua e di là"], ["qui e là", "qua e là"], ["Vieni di qua.", "Vieni di lì."], ["Più in lì.", "Più in là."], ["Abito là.", "Abito qui."], ["Questa sera usciamo?", "Usciamo domani?"], ["la sera", "stasera"], ["Che piacere!", "Che favore!"], ["Mi piace.", "Mi spiace."], ["Mi spiace.", "Mi piace."], ["dall'acqua", "dall'acqui"]]) {
     app.reset(); const r = app.checkAnswer(typed, [right], { twins: true });
     check(`${typed} for ${right}: wrong`, !r.ok, show(r));
   }
