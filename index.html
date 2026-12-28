@@ -24393,7 +24393,7 @@ function buildContent() { // returns true if it changed progress (records moved 
     // the word lists and indexes taken from the content: rebuilt in idle time, or on first use if that comes sooner
     for (const job of [wordsJob, glossJob, sectionsJob, nearJob, answersJob, SEARCH && SEARCH.job]) if (job) job.cancel();
     KNOWN_WORDS = null; wordsJob = null; GLOSS = null; glossJob = null; TU_FORMS = null; COUNT_PLAN = null; SECTIONS = null; sectionsJob = null;
-    NEAR = null; nearJob = null; ANSWERS = null; answersJob = null; CONTEXT = null; VS_INDEX = null; SEARCH = null;
+    NEAR = null; nearJob = null; ANSWERS = null; answersJob = null; CONTEXT = null; VS_INDEX = null; SEARCH = null; STARE_FORMS = null; NOUNS = null;
     warmKnownWords(); warmGloss(); warmSections(); warmNear(); warmAnswers();
   }
   COUNTS = null;
@@ -25323,7 +25323,7 @@ const SPELT_TOO = { valige: "valigie", ciliege: "ciliegie", grige: "grigie", pro
 const usualSpelling = (s) => String(s).replace(/\p{L}+/gu, w => { const u = Object.hasOwn(SPELT_TOO, w.toLowerCase()) && SPELT_TOO[w.toLowerCase()]; return u ? (w[0] === w[0].toLowerCase() ? u : u[0].toUpperCase() + u.slice(1)) : w; });
 /* Is the answer typed right? matchAnswer compares it with the accepted answers. An Italian answer it refuses is tried again with the
    usual spelling of a plural that has two (from 9.66), and (from 9.64) with buon giorno written as one word and, where opts.to is the
-   item of a reply or a question, without its opening.
+   item of a reply or a question, without its opening; and (from 9.68), where opts.now is the item, as stare + gerund (inProgress).
    Gives { ok, note, shown, closest }; a note on a wrong answer says what alone made it wrong. */
 function checkAnswer(typed, accepted, opts) {
   const res = matchAnswer(typed, accepted, opts);
@@ -25338,7 +25338,18 @@ function checkAnswer(typed, accepted, opts) {
     if (!o.why) return right(o.note ? Object.assign(r, { note: o.note + (r.note ? " " + r.note : "") }) : r);
     why = why || o.why;
   }
-  return why ? Object.assign(res, { note: why }) : res;
+  if (why) return Object.assign(res, { note: why });
+  if (opts.now && /[ae]ndo/i.test(typed)) { // stare + gerund, where the item lists the plain present (from 9.68)
+    const said = inProgress(opts.now, accepted), as = (l) => checkAnswer(typed, l.map(x => x.text), Object.assign({}, opts, { now: null }));
+    const right = said.filter(x => !x.why), r = right.length ? as(right) : null;
+    if (r && r.ok) return Object.assign(r, { note: [r.note, "stare + gerund stresses that it's going on right now; the plain present is just as right."].filter(Boolean).join(" ") });
+    for (const w of new Set(said.map(x => x.why))) { const l = said.filter(x => x.why === w), k = w ? l.find(x => as([x]).ok) : null; if (k) return Object.assign(res, { note: w, closest: k.plain }); }
+  }
+  if (opts.plainPresent && /[ae]ndo/i.test(typed)) { // a rewrite or a blank, which asks for the form itself
+    const k = arr(accepted).find(a => checkAnswer(typed, withStare(a).map(x => x.text), Object.assign({}, opts, { plainPresent: false })).ok);
+    if (k) return Object.assign(res, { note: "This exercise asks for the plain present, not stare + gerund.", closest: k });
+  }
+  return res;
 }
 function matchAnswer(typed, accepted, opts) {
   const norm = opts.english ? normEn : normalize;
@@ -26839,6 +26850,108 @@ function progressiveForms(verb) {
     const end = !tail ? "" : tail === "sene" ? CF_PERS[p] + "ne" : tail === "si" ? CF_REFL[p] : tail; // joined to the gerund: lavandomi, andandomene, facendocela, mettendoci
     return { main, alt: tail ? sto[p] + " " + g.bare + end : null };
   });
+}
+/* stare + gerund for English “-ing” about now (from 9.68, Grant's choice; backlog B-29). “I'm waiting for Marco” is Sto aspettando
+   Marco as much as Aspetto Marco, in every sentence, reply and question, while the items list the plain present. inProgress(item,
+   accepted) gives the accepted answers said with stare + gerund, as [{ text, why }]: why is "" for a right one, or else the reason
+   the answer panel gives. Right: the English has am, is, are, has been or have been + “-ing” and no word that makes it a plan
+   (tomorrow, on Monday, when…), since Italian says a plan with the plain present (Parto domani, never Sto partendo domani); and as
+   many verbs changed, from the first, as the English has “-ing”s. Never with a verb that says how things are (STARE_STATE: Resto a
+   casa), nor with venire, whose progressive only means on the way. A translation, a reply or a question takes it (opts.now in
+   checkAnswer); a rewrite keeps the tense it is given and a blank asks for a form, so they refuse it, saying so (opts.plainPresent). */
+const STARE_STATE = new Set([...STARE_SKIP, "restare", "rimanere", "abitare", "vivere", "capire", "volerci", "appartenere", "parere", "interessare", "venire"]);
+// Words in -ing that aren't something going on: nouns, adjectives, and verbs whose base ends so (the girl I sing with is Spanish)
+const ING_NOT = /^(?:[a-z]?ing|being|bring|sling|sting|swing|cling|fling|spring|string|thing|(?:any|every|no|some)thing|during|evening|morning|wedding|meeting|painting|building|ceiling|interesting|boring|amazing|missing|charming|disgusting|exciting|relaxing|tiring|surprising|willing|according|staying|living|turning)$/i;
+const ING_PLAN = /\b(?:tomorrow|tonight|today|this (?:evening|afternoon|year|month|week|weekend|summer|winter|time)|next(?! to)|later|soon|right away|holiday|when|what time|how long (?:are|is|he's|she's|they're)|getting (?:to|married)|until|unless|the one|(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|june|july|august|september|october|november|december|in (?:spring|summer|autumn|winter|may|(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|\d+) (?:minute|hour|day|week|month|year)s?)|after (?:dinner|lunch|work)|(?:at|around|about|by) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|midday|midnight|noon|\d+))\b/i;
+const IT_PLAN = /(?<!\p{L})(?:domani|dopodomani|stasera|stanotte|questa sera|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|prossim[oaie]|più tardi|(?:tra|fra) (?:un|due|tre|poco|dieci|cinque|una))(?!\p{L})/iu;
+const EN_GOING_TO = /^ to (?!(?:the|a|an|my|your|his|her|our|their|bed|work|school|town|see)\b)[a-z]/; // it's going to rain, not I'm going to the cinema
+const ING_ONLY = { coming: ["arrivare", "tornare", "ritornare", "uscire", "entrare", "salire", "scendere", "passare"], raining: ["piovere"], snowing: ["nevicare"] }; // these are said with these verbs alone: Da dove sta arrivando il treno?
+let EN_BASE = null; // the verbs of the Verbs section in English: eat, go…
+/* What this English says is going on now: n, how many verbs in “-ing”; plan, a word in it makes it a plan; only, the verbs they can be,
+   where they are all in ING_ONLY; last, the “-ing” is in the last part and not the first (He is tired; in fact, he's sleeping);
+   order, it opens with a command (Eat your pasta, it's getting cold!). */
+function ingNow(en) {
+  const s = String(en).replace(/’/g, "'").replace(/ ?\([^)]*\)/g, ""), all = [...s.matchAll(/(?:\b(?:am|is|are|isn't|aren't|been)|(?<!\blet)'(?:m|re|s))\b(?:\s+[\w']+){0,3}?\s+(\w+ing)\b/gi)]
+    .filter(x => !ING_NOT.test(x[1]) && !(/^going$/i.test(x[1]) && EN_GOING_TO.test(s.slice(x.index + x[0].length))));
+  if (!EN_BASE) EN_BASE = new Set(VERB_GYM.flatMap(v => arr(v.en)).map(e => (String(e).match(/^to ([a-z]+)/) || [])[1]).filter(Boolean));
+  const verbs = all.map(x => x[1].toLowerCase()), parts = [...s.matchAll(/[,;.!?]\s/g)].map(x => x.index);
+  return { n: all.length, only: verbs.length && verbs.every(v => ING_ONLY[v]) ? verbs.flatMap(v => ING_ONLY[v]) : null, order: EN_BASE.has(s.toLowerCase().replace(/^do /, "").split(/[^a-z]/)[0]), last: all.length === 1 && parts.length > 0 && all[0].index > parts[parts.length - 1], plan: !/\bnow\b/i.test(s) && ING_PLAN.test(s.replace(/\bsince\b.*$|\bfor \w+day\b/gi, "")) };
+}
+let STARE_FORMS = null; // a form of the present, or of its congiuntivo → [{ v (the verb), said (the form of stare), g (the gerund), cong }]
+function stareForms() {
+  if (STARE_FORMS) return STARE_FORMS;
+  STARE_FORMS = new Map();
+  const CONG = VG_TENSES.indexOf("congiuntivo_presente"), stare = vgVerbNamed("stare");
+  const add = (v, g, forms, cong) => (forms || []).forEach((f, p) => { for (const x of String(f).split("/")) {
+    const w = normalize(x).split(" ").pop().replace(/^\p{L}'/u, ""), said = stare.f[cong ? CONG : 0][p]; if (!w) continue;
+    const l = STARE_FORMS.get(w) || []; if (!l.some(o => o.g === g && o.said === said)) l.push({ v, said, g, cong }); STARE_FORMS.set(w, l); } });
+  for (const v of VERB_GYM) { const g = gerundOf(v), base = v.it.replace(PRON_END, "re"); if (g && base !== "stare") [0, CONG].forEach(t => add(base, g.bare, v.f[t], t > 0)); }
+  for (const it of content.list) if (it.type === "verb" && it.forms && it.forms.presente && !vgVerbNamed(it.it) && /[aei]re$/.test(it.it)) add(it.it, it.it.slice(0, -3) + (/are$/.test(it.it) ? "ando" : "endo"), it.forms.presente, false);
+  for (const [v, g, is, may] of [["piovere", "piovendo", "piove", "piova"], ["nevicare", "nevicando", "nevica", "nevichi"]]) { add(v, g, ["", "", is], false); add(v, g, ["", "", may], true); } // only of the weather, so not in VERB_GYM
+  return STARE_FORMS;
+}
+// The word before says that this one isn't a verb: il lavoro, a cena, la mia parte, sono stanco, saranno uscite
+const NOT_VERB_AFTER = /^(?:il|i|un|uno|una|a|ad|di|da|in|con|per|su|tra|fra|senza|dopo|(?:d|n|s|a|c)?(?:[aeo]l|ai|ei|ui|oi|agli|egli|ugli)|(?:d|n|s)?(?:a|e|u)ll[aeo]|quest[oaie]|quell?[oaie]?|quei|mi[oa]|tu[oa]|su[oa]|nostr[oaie]|vostr[oaie]|miei|tuoi|suoi|mie|tue|sue|loro|molt[oaie]|due|tre|buon[oa]?|sono|sei|è|siamo|siete|ho|hai|ha|abbiamo|avete|hanno|sarà|saranno|sia|siano)$/;
+const SMALL_PRON = /^(?:mi|ti|si|ci|vi|ne|lo|la|li|le|gli|me|te|se|ce|ve|glielo|gliela|glieli|gliele|gliene)$/;
+const WITH_CONG = /\b(?:benché|sebbene|affinché|purché|nonostante|malgrado|(?:strano|bello|brutto|possibile|probabile|impossibile|meglio|peccato|pens[oi]|cred[oi]|spero|speri|sembra|pare|immagino|temo|paura|content[oa]|felice|dispiace|darsi|voglio|vuoi|vorrei|qualcuno|nessuno|senza|prima|modo) che)\b/; // è strano che…, not so che…
+const CLAUSE = /^(?:che|se|quando|perché|siccome|poiché|e|ma|o|quindi|perciò|non|dove|cosa|chi)$/;
+const AFTER_STARE = /^(?:sempre|già|ancora|più|mai|solo|soltanto|proprio|tutti|tutte)$/; // non sto più dormendo, stai sempre lavorando
+const CALLS = /^(?:dai|va|scusa|scusi|senta|senti|guarda|guardi)$/; // with a comma after them, a way of getting attention: Scusi, …
+let NOUNS = null; // the course's nouns with lo, la, le: lo studio, la porta
+const JOINED = { l: ["lo", "la"], m: ["mi"], t: ["ti"], s: ["si"], c: ["ci"], v: ["vi"], n: ["ne"] };
+/* Every way of saying a sentence with stare + gerund, with one or more of its verbs changed: [{ text, verbs (those changed),
+   from (how far the change reaches into its verbs that aren't a state, counted from the first), end (the same, from the last), start
+   (the word it starts at) }]. The pronouns go before stare or on the end of the gerund (lo sto aspettando, sto aspettandolo), and a
+   small adverb after the verb may go between the two. */
+function withStare(text) {
+  if (!NOUNS) NOUNS = new Set(content.list.filter(x => x.type === "vocab" && x.pos === "noun" && x.art).flatMap(x => [x.art + " " + normalize(arr(x.it)[0])].concat(x.plural ? "le " + normalize(arr(x.plural)[0]) : [])));
+  const words = String(text).split(/\s+/).filter(Boolean), cut = words.map(w => w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}']*)$/u).slice(1));
+  const bare = cut.map(c => normalize(c[1])), places = [];
+  bare.forEach((w, i) => {
+    const m = w.match(/^([lmtscvn])'(.+)$/); let hits = stareForms().get(m ? m[2] : w); if (!hits) return;
+    let from = i; while (from > 0 && i - from < 2 && !cut[from - 1][2] && SMALL_PRON.test(bare[from - 1]) && !(bare[from - 1] === "se" && from === i)) from--;
+    if (!m && from === i && i > 0 && !cut[i - 1][2] && NOT_VERB_AFTER.test(bare[i - 1])) return;
+    let k = from - 1; while (k >= 0 && !cut[k][2] && !CLAUSE.test(bare[k])) k--;
+    if (from < i && /^(?:la|le|lo|gli)$/.test(bare[from]) && (NOUNS.has(bare.slice(from, i + 1).join(" ")) || bare.slice(k + 1, from).some(x => stareForms().has(x) || /^st(?:o|ai|a|iamo|ate|anno)$/.test(x)))) return; // chiudo la porta
+    if (CALLS.test(bare[i]) && cut[i][2] || /^(?:che|quale|quali|quant[oaie])$/.test(bare[i - 1] || "") && (stareForms().get(bare[i + 1]) || []).some(h => !STARE_STATE.has(h.v))) return; // a che gioco giocate?
+    if (hits.some(h => /^(?:essere|avere|venire)$/.test(h.v)) && /(?:[aiu]t|s|tt|rt|nt|st)[oaie]$/.test(bare[i + 1] || "")) return; // ho mangiato, viene restaurato
+    const cong = WITH_CONG.test(bare.slice(0, from).join(" ")); // studi is you study, or (che) he study: one or the other
+    hits = hits.filter(h => !!h.cong === (cong && hits.some(x => x.cong))); if (!hits.length) return;
+    const adv = !cut[i][2] && AFTER_STARE.test(bare[i + 1] || "") ? i + 1 : -1, ways = [], opens = from === 0 || /[.!?]/.test(cut[from - 1][2]), Lei = !opens && /^L['’]/.test(cut[from][1]); // L'aspetta, said to a lady you call Lei
+    for (const h of hits) for (const e of m ? (Lei ? ["la"] : JOINED[m[1]]) : [""]) {
+      const pr = bare.slice(from, i).concat(e || []), say = (l, to) => { const x = l.join(" "); ways.push({ from, to, v: h.v, say: cut[from][0] + (/^\p{Lu}/u.test(cut[from][1]) && (opens || l[0] === "la" || l[0] === "le") ? x[0].toUpperCase() + x.slice(1) : x) + cut[to][2] }); };
+      for (const mid of adv > 0 ? [[], [cut[adv][1]]] : [[]]) { say([...pr, h.said, ...mid, h.g], mid.length ? adv : i); if (pr.length) say([h.said, ...mid, h.g + pr.join("")], mid.length ? adv : i); }
+    }
+    if (ways.length) places.push(ways);
+  });
+  let out = [{ words, verbs: [], at: [], done: -1, start: -1 }];
+  places.slice(0, 3).forEach((ways, n) => { out = out.concat(...out.map(o => ways.filter(w => w.from > o.done).map(w => {
+    const l = o.words.map((x, j) => j === w.from ? w.say : j > w.from && j <= w.to ? null : x);
+    return { words: l, verbs: o.verbs.concat(w.v), at: o.at.concat(n), done: w.to, start: o.start < 0 ? w.from : o.start };
+  }))); });
+  const acts = places.map((ways, n) => STARE_STATE.has(ways[0].v) ? -1 : n).filter(n => n >= 0);
+  return out.filter(o => o.verbs.length).map(o => { const k = o.at.map(n => acts.indexOf(n)); return { text: o.words.filter(w => w != null).join(" "), verbs: o.verbs, from: Math.max(...k) + 1, end: acts.length - Math.min(...k), start: o.start }; });
+}
+function inProgress(item, accepted) {
+  const all = arr(accepted), cue = String(item.cue || ""), en = item.type === "sentence" ? arr(item.en) : [cue];
+  const line = ingNow(item.type === "reply" && item.lineEn || "");
+  const says = (/^Say (?:(?:yes|no),? )?(?:for|since)\b/i.test(cue) && item.lineEn ? [item.lineEn] : en).map(ingNow); // Say for a year: what the question asks
+  const itPlan = !en.some(e => /\bnow\b/i.test(e)) && IT_PLAN.test([all[0], item.reply].filter(Boolean).join(" ").replace(/(?<!\p{L})per (?:sabato|domenica|\p{L}+dì)/giu, "")); // a party for Saturday can be under way now
+  const plan = itPlan || says.some(x => x.plan && x.n) || (line.n > 0 && line.plan), now = plan ? [] : says.filter(x => x.n && !x.plan);
+  const n = Math.max(0, ...now.map(x => x.n)), only = now.length && now.every(x => x.only) ? now.flatMap(x => x.only) : null, last = now.length > 0 && now.every(x => x.last);
+  const order = item.type === "sentence" && now.some(x => x.order), out = [];
+  for (const a of all) {
+    const left = n - (a.match(/(?<!\p{L})st(?:o|ai|a|iamo|ate|anno|ia|iano)(?: \p{L}+)? \p{L}+[ae]ndo/giu) || []).length; // less those the answer has already
+    for (const x of withStare(a)) {
+      const state = x.verbs.find(v => STARE_STATE.has(v)); let why = "";
+      if (state === "venire") why = "stare + gerund with venire only means on the way right now. For coming along, the plain present.";
+      else if (state) why = `${state} says how things are, not something going on, so it takes the plain present.`;
+      else if (!n && !line.n) why = "stare + gerund is only for something going on right now. A plan, a habit or a fact takes the plain present.";
+      else if (left < 1 || (order && x.start === 0) || !(only ? x.verbs.every(v => only.includes(v)) : (last ? x.end : x.from) <= left)) continue; // refused, with nothing certain to say
+      if (!out.some(o => o.text === x.text)) out.push({ text: x.text, why, plain: a });
+    }
+  }
+  return out;
 }
 /* ---------- the passato remoto, for reading (from 9.33) ----------
    A ninth table in the reference only, never drilled: for the first PR_COUNT verbs of VERB_GYM (the order they open in) and the
@@ -28539,7 +28652,7 @@ function startSession(kind, unitId) {
 function current() { return session && session.queue[session.pos]; }
 function answerTyped(text) {
   const q = current(), ex = q.ex;
-  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null });
+  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey) });
   if (!res.ok && ex.alts && ex.alts.length && !S.retry) {
     const alt = ex.alts.find(a => checkAnswer(text, a.forms, { typos: false }).ok);
     if (alt) {
