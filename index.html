@@ -25405,11 +25405,13 @@ function matchAnswer(typed, accepted, opts) {
   }
   if (opts.typos && progress.settings.typos) {
     const known = knownWords(opts.english);
-    let ruled = null; // a slip that breaks the spelling of c or g, or a gerund's ending
+    let ruled = null; // a slip that breaks the spelling of c or g, or the ending of a gerund or a verb
     for (let k = 0; k < list.length; k++) for (const f of tForms) {
-      const a = list[k], pair = typoMatch(f, a, known) ? [f, a] : lenient && typoMatch(deaccent(f), deaccent(a), known) ? [deaccent(f), deaccent(a)] : null; if (!pair) continue;
-      const why = opts.english ? "" : softHard(...pair, accepted[src[k]]) || gerundEnd(...pair);
-      if (!why) return { ok: true, note: "Check the spelling: " + accepted[src[k]] };
+      const a = list[k], near = (words) => typoMatch(f, a, words) ? [f, a] : lenient && typoMatch(deaccent(f), deaccent(a), words) ? [deaccent(f), deaccent(a)] : null;
+      const pair = near(known); if (!pair && (opts.english || !near(null))) continue; // with no pair, another real word (Prendano for Prendono): never a slip, but a verb's ending has its reason
+      const why = opts.english ? "" : (pair && (softHard(...pair, accepted[src[k]]) || gerundEnd(...pair))) || verbEnd(f, a);
+      if (pair && !why) return { ok: true, note: "Check the spelling: " + accepted[src[k]] };
+      if (!why) continue;
       ruled = ruled || { ok: false, shown: canonical, closest: accepted[src[k]], note: why };
     }
     if (ruled) return ruled;
@@ -26915,6 +26917,40 @@ function gerundEnd(typed, target) {
   const g = m[1] + m[2] + m[3];
   return !GERUNDS.has(g) ? "" : m[2] === "a" ? `-are verbs have -ando in the gerund: ${g}.` : /facendo$/.test(g) ? `fare is irregular here: its gerund is ${g}.` : `Only -are verbs have -ando in the gerund; the others have -endo: ${g}.`;
 }
+/* The endings that tell the groups of verbs apart (-ano or -ono; -ate, -ete or -ite; -avo, -evo or -ivo; -erò or -irò) are what the units
+   on verbs teach, so one vowel for another there is a mistake and never a slip (Abitono, parlete, parlevo, parlarò; Grant's choice, from
+   9.69, backlog B-32). As softHard and gerundEnd: given a typed answer one letter away, says what is wrong with it, or "" when it is
+   another kind of slip, such as one in the verb's stem (Ablitano). It knows the verbs whose forms the course gives. */
+const THEME = { // the vowel, in each tense, but for the loro form's last one (LORO_END); -iate is the same in every group, so it isn't here
+  presente: /([aei])te$/, imperativo: /([aei])te$/, imperfetto: /([aei])v(?:o|i|a|amo|ate|ano)$/, futuro: /([aei])r(?:ò|ai|à|emo|ete|anno)$/,
+  condizionale: /([aei])r(?:ei|esti|ebbe|emmo|este|ebbero)$/, congiuntivo_imperfetto: /([aei])(?:ssi|sse|ssimo|ste|ssero)$/ };
+const LORO_END = /([aoi])no$/;
+function verbEnd(typed, target) {
+  const tw = typed.split(" "), aw = target.split(" "), bare = (w) => deaccent(w).replace(/^\p{L}+'/u, ""), k = tw.findIndex((w, i) => bare(w) !== bare(aw[i])); // not a word with only its accent wrong (Perche abitono qui?)
+  if (k < 0) return "";
+  const word = aw[k].replace(/^\p{L}+'/u, ""), t = bare(tw[k]), a = bare(aw[k]), at = [...a].findIndex((c, i) => c !== t[i]);
+  if (t.length !== a.length || t.slice(at + 1) !== a.slice(at + 1) || !/[aeio]/.test(a[at]) || !/[aeio]/.test(t[at])) return "";
+  const cut = a.match(/^(.+[aei]te)(?:[mtcv][ie]|glie|li)?(?:l[oaie]|ne)?$/), forms = cut && cut[1] !== a ? [word, cut[1]] : [word]; // alzatevi, portatemelo
+  const before = aw[k - 1] || "", noun = (w) => ["il ", "lo ", "la "].some(x => courseNouns().has(x + w) || cardNouns().has(x + w)); // a noun or a participle spelt like a verb's form isn't one:
+  if (noun(a) && (aw.length === 1 || NOT_VERB_AFTER.test(before) || /^l[ao]$/.test(before))) return ""; // la saliva, il trattino
+  if (cut && (NOT_VERB_AFTER.test(before) || (before === "le" && noun(a.slice(0, -1) + "a")))) return ""; // sono invitate, le partite
+  const reason = (v, tense, p, form) => { // the reason, where the vowel changed is the one this form's ending turns on, or ""
+    const w = normalize(form).split(" ").pop(); if (!forms.includes(w)) return "";
+    const inf = v.replace(PRON_END, "re"), reg = arr((REG_END[inf.slice(-3)] || {})[tense])[p] || "", mood = `in the ${TENSE_LABEL[tense]}`;
+    const says = (own, where) => own ? `${own} ${where}: ${w}.` : `${v} is irregular here: ${w}.`, group = reg && w.endsWith(reg) ? `-${inf.slice(-3)} verbs have -${reg}` : "";
+    const last = p === 5 && tense !== "imperativo" && w.match(LORO_END), theme = (p === 4 || !/^(?:presente|imperativo)$/.test(tense)) && THEME[tense] && w.match(THEME[tense]);
+    if (last && last.index === at && t[at] !== "e") return tense === "imperfetto" ? says("The loro form ends in -ano", mood) : says(group, tense === "presente" ? "for loro" : "for loro " + mood);
+    return theme && theme.index === at && t[at] !== "o" ? says(group, tense === "presente" || tense === "imperativo" ? "for voi" : mood) : "";
+  };
+  const find = (v, tense, list) => { // most forms are nothing like it, so they are passed over at once
+    if (!THEME[tense] && tense !== "congiuntivo_presente") return "";
+    for (let p = 0; p < arr(list).length; p++) for (const f of String(list[p] || "").split("/")) { const why = forms.some(x => f.includes(x.slice(0, -1))) && reason(v, tense, p, f); if (why) return why; }
+    return "";
+  };
+  for (const v of VERB_GYM) for (let i = 0; i < v.f.length; i++) { const why = find(v.it, VG_TENSES[i], v.f[i]); if (why) return why; }
+  for (const it of content.list) if (it.type === "verb" && it.forms) for (const x in it.forms) { const why = find(it.it, x, it.forms[x]); if (why) return why; }
+  return "";
+}
 let STARE_FORMS = null; // a form of the present, or of its congiuntivo → [{ v (the verb), said (the form of stare), g (the gerund), cong }]
 function stareForms() {
   if (STARE_FORMS) return STARE_FORMS;
@@ -26936,14 +26972,14 @@ const CLAUSE = /^(?:che|se|quando|perché|siccome|poiché|e|ma|o|quindi|perciò|
 const AFTER_STARE = /^(?:sempre|già|ancora|più|mai|solo|soltanto|proprio|tutti|tutte)$/; // non sto più dormendo, stai sempre lavorando
 const CALLS = /^(?:dai|va|scusa|scusi|senta|senti|guarda|guardi)$/; // with a comma after them, a way of getting attention: Scusi, …
 let NOUNS = null, CARDS = null; // the course's nouns with lo, la, le: lo specchio, la porta; and the flashcards', which have no article of their own: lo studio
+const courseNouns = () => NOUNS || (NOUNS = new Set(content.list.filter(x => x.type === "vocab" && x.pos === "noun" && x.art).flatMap(x => [x.art + " " + normalize(arr(x.it)[0])].concat(x.plural ? "le " + normalize(arr(x.plural)[0]) : []))));
+const cardNouns = () => CARDS || (CARDS = new Set(content.list.filter(x => x.type === "vocab" && /^n[mf]\b/.test(x.pos || "")).map(x => (x.pos.startsWith("nf") ? "la " : "lo ") + normalize(arr(x.it)[0]))));
 const JOINED = { l: ["lo", "la"], m: ["mi"], t: ["ti"], s: ["si"], c: ["ci"], v: ["vi"], n: ["ne"] };
 /* Every way of saying a sentence with stare + gerund, with one or more of its verbs changed: [{ text, verbs (those changed),
    from (how far the change reaches into its verbs that aren't a state, counted from the first), end (the same, from the last), start
    (the word it starts at) }]. The pronouns go before stare or on the end of the gerund (lo sto aspettando, sto aspettandolo), and a
    small adverb after the verb may go between the two. */
 function withStare(text) {
-  if (!NOUNS) NOUNS = new Set(content.list.filter(x => x.type === "vocab" && x.pos === "noun" && x.art).flatMap(x => [x.art + " " + normalize(arr(x.it)[0])].concat(x.plural ? "le " + normalize(arr(x.plural)[0]) : [])));
-  if (!CARDS) CARDS = new Set(content.list.filter(x => x.type === "vocab" && /^n[mf]\b/.test(x.pos || "")).map(x => (x.pos.startsWith("nf") ? "la " : "lo ") + normalize(arr(x.it)[0])));
   const words = String(text).split(/\s+/).filter(Boolean), cut = words.map(w => w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}']*)$/u).slice(1));
   const bare = cut.map(c => normalize(c[1])), places = [];
   bare.forEach((w, i) => {
@@ -26951,7 +26987,7 @@ function withStare(text) {
     let from = i; while (from > 0 && i - from < 2 && !cut[from - 1][2] && SMALL_PRON.test(bare[from - 1]) && !(bare[from - 1] === "se" && from === i)) from--;
     if (!m && from === i && i > 0 && !cut[i - 1][2] && NOT_VERB_AFTER.test(bare[i - 1])) return;
     let k = from - 1; while (k >= 0 && !cut[k][2] && !CLAUSE.test(bare[k])) k--;
-    if (from < i && /^(?:la|le|lo|gli)$/.test(bare[from]) && (NOUNS.has(bare.slice(from, i + 1).join(" ")) || (k + 1 < from && CARDS.has(bare.slice(from, i + 1).join(" "))) || bare.slice(k + 1, from).some(x => stareForms().has(x) || /^st(?:o|ai|a|iamo|ate|anno)$/.test(x)))) return; // chiudo la porta, come procede lo studio? (but Lo studio da un anno)
+    if (from < i && /^(?:la|le|lo|gli)$/.test(bare[from]) && (courseNouns().has(bare.slice(from, i + 1).join(" ")) || (k + 1 < from && cardNouns().has(bare.slice(from, i + 1).join(" "))) || bare.slice(k + 1, from).some(x => stareForms().has(x) || /^st(?:o|ai|a|iamo|ate|anno)$/.test(x)))) return; // chiudo la porta, come procede lo studio? (but Lo studio da un anno)
     if (CALLS.test(bare[i]) && cut[i][2] || /^(?:che|quale|quali|quant[oaie])$/.test(bare[i - 1] || "") && (stareForms().get(bare[i + 1]) || []).some(h => !STARE_STATE.has(h.v))) return; // a che gioco giocate?
     if (hits.some(h => /^(?:essere|avere|venire)$/.test(h.v)) && /(?:[aiu]t|s|tt|rt|nt|st)[oaie]$/.test(bare[i + 1] || "")) return; // ho mangiato, viene restaurato
     const cong = WITH_CONG.test(bare.slice(0, from).join(" ")); // studi is you study, or (che) he study: one or the other
@@ -29843,7 +29879,7 @@ function renderSettings() {
   return screenHead("Settings", { back: "you", backLabel: "You" })
     + group("Answers", [
       row("accents", "Accents", [["lenient", "Lenient"], ["strict", "Strict"]], "Lenient accepts perche for perché and points out the accent; strict counts a missing or wrong accent as a mistake."),
-      row("typos", "Typo tolerance", [[true, "On"], [false, "Off"]], "On: one wrong letter is forgiven in a word of five or more letters, as long as the ending is right. A missing or extra h or i after c or g (medichi for medici) is always a mistake. It applies to typed recall, translations and flashcards; drills of endings and forms always want the exact spelling."),
+      row("typos", "Typo tolerance", [[true, "On"], [false, "Off"]], "On: one wrong letter is forgiven in a word of five or more letters, as long as the ending is right. A missing or extra h or i after c or g (medichi for medici) and the wrong ending on a verb (abitono for abitano) are always mistakes. It applies to typed recall, translations and flashcards; drills of endings and forms always want the exact spelling."),
       row("explain", "Explanations", [["wrong", "After mistakes"], ["always", "After every answer"]], "A new item's first exercise always shows its explanation.")])
     + group("Daily practice", [
       row("goal", "Daily goal (XP)", [[15, "15"], [30, "30"], [50, "50"], [80, "80"]]),
@@ -30835,8 +30871,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.68";
-const CHANGES = "For “I'm waiting for Marco”, Sto aspettando Marco is now as right as Aspetto Marco, in every unit, and the app says why where that form doesn't fit. The unit on verbs like parlare has 26 new questions in place of 26 that repeated others, with the progress on those kept."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.69";
+const CHANGES = "The wrong ending on a verb is now a mistake in every unit, no longer a spelling slip: Abitono for Abitano, or Prendate for Prendete. The app says which ending the verb needs, and still forgives a slip elsewhere in the word."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());
