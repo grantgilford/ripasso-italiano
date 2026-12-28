@@ -60,7 +60,7 @@ const FAULTS = [
     find: `finishAnswer(res.ok, res.note, text, res.closest);`, put: `finishAnswer(true, res.note, text, res.closest);`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "a one-letter slip is never forgiven" },
   { id: "medichi-forgiven", what: "an h or an i missing or added after c or g is forgiven as a slip: medichi for medici (9.66)",
-    find: `if (!why) return { ok: true, note: "Check the spelling: "`, put: `if (true) return { ok: true, note: "Check the spelling: "`,
+    find: `softHard(...pair, accepted[src[k]]) || `, put: ``,
     suite: "test-rules.js", args: ["--no-browser"], expect: "medichi" },
   { id: "valige-refused", what: "a plural dictionaries spell two ways is right in the usual spelling only: valige refused (9.66)",
     find: `const SPELT_TOO = { valige: "valigie", ciliege:`, put: `const SPELT_TOO = { ciliege:`,

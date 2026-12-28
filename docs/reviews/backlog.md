@@ -148,6 +148,13 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: a line of its own for these (“A word is missing: tap the word it goes before”), when the fix ends in the wrong word itself; the tapping stays as it is. First count them in the course: `fix` = something + `wrong`.
 - Status: open
 
+### B-35 A fault whose text has gone is noticed too late (S)
+- Kind: check
+- Seen in: 28 December 2026: 9.69 rewrote the line that the fault `medichi-forgiven` changes, and only the hour-long run on GitHub noticed, after the merge
+- Problem: `tools/test-the-tests.js` replaces exact text in `index.html`. When that text changes, the fault tests nothing until it is written again.
+- Proposal: a check in the quick tests (`npm run test:quick`) that the text of every fault is in its file exactly once. It takes under a second, as it runs no suite.
+- Status: open
+
 ## Course-wide content
 
 ### B-23 Near-repeats in Unit 2 (M)
