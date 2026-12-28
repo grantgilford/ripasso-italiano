@@ -13,7 +13,7 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.72, Ri
 7. **One wording per rule.** A rule that comes up in several units is worded the same way everywhere, so the units never seem to disagree. Settled so far:
    - *se* never takes the present subjunctive in an if-clause, that is, a condition (*se piove*, not *se piova*); meaning whether, it can (*Non so se venga*).
    - *per* gives a whole period, finished or planned (*Ho vissuto qui per due anni*, *Resto per una settimana*); *da* + the present is for something still going on (*Vivo qui da due anni*).
-   - *essere* in compound tenses: verbs of going somewhere, staying, change of state, and happening or seeming (*succedere*, *sembrare*, *piacere*), *essere* itself and every reflexive verb. Activities such as *camminare*, *viaggiare*, *nuotare* take *avere*, however much moving they involve.
+   - *essere* in compound tenses: verbs of going somewhere, staying, change of state, and happening or seeming (*succedere*, *sembrare*, *piacere*), *essere* itself and every reflexive verb. Activities such as *camminare*, *viaggiare*, *nuotare* take *avere*, however much moving they involve. *Nearly* everything else takes *avere*: *riuscire* and *durare* take *essere*.
    - *lo* and *la* usually become *l'* before a vowel, and always before *ho, hai, ha, hanno*.
    - *dove* and *come* usually drop their *e* before *è* (*dov'è*, *com'è*); *dove è* and *come è* are right too, so accept them. *qual è* never has an apostrophe, and *chi è* never shortens.
    - A family member in the singular usually drops the article before a possessive (*mio padre*); plurals keep it (*i miei genitori*), *loro* always does (*il loro padre*), and *mamma* and *papà* often do.
@@ -53,6 +53,12 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.72, Ri
    - “Can't” has three verbs: *non so* (never learned), *non posso* (something stops me), *non riesco a* (trying and failing). *Non riesco a venire* is right beside *Non posso venire*.
    - Countries usually take *in*, towns *a* (but *a Cuba*, *negli Stati Uniti*).
    - *mi spiace* is a shorter *mi dispiace*, right wherever that is.
+   - *-isc-* appears in every form of the present, and of the subjunctive and commands built on it, except *noi* and *voi*; never in the *imperfetto*, the *futuro*, the *condizionale* or the participle. Call it “-isc-”, never “the infix”.
+   - *le tre* is plural (*sono le tre*, *saranno le tre*); *l'una*, *mezzogiorno* and *mezzanotte* are singular, so don't say that times are plural.
+   - *conoscevo* is “I knew”, *ho conosciuto* “I met”; *sapevo* “I knew”, *ho saputo* “I found out”; *dovevo* “I had to, or was supposed to” (it doesn't say whether I did), *ho dovuto* “I had to”, and did.
+   - A number of times in all takes the *passato prossimo* (*tre volte*, *due volte l'anno scorso*); a number of times a week or a year is usually a habit, so the *imperfetto* (*tre volte alla settimana*). A closed period takes the *passato prossimo* (*per due ore*, *tutto il giorno*).
+   - “Yet” is *ancora* with *non* (*Non ho ancora finito*, *Non hai ancora mangiato?*) and *già* in a question without it (*Hai già mangiato?*).
+   - After *quando*, *appena* and *se* about the future, Italian likes the *futuro* in both halves (*Quando arriverai, ti chiamerò*); the present is right too in speech, so accept it and never make it the mistake.
 8. **Register labels for colloquial content.** In the colloquial unit (u18) every note about a word or phrase starts with its register in brackets, and from v9.60 so does every explanation and every note on a wrong option: *(neutral)*, *(mild)* (a softened swear word, fine in any company), *(informal)*, *(slang)*, *(youth slang)*, *(vulgar)* or *(regional)*, with a place or a qualifier after a comma where it helps: *(regional, Rome)*, *(youth slang, Milan)*, *(informal, blunt)*. A note about a wrong grammatical form (*mi ne vado*, *ce l'ho fatto*) has none. The unit's first note explains the scale, and the labels settled for the words opinions differ on are in the section on that unit. Vulgar items are limited to the few a learner needs to recognise.
 
 ## Pack format
@@ -586,6 +592,19 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **-re becomes -te.** Say so of *voi* (*fare* → *fate*), not that it “looks like the infinitive”: beside *state* and *stare* a beginner sees two different words.
 - **The note on a wrong *lui* form.** *sta*, *va* and *dice* are he, she **and** formal *Lei*: say all three, or say whose form was needed.
 - **The 25 of v9.70.** Twenty-five near-repeats gave way to new questions on the thinnest sections (avere, sapere and conoscere, “can”, asking and offering, the pattern of the irregular forms). Don't add another *Ho paura dei cani*, *So nuotare* (five are left), *Vado dal medico*, *dobbiamo* or *Ti va di uscire?*
+
+## The verb tenses unit (u05, bulked in v9.8 and v9.42, reviewed in v9.72)
+
+*Verb tenses: present, past, future and conditional* is the fifth unit and the biggest: a tense or two a section, and sentences with a time word, which is where most of its refused answers were. What to watch when adding to it:
+
+- **The model answer has no subject pronoun** (*Finisco alle sei*), and the hint of its blank names the person (*finire, io*). It keeps the pronoun only for a contrast, or where two words would be left, too few for the tiles.
+- **A time word goes first or last:** list *Ieri ho perso le chiavi* and *Ho perso le chiavi ieri*, and with a noun subject the subject after the verb too (*Ieri sono partiti i ragazzi*). For childhood list *da bambino*, *da piccolo* and *quando ero bambino* or *piccolo*, at both ends and for both genders.
+- **The other gender:** *sono arrivata*, *siamo andate*, *siete partite*, unless a name or a mark in the English says.
+- **The present for a plan** (*Domani parto*) and the *futuro* are both right for “I'm leaving tomorrow” and “I'll leave tomorrow”: take both in the sentence, and let the hint of the blank say which tense it practises. In a mistake to spot, list the present as a second right form and say so in the explanation.
+- **“Was -ing” is the *imperfetto* or *stavo* + gerund** (*Mentre stavo cucinando*). The app adds *stare* + gerund by itself only for now, so list it here.
+- **The twins:** *restare* and *rimanere*, *cominciare* and *iniziare*, *finire* and *terminare*, *tornare* and *rientrare*, *partire* and *andare via*, *passare* and *trascorrere*, *telefonare a* and *chiamare*.
+- **A mistake to spot or a wrong option has to be wrong in every reading.** Not *Ieri era caldo*, *Ha piovuto* beside *È piovuto*, *Ho vissuto* beside *Sono vissuto*, *Volevo un caffè*, *Se vince…*, nor the *passato prossimo* where the *trapassato* is only the more careful form.
+- **When a task is reworded, read its answers again:** “with the *futuro* instead of *forse*” rules out every answer that keeps *forse*.
 
 ## Requesting a pack
 

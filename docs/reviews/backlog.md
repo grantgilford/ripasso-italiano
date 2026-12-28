@@ -65,7 +65,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-21 Other openings in a reply or a question (S)
 - Kind: answer checker
-- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question; both are taken from 9.70, and so is the pronoun after *sì*, *no* or *perché* in a reply), and u04, 28 December 2026 (*per favore* at the other end of four requests)
+- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question; both are taken from 9.70, and so is the pronoun after *sì*, *no* or *perché* in a reply), and u04, 28 December 2026 (*per favore* at the other end of four requests), and u05, 28 December 2026 (`aq-u05-w27` and every other request)
 - Problem: B-01 takes greetings, words that ask for attention, names and titles. Still to be listed in each item: *per favore* before a question (*Per favore, c'è un bancomat qui vicino?*), *allora*, *pronto* on the phone, *piacere*, and another greeting where the `cue` asks for one (*Salve, come sta?* for *Buongiorno, come sta?*). A slip in the greeting itself (*Buongiono*) isn't forgiven, an accent left out of a name (*Papa* for *Papà*) passes with no note, and *scusate* to the staff of a shop or a hotel is refused, though it is often said, because the lesson keeps it for several people.
 - Proposal: *per favore* in front or at the end wherever the `cue` is a request; the rest only if reports ask for them.
 - Status: open
@@ -99,17 +99,19 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-33 *stavo* + gerund for “was -ing” (S)
 - Kind: answer checker
-- Seen in: u03, 28 December 2026
+- Seen in: u03, 28 December 2026, and u05, 28 December 2026
 - Problem: *Stavo dormendo* is as right as *Dormivo* for “I was sleeping”, and is taken only where an item lists it (the units on the past do so in places).
 - Proposal: `inProgress` for the *imperfetto*, where the English has was or were + “-ing”; not with a length of time (*Ho dormito per due ore*).
+- Measured in u05: only 24 questions of the course have “was” or “were” + “-ing” in their English, and 13 of them lacked *stavo* + gerund; the seven where it is right now list it, so a rule would gain little.
 - Status: open
 
 ### B-34 The endings a slip still forgives in a verb (S)
 - Kind: answer checker
-- Seen in: u03, 28 December 2026, while doing B-32
+- Seen in: u03, 28 December 2026, while doing B-32, and u05, 28 December 2026
 - Problem: `verbEnd` knows the endings that say who and when. Three others with the same idea behind them are still forgiven as a slip: a participle's (*Ho mangiuto*, *Ho vendito* for *venduto*), an infinitive's (*Voglio mangiere*, and on a card *vendire* for *vendere*), and an ending with a letter missing rather than changed (*Parlamo* for *Parliamo*, *Parlerano* for *Parleranno*).
 - Proposal: the participle after a form of *avere* or *essere*, as `verbEnd` does; the infinitive only where the item isn't a flashcard, or ask Grant; *-amo* for *-iamo* as a mistake, and a single *n* or *m* in the future and the condizionale to be decided.
   - Must go on accepting: a slip in a noun or an adjective that looks like a participle (*il vestato* for *il vestito*).
+- From u05: a future or condizionale built on the whole infinitive is forgiven too, where a sentence is translated: *saperò* (*saprò*), *poterò*, *vederemo*, *averai*, *caderai*, *andaremo*, *venranno*. It is the very mistake the lesson on irregular future stems is about. Must be refused, with the reason (“the future stem of sapere is sapr-”); must go on accepting a slip elsewhere in the word (*sparò* aside, which is another word) and the regular futures (*troverò*, *metterò*). `VERB_GYM` has every verb's right forms, so the wrong ones can be built. Asked of Grant as question 1 of the review of Unit 5.
 - Status: open
 
 ### B-36 The pronoun on either side of a modal (M)
@@ -136,6 +138,33 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Problem: two cases still have to be listed. In a compound tense the auxiliary can change with the place (*Ho dovuto alzarmi* and *Mi sono dovuto alzare*) and the participle agrees with a pronoun in front (*Non ho potuto aprirla*, *Non l'ho potuta aprire*). And *si* is only moved off the infinitive by hand: *Vuole sedersi?* and *Si vuole sedere?* are the same question to someone called *Lei*, but *Si può entrare?* is “can one”, and has no other place.
 - Proposal: for the first, build the other form from the verb's `aux` and `pp` in `VERB_GYM`; for the second, move *si* only where the item's English says *you*, *he* or *she* and the infinitive is of a verb the course has as reflexive. Look at the pronouns and compound tenses units (u13, u20) first: most of their items list both already.
 - Status: open
+
+### B-44 A subject pronoun in the middle of a sentence (S)
+- Kind: answer checker
+- Seen in: u05, 28 December 2026 (points 1.18, 2.26, 3.34, 7.45 and 8.41 of its review)
+- Problem: *Io ho mangiato una pizza ieri* is taken, *Ieri io ho mangiato una pizza* isn't, nor *Mentre io leggevo…*, *Quando io avevo dieci anni…*, *A che ora parte Lei domani?* A unit on the past is full of sentences that open with a time word or have two halves.
+- Proposal: in a translation, a reply and a question, a pronoun just before a verb that already shows the same person can be left out of the comparison, wherever it stands, and just after the verb in a question.
+  - Must accept: *Ieri io ho mangiato una pizza*; *Mentre io cucinavo, lui leggeva*; *A che ora parte Lei domani?*
+  - Must refuse: a pronoun of another person (*Ieri lui ho mangiato*); *lei* or *lui* where the listed answer leaves it out and the English says the other (*Mentre lei leggeva* for “while he was reading”); a pronoun in a blank or a rewrite, which ask for exactly what they name; an object (*Ho visto lui*).
+- Status: open. Asked of Grant as part of question 2 of the review of Unit 5
+
+### B-45 Figures for hours, ages and prices (M)
+- Kind: answer checker
+- Seen in: u05, 28 December 2026 (seven sentences), and u07 when it was bulked
+- Problem: *Finisco alle 6*, *La cena è costata 100 euro*, *Il nonno è morto 2 anni fa* are how such things are usually written, and are refused where the item has the word.
+- Proposal: outside the numbers and time units, read a number in figures as its word before comparing, with a note (“In words: sei”).
+  - Must accept: *alle 6* for *alle sei*; *100 euro*; *trent'anni* as *30 anni*.
+  - Must refuse: figures in the numbers unit (u07), the time unit (u15) and any item that asks for a number in words; *1* for *un* or *una* (*Ho 1 gatto*).
+- Status: open
+
+### B-46 *da bambino*, *da piccolo*, *quando ero bambino* (S)
+- Kind: answer checker
+- Seen in: u05, 28 December 2026 (about ten items; also `s-u10-x11`, `s-u20-15` and `s-u22-06`)
+- Problem: the four phrases (with *quando ero piccolo*) say the same, agree with the same person and can open or close a sentence, so one sentence has sixteen right versions, and each item lists a different part of them.
+- Proposal: as `TWINS`, one phrase for another of the same gender and number in a whole sentence; and the phrase, or another time phrase the English has at the edge of the sentence (*ieri*, *domani*, *ogni estate*), taken at either end.
+  - Must accept: *Andavo al mare tutte le estati da piccola* for *Da piccolo andavo al mare tutte le estati*, where the English is “I”.
+  - Must refuse: the phrase in another number (*da bambini* for “as a child, I”); *quando ero giovane*, which is later in life; a time phrase moved into the other half of a sentence with two verbs.
+- Status: open. Asked of Grant as part of question 2 of the review of Unit 5
 
 ## Checks a script could make
 
@@ -180,6 +209,13 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: 28 December 2026: 9.69 rewrote the line that the fault `medichi-forgiven` changes, and only the hour-long run on GitHub noticed, after the merge
 - Problem: `tools/test-the-tests.js` replaces exact text in `index.html`. When that text changes, the fault tests nothing until it is written again.
 - Proposal: a check in the quick tests (`npm run test:quick`) that the text of every fault is in its file exactly once. It takes under a second, as it runs no suite.
+- Status: open
+
+### B-48 English named in a note without quotation marks (M)
+- Kind: check, course-wide content
+- Seen in: u05, 28 December 2026 (143 notes in 83 items, put right by hand in 9.72); the same was done by hand in u01 to u04
+- Problem: *sapevo means I knew* and *would like is the condizionale* read as broken English. B-11 stopped straight quotation marks; nothing notices when there are none. A rough search (a note with “means”, “is” or “would be” followed by *I, you, he, she, we* or *they* and a word, outside quotation marks and brackets) finds about 330 items: most in u20 (67), u18 (36), u13 (31), u14 (28), u01 (27), u12 (23) and u03 (20).
+- Proposal: put each unit's right in its own review, with the search as a “worth a look” of the content check; once a unit is clean, make it a problem there. Each has to be read: a script alone broke several sentences in u04.
 - Status: open
 
 ## Course-wide content
@@ -244,14 +280,14 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-15 The answer panel's way to the rule, by what was asked (M)
 - Kind: interface
-- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (`v-u02-x-dialogo`: a note about the plural after a question on the article)
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (`v-u02-x-dialogo`: a note about the plural after a question on the article), and u05, 28 December 2026 (a verb asked in the present shows “Participle letto”, or “takes essere”, from its note)
 - Problem: a word has one lesson section, whatever the exercise asks. Miss *un'infermiera* and Read the rule opens What *essere* is used for (jobs without an article); miss *gli amici* and it opens Adjectives agree. In the same way a word's note is shown after every exercise: the plural of *amico* after its meaning.
 - Proposal: for the article and plural exercises, open the section on articles or plurals in Unit 2; for the note, a mark for notes that are only about the plural.
 - Status: open. In 9.65 a wrong article is explained by its own rule on the panel (“You chose lo: …”), which was the worst of it; the section and the note are still the word's, whatever was asked
 
 ### B-16 A long answer panel doesn't show that it scrolls (S)
 - Kind: interface
-- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it)
+- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it), and u05, 28 December 2026 (10 of 45 pictures: a verb's table seems to end at *noi*, a note stops in the middle of a sentence)
 - Problem: the panel stops at about 500 pixels and its text scrolls inside. Where the cut falls between two lines nothing shows that there is more, and Read the rule and Flag this item may be out of sight.
 - Proposal: a soft edge above Continue while there is more below. Must keep the contrast rules in both themes.
 - Status: open
@@ -293,7 +329,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-30 The answer panel says the same thing twice (S)
 - Kind: interface
-- Seen in: u03, 27 December 2026, by the reader of the screens
+- Seen in: u03, 27 December 2026, by the reader of the screens, and u05, 28 December 2026 (`pl-u05-w09`, `mu-u05-w23`: a note and the explanation in nearly the same words)
 - Problem: after a sentence with no mistake, the answer line says “No mistake: … is right as it stands.” and the explanation opens with the same words (149 items begin “No mistake:”, 26 “Right as it stands:”). After Make it plural, “la musica → le musiche” repeats the answer above it, while the hard part, the *h*, is explained only when the slip was about the *h*. In Spot the mistake a second right answer is a fragment (“Also right: Il nuoto”) under a whole sentence.
 - Proposal: leave out a leading “No mistake:” or “Right as it stands:” where the panel is drawn; for a noun in *-ca* or *-ga* say why the *h* is there in place of the arrow line; build each other fix into its sentence, as the answer line does.
 - Status: open
@@ -339,4 +375,19 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u04, 28 December 2026 (the first half of B-40)
 - Problem: “scegliere is irregular in the presente, so its forms are memorised: scelgo, scegli…” stands above a table with the same six forms.
 - Proposal: a shorter sentence where the table follows (“scegliere is irregular in the present: learn its forms by heart”). The same sentence (`verbWhy`) is used by the Verb sprint and after a fill-in-the-blank, and the sprint shows no table, so there the list has to stay. `tools/test-rules.js` holds its words.
+- Status: open
+
+### B-47 The panel after a conjugation, and a table without a name (S)
+- Kind: interface
+- Seen in: u05, 28 December 2026, by the reader of the screens (`vb-u05-x-rispondere`, `s-u05-z64`)
+- Problem: after a wrong form the answer underlines *lui/lei* as well as the verb, as if the learner had left the pronoun out. The heading *rispondere · lui/lei · futuro* breaks after a dot, and says *futuro* where the panel says *futuro semplice*. And after a sentence with *era uscita* the table *ero, eri, era…* stands with no name, under a sentence about *uscire*.
+- Proposal: compare only the verb form; keep each dot with the word after it; one name for the tense; and a heading on the table (*essere · imperfetto*). The Verbs test and `tools/test-rules.js` read some of these lines.
+- Status: open
+
+### B-49 Sort the words doesn't say what to do (S)
+- Kind: interface
+- Seen in: u05, 28 December 2026, by the reader of the screens (`so-u05-06`, `so-u05-w09`)
+- Problem: the other tapping exercises have a line that says what to do; Sort has only its question (“Which past?”), and its choices, grey on grey, look switched off.
+- Proposal: a hint (“tap the right one for each”), and the unanswered choices drawn as buttons.
+- To take up with it: after Match the pairs is finished, nothing shows which pair was missed; and a grammar question's panel has no loudspeaker for an Italian answer, as every other kind has.
 - Status: open
