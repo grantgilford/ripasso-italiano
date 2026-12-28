@@ -135,6 +135,7 @@ async function inBrowser(name, origin) {
     await page.addInitScript(() => { // the theme the page has before the app's script runs: looked at as the body first appears
       new MutationObserver((_, obs) => { if (document.body) { window.__themeAtBody = document.documentElement.getAttribute("data-theme"); obs.disconnect(); } }).observe(document, { childList: true, subtree: true });
     });
+    await page.evaluate(() => Store.flush()); // the choice is saved a few milliseconds after the tap: without this, the reload sometimes came first (from 9.72)
     await page.reload(); await page.waitForFunction(ready);
     const reloaded = { atBody: await page.evaluate(() => window.__themeAtBody), bg: await bg(), stored: await stored(page, "itapp.theme.v1") };
     check(`${B}: after a reload Dark is set before the page is drawn, and kept`, reloaded.atBody === "dark" && reloaded.bg === dark && reloaded.stored === "dark", JSON.stringify(reloaded));
