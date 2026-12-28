@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (117 of them at 9.66:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (126 of them at 9.68:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -388,6 +388,21 @@ const FAULTS = [
   { id: "wild-same-units-again", what: "the units left out of the last Wild card session don't come first in the next (9.59)",
     find: `const order = shuffle(begun).sort((a, b) => before(a) - before(b)),`, put: `const order = shuffle(begun),`,
     suite: "test-sessions.js", expect: "the units left out of one session all come up in the next" },
+  { id: "stare-gerund-refused", what: "Sto aspettando Marco is refused where the item lists only Aspetto Marco (9.68)",
+    find: `now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null`, put: `now: null`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "“I'm waiting for Marco.” Sto aspettando Marco.: right" },
+  { id: "stare-gerund-for-a-plan", what: "stare + gerund is taken for a plan: Quando stai partendo? (9.68)",
+    find: `plan: !/\\bnow\\b/i.test(s) && ING_PLAN.test(`, put: `plan: false && ING_PLAN.test(`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "“When are you leaving?” Quando stai partendo?: wrong, saying why" },
+  { id: "stare-gerund-of-a-state", what: "stare + gerund is taken with a verb that says how things are: Sto restando in albergo (9.68)",
+    find: `const state = x.verbs.find(v => STARE_STATE.has(v));`, put: `const state = "";`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "Sto restando in albergo.: wrong, saying why" },
+  { id: "gerund-ending-forgiven", what: "the other ending of a gerund passes as a slip: Sto partando (9.68)",
+    find: ` || gerundEnd(...pair);`, put: `;`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "Sto partando per Roma.: wrong, saying why" },
+  { id: "another-gerund-forgiven", what: "a slip that makes another verb's gerund is forgiven: Sto invitando un'email for inviando (9.68)",
+    find: `if (g) addIt(g.bare); `, put: ``,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "Sto invitando un'email.: wrong" },
   { id: "gone-unit-to-the-first", what: "a Continue unit of u17, which has gone, opens at the first unit (9.59)",
     find: `at === LAST_UNIT_GONE && goneTo() || (first ? first.id : null)`, put: `(first ? first.id : null)`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Continue at u17 opens at u18" },

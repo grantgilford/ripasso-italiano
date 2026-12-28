@@ -8,7 +8,7 @@
   "test-perf.js": 50,
   "test-progress.js": 136,
   "test-reports.js": 44,
-  "test-rules.js": 1940,
+  "test-rules.js": 2012,
   "test-rules.js --no-browser": 1928,
   "test-sessions.js": 135,
   "test-speedups.js": 83,

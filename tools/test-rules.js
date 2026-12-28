@@ -42,6 +42,10 @@
     3p. The spelling of c and g (from 9.66): an h or an i missing or added after them is a mistake, with its reason
        (medichi, lagi, faccie, mangierò), while other slips are forgiven as before; the plurals with two spellings
        (valigie, valige); and the other right answers in the answer panel, three and a button for the rest.
+    3q. stare + gerund for English “-ing” about now (from 9.68): Sto aspettando Marco is taken for “I'm waiting for Marco”
+       beside Aspetto Marco, with pronouns, small adverbs, a greeting or a slip, in a translation, a reply and a question;
+       refused with its reason for a plan (Sto partendo domani), a habit, a state (Sto restando a casa), venire, a rewrite
+       and a blank; and refused with none where nothing certain can be said.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -821,6 +825,81 @@ function openingChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3q. stare + gerund for English “-ing” about now */
+function progressiveChecks() {
+  section("3q. stare + gerund for English “-ing” about now (from 9.68)");
+  const from = T.total;
+  app.clock.t = T0; app.reset();
+  const NOW = "stare + gerund stresses that it's going on now, or these days", PLAN = "For a plan, or with a day or a time,", OTHER = "stare + gerund is only for something going on right now", NO_ING = "The English here isn't am, is or are + “-ing”", WAY = "stare + gerund with venire only means on the way",
+    KEEP = "This exercise is for the plain present", STATE = (v) => `${v} says how things are`;
+  const sen = (en, ...it) => ({ type: "sentence", it, en: [].concat(en) }), rew = (it, task, ...answer) => ({ type: "transform", it, task, answer, en: "x" });
+  const ask = (cue, reply, ...answer) => ({ type: "ask", who: "Anna", reply, replyEn: "x", cue, answer, options: [] }), say = (cue, line, lineEn, ...answer) => ({ type: "reply", who: "Anna", line, lineEn, cue, answer, options: [] });
+  // Made-up items: the item, then what is typed → the start of the note of a right answer ({ ok }), of the reason it is refused, or "" for a plain refusal
+  const ok = { ok: NOW }, table = [
+    [sen("I'm waiting for Marco.", "Aspetto Marco."), [["Sto aspettando Marco.", ok], ["Io sto aspettando Marco", ok], ["Sto aspetando Marco.", { ok: "Check the spelling: Sto aspettando Marco. " + NOW }], ["Sta aspettando Marco.", ""], ["Sono aspettando Marco.", ""], ["Sto aspettare Marco.", ""], ["Sto aspettendo Marco.", "-are verbs have -ando in the gerund: aspettando."], ["Aspetto Marco.", { ok: "" }]]],
+    [sen("I'm waiting for him.", "Lo aspetto.", "L'aspetto."), [["Lo sto aspettando.", ok], ["Sto aspettandolo.", ok], ["Sto lo aspettando.", ""], ["Sto aspettando.", ""]]],
+    [sen("I wait for Marco every day.", "Aspetto Marco ogni giorno."), [["Sto aspettando Marco ogni giorno.", NO_ING]]],
+    [sen("I'm leaving tomorrow.", "Parto domani."), [["Sto partendo domani.", PLAN]]],
+    [sen("They're coming tomorrow.", "Vengono domani."), [["Stanno venendo domani.", PLAN]]],
+    [sen("I'm leaving for Rome.", "Parto per Roma."), [["Sto partendo per Roma.", ok], ["Sto partando per Roma.", "Only -are verbs have -ando in the gerund; the others have -endo: partendo."], ["Sto partedo per Roma.", { ok: "Check the spelling" }]]],
+    [sen("What are you doing?", "Cosa fai?"), [["Cosa stai facendo?", ok], ["Cosa stai facando?", "fare is irregular here: its gerund is facendo."]]],
+    [sen("When are you leaving?", "Quando parti?"), [["Quando stai partendo?", PLAN]]],
+    [sen("I'm sending an email.", "Invio un'email."), [["Sto inviando un'email.", ok], ["Sto invitando un'email.", ""]]],
+    [sen("They're selling the house.", "Vendono la casa."), [["Stanno vendendo la casa.", ok], ["Stanno venendo la casa.", ""]]],
+    [sen("I'm waiting for her.", "La aspetto."), [["Sto aspettandola.", ok], ["Sto aspettendola.", "-are verbs have -ando in the gerund: aspettando."]]],
+    [sen("How long have you been studying it?", "Da quanto tempo lo studi?", "Lo studio?"), [["Da quanto tempo lo stai studiando?", ok], ["Lo sto studiando?", ok]]],
+    [sen("How's your studying going?", "Come procede lo studio?"), [["Come procede lo sto studiando?", ""]]],
+    [sen("The baby's asleep.", "Il bambino dorme."), [["Il bambino sta dormendo.", NO_ING]]],
+    [sen("Ssh, the baby's asleep.", "Il bambino dorme.", "Zitto, il bambino sta dormendo."), [["Il bambino sta dormendo.", ""]]],
+    [sen("I love travelling.", "Viaggio volentieri."), [["Sto viaggiando volentieri.", OTHER]]],
+    [sen("We're cooking tonight.", "Stasera cuciniamo."), [["Stasera stiamo cucinando.", PLAN]]],
+    [sen("I'm working now; I'll call you tonight.", "Adesso lavoro: ti chiamo stasera."), [["Adesso sto lavorando: ti chiamo stasera.", ok]]],
+    [sen("It's going to rain.", "Piove."), [["Sta piovendo.", OTHER]]],
+    [sen("I'm going to the cinema.", "Vado al cinema."), [["Sto andando al cinema.", ok]]],
+    [sen("I'm staying at a hotel.", "Resto in albergo."), [["Sto restando in albergo.", STATE("restare")]]],
+    [sen("I'm having a meeting.", "Ho una riunione."), [["Sto avendo una riunione.", STATE("avere")]]],
+    [sen("I'm coming too.", "Vengo anch'io."), [["Sto venendo anch'io.", WAY]]],
+    [sen("The train is coming.", "Arriva il treno.", "Il treno viene."), [["Sta arrivando il treno.", ok], ["Il treno sta venendo.", WAY]]],
+    [sen("This film is boring.", "Questo film annoia."), [["Questo film sta annoiando.", NO_ING]]],
+    [sen("I'm washing my hands.", "Mi lavo le mani."), [["Mi sto lavando le mani.", ok], ["Sto lavandomi le mani.", ok]]],
+    [sen("Are you leaving? (to a friend)", "Te ne vai?"), [["Te ne stai andando?", ok], ["Stai andandotene?", ok]]],
+    [sen("He isn't sleeping any more.", "Non dorme più."), [["Non sta dormendo più.", ok], ["Non sta più dormendo.", ok]]],
+    [sen("I've been studying Italian for a year.", "Studio l'italiano da un anno."), [["Sto studiando l'italiano da un anno.", ok]]],
+    [sen("It's raining, so I'm staying at home.", "Piove, quindi resto a casa."), [["Sta piovendo, quindi resto a casa.", ok], ["Sta piovendo, quindi sto restando a casa.", STATE("restare")]]],
+    [sen("I'm looking for someone who speaks English.", "Cerco qualcuno che parli inglese."), [["Sto cercando qualcuno che parli inglese.", ok], ["Cerco qualcuno che stia parlando inglese.", ""]]],
+    [sen("It's strange that Paolo isn't eating.", "È strano che Paolo non mangi."), [["È strano che Paolo non stia mangiando.", ok], ["È strano che Paolo non sta mangiando.", ""]]],
+    [sen("Eat your pasta, it's getting cold!", "Mangia la pasta, che si fredda!"), [["Sta mangiando la pasta, che si fredda!", ""]]],
+    [sen("I'm closing the door.", "Chiudo la porta."), [["Sto chiudendo la porta.", ok], ["Chiudo la sta portando.", ""]]],
+    [sen("She's saying you're right.", "Dice che hai ragione."), [["Sta dicendo che hai ragione.", ok], ["Sta facendo che hai ragione.", ""]]],
+    [ask("Ask Anna (a friend) what she's doing.", "Studio.", "Cosa fai?", "Che cosa fai?"), [["Cosa stai facendo?", ok], ["Ciao Anna, che cosa stai facendo?", ok], ["Scusi, cosa stai facendo?", "Scusi is for someone you call Lei."], ["Cosa sta facendo?", ""]]],
+    [ask("Ask Anna (a friend) if she's throwing a party.", "Sì, sabato.", "Fai una festa?"), [["Stai facendo una festa?", PLAN]]],
+    [say("Say you're cooking.", "Che fai?", "What are you doing?", "Cucino."), [["Sto cucinando.", ok]]],
+    [say("Say for a year.", "Da quanto studi l'italiano?", "How long have you been studying Italian?", "Da un anno.", "Lo studio da un anno."), [["Lo sto studiando da un anno.", ok]]],
+    [say("Say Marco is driving.", "Chi guida stasera?", "Who's driving tonight?", "Guida Marco."), [["Sta guidando Marco.", PLAN]]],
+    [rew("Aspetto Marco.", "Replace Marco with a pronoun", "Lo aspetto."), [["Lo sto aspettando.", KEEP], ["Lo aspettando.", ""]]],
+  ];
+  const seen = { sentence: "translate", ask: "ask", reply: "reply", transform: "transform" };
+  let k = 0;
+  const build = (item, kind) => { app.setRandom(seeded(68)); for (let n = 0; n < 200; n++) { const ex = app.makeExercise(item, { box: 5, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (ex.typeKey === kind && ex.mode === "typed") return ex; } return null; };
+  for (const [made, tries] of table) {
+    const item = Object.assign({ id: "made-up-stare-" + k++, unit: "u01", explanation: "x" }, made), ex = build(item, seen[item.type]);
+    content.items[item.id] = item;
+    for (const [typed, want] of tries) {
+      const fb = ex ? app.answer(ex, typed) : {}, note = String(fb.note || ""), right = typeof want === "object", start = right ? want.ok : want;
+      check(`“${[].concat(item.type === "sentence" ? item.en : item.cue || item.task)[0]}” ${typed}: ${right ? "right" : "wrong"}${start ? ", saying why" : ""}`, !!ex && fb.ok === right && (start ? note.startsWith(start) : note === ""), show(fb.ok) + " " + note);
+    }
+    delete content.items[item.id];
+  }
+  { // a blank asks for the form itself
+    const item = Object.assign({ id: "made-up-stare-blank", unit: "u01", explanation: "x" }, sen("I'm waiting for Marco.", "Aspetto Marco."), { cloze: { text: "{Aspetto} Marco.", hint: "aspettare" } }), ex = build(item, "cloze");
+    content.items[item.id] = item;
+    const fb = ex ? app.answer(ex, "Sto aspettando") : {};
+    check("in a blank for one form, Sto aspettando is refused, saying that the plain present is asked for", !!ex && fb.ok === false && String(fb.note).startsWith(KEEP), show(fb.note));
+    delete content.items[item.id];
+  }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3p. the spelling of c and g; three other right answers */
 {
   section("3p. An h or an i missing or added after c or g is a mistake; three other right answers (from 9.66)");
@@ -1446,6 +1525,7 @@ async function browserChecks() {
   sprintChecks();
   compoundDrillChecks();
   stareDrillChecks();
+  progressiveChecks();
   prepDrillChecks();
   practiceTypesChecks();
   wildChecks();
