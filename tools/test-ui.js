@@ -1189,13 +1189,13 @@ async function newTypes(browser, origin) {
     check(L("a new sentence: its first exercise is Word order; the words in order, with Enter, give Correct and the explanation"), ex.mode === "bank" && ex.typeKey === "bank" && ok(p, "Correct") && /zaino starts with z/.test(p.text), JSON.stringify(p));
     ex = await one("s-u01-02", 0);
     check(L("a new sentence of two words, its blank without options: the blank, typed"), ex.typeKey === "cloze" && ex.mode === "typed", JSON.stringify(ex));
-    ex = await one("t-u03-z01", 0);
+    ex = await one("t-u03-z02", 0);
     await layout(page, L("Build the rewrite"));
-    check(L("Build the rewrite: the sentence and the task, never the English, with the answer's words and two more"), /Io parlo italiano/.test(ex.prompt) && /Change the subject to noi/.test(ex.prompt) && !/We speak Italian/.test(ex.prompt) && ex.tokens.length === ex.target.length + 2, JSON.stringify(ex));
+    check(L("Build the rewrite: the sentence and the task, never the English, with the answer's words and two more"), /Tu lavori a Roma/.test(ex.prompt) && /Change the subject to loro/.test(ex.prompt) && !/They work in Rome/.test(ex.prompt) && ex.tokens.length === ex.target.length + 2, JSON.stringify(ex));
     await tapWords(ex, true); await page.keyboard.press("Enter"); p = await panel();
-    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation"), ok(p, "Correct") && /We speak Italian/.test(p.text) && /parl- \+ iamo/.test(p.text), JSON.stringify(p));
-    ex = await one("t-u03-z01", 0); await tapWords(ex, false); await tap(page, '[data-act="checkBank"]'); p = await panel();
-    check(L("Build the rewrite: a wrong order gives Not quite, with the right sentence"), ok(p, "Not quite") && /Noi parliamo italiano/.test(p.text), JSON.stringify(p));
+    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation"), ok(p, "Correct") && /They work in Rome/.test(p.text) && /loro → -ano/.test(p.text), JSON.stringify(p));
+    ex = await one("t-u03-z02", 0); await tapWords(ex, false); await tap(page, '[data-act="checkBank"]'); p = await panel();
+    check(L("Build the rewrite: a wrong order gives Not quite, with the right sentence"), ok(p, "Not quite") && /Loro lavorano a Roma/.test(p.text), JSON.stringify(p));
     ex = await one("vb-parlare", 0);
     await layout(page, L("Pick the form"));
     check(L("Pick the form: the infinitive, person and tense, the meaning and group, and four forms"), ex.typeKey === "conjugation" && ex.mode === "options" && ex.options.length === 4 && /parlare · \S+ · presente/.test(ex.prompt) && /to speak, to talk · .are/.test(ex.prompt), JSON.stringify(ex));

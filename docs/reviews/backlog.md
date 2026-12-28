@@ -85,6 +85,22 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: in a sentence, a reply or a question, when an answer is refused and has *stare* + a gerund, put the plain present in its place (the verb tables have it, `progressiveForms` and `gerundOf` give the way back) and try again, with the note “right: stare + gerund stresses right now”. Only where the item's English has be + “-ing” and no time word for a plan, and never for the verbs in `STARE_SKIP`.
   - Must accept: *Sto aspettando Marco.*; *Lo sto aspettando.* and *Sto aspettandolo.* for *Lo aspetto.*; *Che cosa stai dicendo?* for *Cosa dici?*
   - Must refuse: *Sto partendo domani.* and *Stiamo cucinando stasera* (a plan); *Sto studiando italiano da tre mesi* only if the item is about the present with *da* (it is right, so better accepted with a note); *Sto restando in un albergo*, *Sto abitando qui*, *Sto avendo* (states); any item that asks for the plain present by name; *Sono aspettando.*
+- Status: done in 9.68 (Grant: yes), the other way round: `inProgress` builds the *stare* + gerund forms of the accepted answers and compares, so the pronouns' two places and the *congiuntivo* (*È strano che Paolo non stia rispondendo*) come with it. With *da* it is right. A reason for each refusal; rewrites and blanks still want the plain present. 96 questions took it that had none, 94 more take more ways of saying it. Not covered: *stavo* + gerund for “was -ing” (B-33)
+
+### B-32 A verb's ending that a slip forgives (S)
+- Kind: answer checker
+- Seen in: u03, 28 December 2026, by the reader of 9.68 (`re-u03-t01`, `s-u03-t01`)
+- Problem: *Abitono a Bologna* for *Abitano*, and *Parlono*, *Ordinono*, are forgiven as a slip (“Check the spelling”), though *-ano* or *-ono* is what the unit teaches. Nine older replies offer such a form as a wrong option, with its reason, and accept it typed: `re-u04-03`, `re-u04-w08`, `re-u05-05`, `re-u07-01`, `re-u08-04`, `re-u08-07`, `re-u09-w04`, `re-u10-11`, `re-u21-03` (see B-07).
+- Proposal: as `gerundEnd` does for *-ando* and *-endo*: when the one letter that differs is the vowel before the last syllable of a *loro* form (*-ano*, *-ono*), or more widely in any ending of a verb, it is a mistake, with its reason.
+  - Must refuse: *Parlono italiano*; *Prendano il treno* for *Prendono* (a real form already, so refused today).
+  - Must go on accepting: a slip in the stem (*Abtano*).
+- Status: open, asked of Grant with 9.68
+
+### B-33 *stavo* + gerund for “was -ing” (S)
+- Kind: answer checker
+- Seen in: u03, 28 December 2026
+- Problem: *Stavo dormendo* is as right as *Dormivo* for “I was sleeping”, and is taken only where an item lists it (the units on the past do so in places).
+- Proposal: `inProgress` for the *imperfetto*, where the English has was or were + “-ing”; not with a length of time (*Ho dormito per due ore*).
 - Status: open
 
 ## Checks a script could make
@@ -100,7 +116,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Kind: check
 - Seen in: corrected by hand in the units on irregular verbs (9.41), past and future (9.42) and nouns (9.65: *Quattro arancie* in `re-u02-z07`, *due albergi* in `re-u02-w09`) and regular -are verbs (9.67: two of the three wrong options of `re-u03-08`)
 - Problem: where a question is chosen first and typed later, a wrong option one letter away from a right answer can be forgiven as a slip when typed.
-- Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip. The other way round needs a look too: an accepted answer one letter from a wrong option is the one the panel shows for it, and may contradict the note (*Giochi al calcio?* beside *Giochi il calcio?* in `aq-u03-w22`, taken back in 9.67).
+- Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip. The other way round needs a look too: an accepted answer one letter from a wrong option is the one the panel shows for it, and may contradict the note (*Giochi al calcio?* beside *Giochi il calcio?* in `aq-u03-w22`, taken back in 9.67). Nine replies have such an option now, all a verb's ending: B-32.
 - Status: open
 
 ### B-08 Screens that fit above the keyboard here and not on GitHub (S)
@@ -138,7 +154,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u03, 27 December 2026
 - Problem: right as they stand, but close to another item. 26 to replace: `t-u03-z01`, `t-u03-z23`, `sp-u03-22`, `t-u03-z04`, `sp-u03-04`, `t-u03-z20`, `t-u03-z03`, `t-u03-z06`, `g-u03-x02`, `g-u03-z18`, `sp-u03-w12`, `mu-u03-w14`, `en-u03-w07`, `t-u03-z13`, `t-u03-z24`, `sp-u03-23`, `t-u03-z10`, `s-u03-z12`, `g-u03-z12`, `t-u03-z16`, `s-u03-z55`, `sp-u03-24`, `t-u03-w24`, `sp-u03-11`, `en-u03-09`, `t-u03-z21`; the review's log has a suggestion for most. Four more can stay (`s-u03-z37`, `pl-u03-w13` and `pl-u03-w15`, `so-u03-06`, `v-pane`).
 - Proposal: as for Units 1 and 2 (B-14, B-23): new questions in their place, their progress joined to the item each repeats, spent on the unit's thinnest sections: Verbs, infinitives and the three families (4 items), Everyday -are verbs by theme (11), The infinitive on its own (16), Where the stress falls (19); the others have 26 to 87.
-- Status: open, asked of Grant with the review
+- Status: done in 9.68 (Grant: yes): the 26 gone, their progress joined to the item each repeats, and 26 new questions (`…-u03-t01` to `-t04`) on the four sections named, now 10, 26, 23 and 17 items. Grant also said yes to doing this without asking: from now on a review replaces its own near-repeats, up to about 25 a unit, and tells Grant
 
 ### B-27 The other gender where the English doesn't say (M)
 - Kind: course-wide content, check
