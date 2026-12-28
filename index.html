@@ -25908,8 +25908,8 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
     // the practice types added in 9.36
     case "ask": { // Ask the question: the other person's answer shown, the question chosen at boxes 0–1 (with two options or more), else typed
       const ans = arr(item.answer), opts = arr(item.options).filter(o => !ans.some(a => normalize(a) === normalize(o)));
-      const promptHtml = `<div class="rline"><span class="who">${esc(item.who ? answers(item.who) : "The answer")}</span>${esc(item.reply)}</div><div class="hint">${esc(item.cue)}</div>`;
-      const meaning = sentenceGloss(`${item.reply} “${item.replyEn}”`, inEnglish(item.who || "The answer")); // the reply, after the question: the exchange in full
+      const promptHtml = `<div class="rline"><span class="who">${esc(item.who ? answers(item.who) : "The reply")}</span>${esc(item.reply)}</div><div class="hint">${esc(item.cue)}</div>`;
+      const meaning = sentenceGloss(`${item.reply} “${item.replyEn}”`, inEnglish(item.who || "The reply")); // the reply, after the question: the exchange in full
       if (opts.length >= 2 && (introduce || (box <= 1 && force !== "production"))) {
         Object.assign(ex, { type: "Choose the question", typeKey: "ask", kind: "recognition", mode: "options", showWhy: introduce, say: item.reply, promptHtml,
           options: shuffle([ans[0]].concat(opts.slice(0, 3))), correct: ans[0], shownAnswer: ans[0], meaning, optionNotes: item.notes || {} });
@@ -26873,7 +26873,7 @@ function explainFor(ex, fb) {
     }
     case "match": {
       const notes = it.notes || {};
-      for (const [l, r] of ex.lastSlips || []) { const L = it.pairs[l], R = it.pairs[r]; const bare = (x) => esc(String(x).replace(/([^.])\.$/, "$1")), end = /[.!?…]$/.test(bare(R[0])) ? "" : "."; why.push(`<b>You matched ${bare(L[0])} with ${bare(R[1])}:</b> ${bare(L[0])} goes with ${bare(L[1])}, and ${bare(R[1])} with ${bare(R[0])}${end}${notes[L[0]] ? " " + esc(notes[L[0]]) : ""}`); }
+      for (const [l, r] of ex.lastSlips || []) { const L = it.pairs[l], R = it.pairs[r]; const bare = (x) => { const t = esc(String(x).replace(/([^.])\.$/, "$1")); return /[“”]/.test(t) ? t : `“${t}”`; }, end = /[.!?…]”?$/.test(bare(R[0])) ? "" : "."; why.push(`<b>You matched ${bare(L[0])} with ${bare(R[1])}:</b> ${bare(L[0])} goes with ${bare(L[1])}, and ${bare(R[1])} with ${bare(R[0])}${end}${notes[L[0]] ? " " + esc(notes[L[0]]) : ""}`); }
       if (it.explanation) why.push(esc(it.explanation));
       break;
     }
@@ -29664,10 +29664,21 @@ function checkMulti() { // right only when exactly the options that work are tic
    to the next word. After the answer each box is ticked or crossed, a wrong one with the right form beside it. */
 // a word's width in the units of a grid's boxes (1 is a digit's width): a little more than it needs, so that a box fits its answer without widening the table
 const chWidth = (w) => [...String(w)].reduce((n, c) => n + (/[mwMW]/.test(c) ? 1.5 : /[iìíjl.'’ ]/.test(c) ? .5 : /[ftr]/.test(c) ? .7 : .92), 0);
+// each box as wide as the widest of its column, so that its width doesn't give the answer away (from 9.72); beside other words only as far as the column's widest cell leaves room, and a box joined to a word (l'…) as it is
+function gridWidths(ex) {
+  const own = ex.boxes.map(b => Math.max(2, ...b.accepted.map(chWidth))), out = own.slice(), PAD = 2.2; // a box's own edges
+  for (let c = 0; c < ex.grid[0].length; c++) {
+    const col = ex.grid.map(row => row[c]), words = (cz) => cz.parts.reduce((n, p) => n + chWidth(p), 0), mine = (cz) => cz.blanks.map((_, k) => own[cz.first + k]);
+    const widest = Math.max(0, ...col.flatMap(mine)), room = Math.max(...col.map(cz => words(cz) + mine(cz).reduce((n, w) => n + w + PAD, 0)));
+    for (const cz of col) if (cz.blanks.length === 1 && !/\S$/.test(cz.parts[0]) && !/^\S/.test(cz.parts[1] || "")) out[cz.first] = Math.max(own[cz.first], Math.min(widest, room - words(cz) - PAD));
+  }
+  return out;
+}
 function gridHtml(ex, fb, tick, cross) {
   const it = ex.item, head = arr(it.head), cells = fb ? (ex.lastCells || {}) : null, nb = ex.boxes.length;
+  const widths = gridWidths(ex);
   const input = (i) => {
-    const b = ex.boxes[i], c = cells && cells[i], w = Math.max(2, ...b.accepted.map(chWidth)).toFixed(2), cz = ex.grid[b.r][b.c - 1];
+    const b = ex.boxes[i], c = cells && cells[i], w = widths[i].toFixed(2), cz = ex.grid[b.r][b.c - 1];
     const label = `${it.rows[b.r][0]}, ${head[b.c] || "column " + b.c}${cz.blanks.length > 1 ? ", box " + (b.k + 1) : ""}`;
     return `<input type="text" class="fld${fb ? (c && c.ok ? " ok" : " bad") : ""}" id="gbx${i}" data-gbx="${i}" aria-label="${esc(label)}" style="width:calc(${w}ch + 18px)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="it" enterkeyhint="${i === nb - 1 ? "done" : "next"}" ${fb ? "disabled" : ""} value="${c ? esc(c.given) : ""}">`
       + (fb ? (c && c.ok ? tick("gmark ok") : cross("gmark bad")) : "");
