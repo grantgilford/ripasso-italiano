@@ -54,6 +54,12 @@
        Also the pronoun the verb shows, after the word a reply opens with (Sì, noi abbiamo due figli) and after E in a question.
     3t. One of a reply's or a question's own wrong options, typed instead of chosen (from 9.70): never forgiven as a slip,
        and its note says why; and none of the course's is taken.
+    3u. The two places of an unstressed pronoun (from 9.71): Può darmi una mano? for Mi può dare una mano?, Lo devo fare
+       oggi for Devo farlo oggi, after potere, volere, dovere, sapere, andare a, venire a and the others that allow both,
+       in a translation, a reply and a question; refused after other verbs, for si meaning one, for può darsi and in a command,
+       and, with the reason, said twice (Mi può darmi) or between the verbs (Posso lo aprire).
+    3v. A me piace and La pizza mi piace for Mi piace la pizza (from 9.71), with piacere and the verbs built like it; a me
+       with its note; refused: A me mi piace (with the reason), a changed verb or person, Mi dispiace (I'm sorry).
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -958,7 +964,7 @@ function verbEndChecks() {
   tally(from);
 }
 
-/* ------------------------------------------------------------------ 3s. words that mean the same; 3t. a wrong option that is typed */
+/* ------------------------------------------------------------------ 3s. words that mean the same; 3t. a wrong option that is typed; 3u. and 3v. the other ways of saying a sentence */
 function twinChecks() {
   section("3s. Words that mean exactly the same: stasera and questa sera, qui and qua (from 9.70)");
   let from = T.total;
@@ -1014,10 +1020,72 @@ function twinChecks() {
   { // every reply and question of the course: none of its wrong options is taken, whatever the settings forgive, but for a missing or added accent alone
     let n = 0; const bad = []; app.reset();
     for (const it of content.list) if ((it.type === "reply" || it.type === "ask") && it.options) for (const o of it.options) {
-      n++; const r = app.checkAnswer(o, it.answer, { typos: true, pronounAny: true, question: it.type === "ask", to: it, now: it, twins: true });
+      n++; const r = app.checkAnswer(o, it.answer, { typos: true, pronounAny: true, question: it.type === "ask", to: it, now: it, twins: true, ways: it });
       if (r.ok && !/^Watch the accent/.test(r.note || "")) bad.push(`${it.id} ${o}`);
     }
     check(`none of the ${n} wrong options of the course's replies and questions is taken when typed`, n > 1500 && !bad.length, bad.slice(0, 5).join(" | "));
+  }
+  tally(from);
+
+  section("3u. The two places of an unstressed pronoun: Mi può dare, Può darmi (from 9.71)");
+  from = T.total;
+  const say = (typed, right, more) => { app.reset(); return app.checkAnswer(typed, [].concat(right), Object.assign({ typos: true, twins: true, ways: Object.assign({ id: "made-up-ways", type: "sentence", en: ["x"] }, more) }, {})); };
+  // each pair both ways: whichever of the two an item lists, the other is right
+  for (const [a, b] of [["Mi può dare una mano?", "Può darmi una mano?"], ["Lo devo fare oggi.", "Devo farlo oggi."], ["Ci possiamo sedere?", "Possiamo sederci?"], ["Non la posso aprire.", "Non posso aprirla."],
+    ["Me lo puoi ripetere?", "Puoi ripetermelo?"], ["Glielo devo dire.", "Devo dirglielo."], ["Ce la posso fare!", "Posso farcela!"], ["Me ne devo andare.", "Devo andarmene."], ["Se ne vuole andare.", "Vuole andarsene."], ["Ne vorrei due, ma ne posso comprare solo uno.", "Ne vorrei due, ma posso comprarne solo uno."],
+    ["Lo sai fare?", "Sai farlo?"], ["Ti vado a prendere un caffè.", "Vado a prenderti un caffè."], ["Quando mi vieni a trovare?", "Quando vieni a trovarmi?"], ["Lo comincio a capire.", "Comincio a capirlo."], ["Lo comincio ad amare.", "Comincio ad amarlo."], ["Lo finisco di leggere stasera.", "Finisco di leggerlo stasera."], ["Me ne sto per andare.", "Sto per andarmene."],
+    ["Mi vuoi venire a trovare?", "Vuoi venire a trovarmi?"], ["Vuoi venirmi a trovare?", "Vuoi venire a trovarmi?"], ["Non lo posso più mangiare.", "Non posso più mangiarlo."], ["Lo devo proporre al capo.", "Devo proporlo al capo."], ["Lo devo tradurre oggi.", "Devo tradurlo oggi."], ["La devo incontrare domani.", "Devo incontrarla domani."], ["La devo far riparare.", "Devo farla riparare."],
+    ["Ti posso offrire un caffè, Anna?", "Posso offrirti un caffè, Anna?"], ["Scusi, professore, Le vorrei fare una domanda.", "Scusi, professore, vorrei farLe una domanda."]]) for (const [typed, right] of [[a, b], [b, a]]) {
+    const res = say(typed, right); check(`${typed} for ${right}: right`, res.ok && !res.note, show(res));
+  }
+  { const res = say("Si vuole sedere, signora?", "Vuole sedersi, signora?"); check("si may go in front (Si vuole sedere?), but one in front, which mostly means one, isn't moved", res.ok, show(res)); }
+  for (const [typed, right, why] of [["Non la riesco ad aprire.", "Non riesco ad aprirla.", ""], ["Lo provo a fare.", "Provo a farlo.", ""], ["Può entrarsi?", "Si può entrare?", ""], ["Può pagarsi con la carta?", "Si può pagare con la carta?", ""], ["Si può dare che venga.", "Può darsi che venga.", ""], ["Vado a mangiarci spesso.", "Ci vado a mangiare spesso.", ""],
+    ["Mi vieni a trovare!", "Vieni a trovarmi!", ""], ["Ci può andarsi a piedi?", "Ci si può andare a piedi?", ""], ["Può darti una mano?", "Mi può dare una mano?", ""], ["Può dare una mano?", "Mi può dare una mano?", ""], ["Mi piace farlo.", "Mi piace fare.", ""],
+    ["Mi può darmi una mano?", "Mi può dare una mano?", "The pronoun has two possible places, but only one at a time: before può, or on the end of dare (darmi)."], ["Mi può darmi una mano?", "Può darmi una mano?", "The pronoun has two possible places, but only one at a time: before può, or on the end of dare (darmi)."],
+    ["Posso lo aprire?", "Posso aprirlo?", "The pronoun never stands between the two verbs: it goes before posso, or on the end of aprire (aprirlo)."], ["Può me lo dare?", "Me lo può dare?", "The pronoun never stands between the two verbs: it goes before può, or on the end of dare (darmelo)."]]) {
+    const res = say(typed, right); check(`${typed} for ${right}: wrong${why ? ", with its reason" : ""}`, !res.ok && (res.note || "") === why, show(res));
+  }
+  { const res = say("Può darmi la valiggia?", "Mi può dare la valigia?"); check("a slip beside it is forgiven, with the spelling to check", res.ok && res.note === "Check the spelling: Può darmi la valigia?", show(res)); }
+  { const res = say("Può darmi una mano questa sera, per piacere?", "Mi può dare una mano stasera, per favore?"); check("beside words that mean the same it is right too", res.ok, show(res)); }
+  { const res = say("Può darmi un mano?", "Mi può dare una mano?"); check("a wrong answer is compared with the version nearest to it", !res.ok && res.closest === "Può darmi una mano?", show(res)); }
+  // through answerTyped: the kinds that ask for a sentence of the learner's own; not a blank, a rewrite or a word to add, which may ask for the place itself
+  const WAYS = [["translate", { type: "sentence", it: ["Mi può dare una mano domani?"], en: ["Can you give me a hand tomorrow? (formal)"], cloze: { text: "{Mi può dare} una mano domani?", hint: "potere, Lei" } }, "Può darmi una mano domani?", true], ["cloze", null, "Può darmi", false],
+    ["reply", { type: "reply", who: "Anna", line: "Quando lo fai?", lineEn: "When are you doing it?", cue: "Say you have to do it today.", answer: ["Devo farlo oggi."], options: ["Devo lo fare oggi.", "Devo farla oggi."], notes: {} }, "Ciao Anna, lo devo fare oggi.", true],
+    ["ask", { type: "ask", who: "Il signore", cue: "Ask the man (formally) to give you a hand.", reply: "Certo!", replyEn: "Of course!", answer: ["Mi può dare una mano?"], options: ["Mi può darmi una mano?", "Può mi dare una mano?"], notes: {} }, "Scusi, può darmi una mano?", true],
+    ["transform", { type: "transform", it: "Voglio comprarlo.", task: "Put the pronoun before the verb", answer: ["Lo voglio comprare."], en: "I want to buy it." }, "Voglio comprarlo.", false],
+    ["place", { type: "place", word: "lo", add: "it", it: "Voglio comprare domani.", answer: ["Lo voglio comprare domani."], also: [], en: "I want to buy it tomorrow.", notes: { "*": "x" } }, "Voglio comprarlo domani.", false]];
+  const typedOnce = (kind, item, text) => {
+    content.items[item.id] = item; app.reset(); app.setRandom(seeded(72));
+    let ex = null; for (let n = 0; n < 900 && !ex; n++) { const e = app.makeExercise(item, { box: 5, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === kind && e.mode === "typed") ex = e; }
+    const fb = ex ? app.answer(ex, text) : {}; delete content.items[item.id]; return [!!ex, fb];
+  };
+  let last = null;
+  for (const [kind, made, text, ok] of WAYS) {
+    last = made ? Object.assign({ id: "made-up-ways-" + kind, unit: "u01", explanation: "x" }, made) : last;
+    const [built, fb] = typedOnce(kind, last, text); check(`${kind}: ${text} is ${ok ? "right" : "Not quite"}`, built && fb.ok === ok, show([built, fb.ok, fb.note]));
+  }
+  tally(from);
+
+  section("3v. A me piace la pizza and La pizza mi piace for Mi piace la pizza (from 9.71)");
+  from = T.total;
+  const STRESS = (long, short) => `${long} stresses the person; ${short} is the plain way to say it.`;
+  for (const [typed, right, note, more] of [["A me piace la pizza.", "Mi piace la pizza.", STRESS("a me", "mi")], ["La pizza mi piace.", "Mi piace la pizza.", ""], ["A me piacciono i gatti.", "Mi piacciono i gatti.", STRESS("a me", "mi")], ["I gatti mi piacciono.", "Mi piacciono i gatti.", ""],
+    ["A noi non piace il freddo.", "Non ci piace il freddo.", STRESS("a noi", "ci")], ["Il freddo non ci piace.", "Non ci piace il freddo.", ""], ["A te piace Roma?", "Ti piace Roma?", STRESS("a te", "ti")], ["Roma ti piace?", "Ti piace Roma?", ""], ["Viaggiare mi piace molto.", "Mi piace molto viaggiare.", ""],
+    ["Sì, a me piace molto.", "Sì, mi piace molto.", STRESS("a me", "mi")], ["È bello, ma a me sembra caro.", "È bello, ma mi sembra caro.", STRESS("a me", "mi")], ["Il film mi è piaciuto.", "Mi è piaciuto il film.", ""], ["A voi è piaciuto il film?", "Vi è piaciuto il film?", STRESS("a voi", "vi")],
+    ["A me mancano i miei amici.", "Mi mancano i miei amici.", STRESS("a me", "mi")], ["I miei amici mi mancano.", "Mi mancano i miei amici.", ""], ["A me serve un caffè.", "Mi serve un caffè.", STRESS("a me", "mi")], ["La politica non mi interessa.", "Non mi interessa la politica.", ""], ["La musica anni '80 mi piace.", "Mi piace la musica anni '80.", ""],
+    ["A lui piace la musica.", "Gli piace la musica.", STRESS("a lui", "gli"), { en: ["He likes music."] }], ["A loro piace la musica.", "Gli piace la musica.", STRESS("a loro", "gli"), { en: ["They like music."] }], ["A lei piacciono i gatti.", "Le piacciono i gatti.", STRESS("a lei", "le"), { en: ["She likes cats."] }], ["Signora, a Lei piace il vino?", "Signora, Le piace il vino?", STRESS("a Lei", "Le"), { en: ["Do you like wine, madam?"] }]]) {
+    const res = say(typed, right, more); check(`${typed} for ${right}: right${note ? ", with a note" : ""}`, res.ok && (res.note || "") === note, show(res));
+  }
+  const TWICE = (long, short, whom) => `${long} and ${short} both mean to ${whom}: people often say both, but in writing use one of them.`;
+  for (const [typed, right, why, more] of [["A me mi piace la pizza.", "Mi piace la pizza.", TWICE("a me", "mi", "me")], ["A noi non ci piace il freddo.", "Non ci piace il freddo.", TWICE("a noi", "ci", "us")], ["Me piace la pizza.", "Mi piace la pizza.", ""], ["Io piace la pizza.", "Mi piace la pizza.", ""], ["A me piace i gatti.", "Mi piacciono i gatti.", ""], ["I gatti mi piace.", "Mi piacciono i gatti.", ""],
+    ["A te piace la pizza.", "Mi piace la pizza.", ""], ["A lei piace la musica.", "Gli piace la musica.", "", { en: ["He likes music."] }], ["A loro piace la musica.", "Gli piace la musica.", "", { en: ["He likes music."] }], ["A me dispiace, non posso.", "Mi dispiace, non posso.", ""], ["Un'idea buona mi sembra.", "Mi sembra un'idea buona.", ""], ["A noi mancherebbe!", "Ci mancherebbe!", ""], ["Una penna mi serve.", "Mi serve una penna.", ""], ["La pizza mi piace che fai.", "Mi piace la pizza che fai.", ""]]) {
+    const res = say(typed, right, more); check(`${typed} for ${right}: wrong${why ? ", with its reason" : ""}`, !res.ok && (res.note || "") === why, show(res));
+  }
+  { // word order: what is liked may come first there too, from the same tiles
+    const item = { id: "made-up-liked", unit: "u01", type: "sentence", it: ["Mi piace la musica italiana."], en: ["I like Italian music."], cloze: { text: "Mi {piace} la musica italiana.", hint: "piacere" }, explanation: "x" }; content.items[item.id] = item; app.reset(); app.setRandom(seeded(73));
+    let ex = null; for (let n = 0; n < 600 && !ex; n++) { const e = app.makeExercise(item, { box: 1, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === "bank") ex = e; }
+    check("word order takes La musica italiana mi piace as well as Mi piace la musica italiana", !!ex && ["la musica italiana mi piace", "mi piace la musica italiana"].every(x => ex.targetSeqs.some(q => q.join(" ") === x)), ex && show(ex.targetSeqs));
+    delete content.items[item.id];
   }
   tally(from);
 }
