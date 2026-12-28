@@ -112,7 +112,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
   - Must go on accepting: a slip in a noun or an adjective that looks like a participle (*il vestato* for *il vestito*).
 - Status: open
 
-### B-35 The pronoun on either side of a modal (M)
+### B-36 The pronoun on either side of a modal (M)
 - Kind: answer checker
 - Seen in: u04, 28 December 2026 (26 answers of this kind added by hand, in a dozen items)
 - Problem: *Mi può dare una mano?* and *Può darmi una mano?* are the same question, and so are *Non la posso aprire* and *Non posso aprirla*, but an item takes the second only if someone listed it.
@@ -121,7 +121,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
   - Must refuse: *Mi può darmi una mano?* (both places); *Posso lo aprire*; the other place in a rewrite or a word to place whose task is the place of the pronoun (u13), and in a blank; *mi piace* and the reflexives after *fare*, *lasciare*, *vedere*, where the two places mean different things.
 - Status: open
 
-### B-36 *A me piace* for *Mi piace*, and what is liked first (S)
+### B-37 *A me piace* for *Mi piace*, and what is liked first (S)
 - Kind: answer checker
 - Seen in: u04, 28 December 2026 (18 items took one order or one pronoun and refused the other)
 - Problem: *Mi piace la pizza*, *A me piace la pizza* and *La pizza mi piace* all say I like pizza, and which of them an item took was chance.
@@ -299,21 +299,21 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - To take up with it (u03): “Tick every one that works” and “These work:” under a question such as *Which of these are infinitives?*, where “Tick every right one” would fit every prompt; and *(formal)* inside the quotation marks of what someone says (55 replies): “Good evening, what would you like?” (formal), moved where the line is drawn, not in the data, which the checker reads.
 - Status: open; from 9.66 the other right answers are always led in by “Also right:”, and from 9.67 the other meanings of a word too
 
-### B-37 The speaker beside a sentence with a word missing (S)
+### B-38 The speaker beside a sentence with a word missing (S)
 - Kind: interface
 - Seen in: u04, 28 December 2026, by the reader of the screens (`pl-u04-w03`, `pl-u04-w06`)
 - Problem: in Where does it go? and Add it, the speaker on the question reads the sentence without its word. Where the word is an adverb that is good Italian; where it isn't (*Non riesco trovare il telefono*, *La lezione sta finire*), the learner hears a mistake read out in a good voice.
 - Proposal: leave that speaker out where the sentence is wrong without the word (a flag on the item, or by the word: *a*, *di*, *per*, *che*, *non*), and keep the panel's, which reads the whole sentence. The interface test counts the speakers.
 - Status: open
 
-### B-38 “Complete the endings” where the whole verb is missing (S)
+### B-39 “Complete the endings” where the whole verb is missing (S)
 - Kind: interface
 - Seen in: u04, 28 December 2026, by the reader of the screens (`en-u04-11`; about 26 of the unit's 34)
 - Problem: the exercise is called Complete the endings, but in many items a box wants a whole word (*Oggi {fa} freddo*), and only the empty box says so.
 - Proposal: call it Complete the sentence where every box is a whole word (a space or an apostrophe before the brace). The name is also in the guide, in Stats and in the tests.
 - Status: open
 
-### B-39 The panel of an irregular verb (M)
+### B-40 The panel of an irregular verb (M)
 - Kind: interface
 - Seen in: u04, 28 December 2026, by the reader of the screens (`vb-scegliere`, `vb-andare`, `s-u04-z61`)
 - Problem: after a conjugation the six forms are listed in a sentence (“scegliere is irregular in the presente, so its forms are memorised: …”) and again in the table under it. And after *Mi dispiace* the table gives *dispiaccio, dispiaci…*, from which a beginner may conclude that “I'm sorry” is *io dispiaccio*.
