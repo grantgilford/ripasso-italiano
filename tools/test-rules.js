@@ -1081,6 +1081,10 @@ function twinChecks() {
     ["A te piace la pizza.", "Mi piace la pizza.", ""], ["A lei piace la musica.", "Gli piace la musica.", "", { en: ["He likes music."] }], ["A loro piace la musica.", "Gli piace la musica.", "", { en: ["He likes music."] }], ["A me dispiace, non posso.", "Mi dispiace, non posso.", ""], ["Un'idea buona mi sembra.", "Mi sembra un'idea buona.", ""], ["A noi mancherebbe!", "Ci mancherebbe!", ""], ["Una penna mi serve.", "Mi serve una penna.", ""], ["La pizza mi piace che fai.", "Mi piace la pizza che fai.", ""]]) {
     const res = say(typed, right, more); check(`${typed} for ${right}: wrong${why ? ", with its reason" : ""}`, !res.ok && (res.note || "") === why, show(res));
   }
+  // the right answer a wrong one is shown: the learner's own way of saying it put right, never a me to someone who didn't type it
+  for (const [typed, right, shown] of [["Sì, la cena mi è piaciuta molto.", "Sì, mi è piaciuta molto.", "Sì, mi è piaciuta molto."], ["Ti è piaciuto la pizza?", "Ti è piaciuta la pizza?", "Ti è piaciuta la pizza?"], ["A me piacciono la pizza.", "Mi piace la pizza.", "A me piace la pizza."], ["Può darmi una mani domani?", "Mi può dare una mano domani?", "Può darmi una mano domani?"]]) {
+    const res = say(typed, right); check(`${typed} for ${right}: wrong, and “${shown}” is the answer shown`, !res.ok && res.closest === shown, show(res));
+  }
   { // word order: what is liked may come first there too, from the same tiles
     const item = { id: "made-up-liked", unit: "u01", type: "sentence", it: ["Mi piace la musica italiana."], en: ["I like Italian music."], cloze: { text: "Mi {piace} la musica italiana.", hint: "piacere" }, explanation: "x" }; content.items[item.id] = item; app.reset(); app.setRandom(seeded(73));
     let ex = null; for (let n = 0; n < 600 && !ex; n++) { const e = app.makeExercise(item, { box: 1, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === "bank") ex = e; }
