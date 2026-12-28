@@ -223,7 +223,8 @@ for (const u of units) {
               if (o === ex.correct) continue;
               const r = reasons && reasons[o];
               if (!r || !/\S{2,}.*\s.*\S{2,}/.test(r) || /^(no|wrong|not a (form|word))\.?$/i.test(r.trim())) { fail("reasons", item, box, ex, `the wrong option “${o}” has no reason`); continue; }
-              if (k === 0 && box === 0) { const why = app.explainFor(ex, { ok: false, given: o }).why.join(" "); if (!why.includes("You chose " + o.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;"))) fail("reasons", item, box, ex, `choosing “${o}” isn't explained in the answer panel`); }
+              if (k === 0 && box === 0) { const why = app.explainFor(ex, { ok: false, given: o }).why.join(" "), en = ex.typeKey === "meaning" && arr(ex.optionSources[o].it)[0] !== o, said = o.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/'/g, "&#39;"); // an English meaning stands in quotation marks (from 9.67)
+                if (!why.includes("You chose " + (en ? `“${said}”` : said))) fail("reasons", item, box, ex, `choosing “${o}” isn't explained in the answer panel`); }
             }
           }
           if (k === 0) { // through answerOption itself

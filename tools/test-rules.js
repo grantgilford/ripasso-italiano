@@ -813,6 +813,9 @@ function openingChecks() {
   check("the article: one that isn't an article gets no such line", said(art, { given: "zz" })[0].startsWith("la is"), show(said(art, { given: "zz" })));
   const re = { id: "zz-r", unit: "u02", type: "reply", answer: ["Il francese è difficile."], options: ["La francese è difficile."], notes: { "La francese è difficile.": "francese is masculine here." } };
   check("a whole sentence chosen: no colon after its full stop", said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })[0] === "You chose La francese è difficile. francese is masculine here.", show(said({ item: re, typeKey: "reply", mode: "options" }, { given: "La francese è difficile." })));
+  const well = { id: "zz-w", unit: "u03", type: "vocab", it: "bene", en: ["well"], pos: "adverb" }, bread = { id: "zz-p", unit: "u03", type: "vocab", it: "pane", en: ["bread"], pos: "noun" }, mean = (o) => ({ item: bread, typeKey: "meaning", mode: "options", optionSources: { [o]: well } });
+  check("a wrong meaning: the English word chosen stands in quotation marks (“You chose well” read as praise)", said(mean("well"), { given: "well" })[0] === "You chose “well”: that is bene.", show(said(mean("well"), { given: "well" })));
+  check("a wrong meaning: an Italian word chosen doesn't", said(mean("bene"), { given: "bene" })[0] === "You chose bene: it means well.", show(said(mean("bene"), { given: "bene" })));
   const so = { id: "zz-o", unit: "u02", type: "sort", prompt: "The article, or nothing?", groups: ["the article", "nothing"], rows: [{ it: "… gatti sono pigri.", group: "the article", note: "In general." }] };
   check("sort: no “not nothing” when there are only two groups", said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})[0] === "… gatti sono pigri: the article. In general.", show(said({ item: so, typeKey: "sort", order: [0], lastSel: { 0: 1 } }, {})));
   tally(from);

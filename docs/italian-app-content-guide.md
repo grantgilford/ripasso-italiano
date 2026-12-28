@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.56)
+# Italian Practice App: Content Pack Guide (v3.57)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.66, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.67, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -36,6 +36,13 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.66, Ri
    - The passive *si* agrees with its noun, and so does a modal before it (*si possono pagare le tasse*); *si può pagare le tasse*, common in speech, counts as a mistake, as *si vende libri* does.
    - With *fare* + infinitive the pronouns always go with *fare*, never on the infinitive (*la faccio riparare*, *fammi vedere*); the doer is a direct object when the infinitive has no object of its own (*li faccio ridere*) and takes *a*, or *da*, when it has one (*gli faccio leggere la lettera*). Let me know is *fammi sapere*, never *lasciami sapere*.
    - *metterci* has a subject, the person or thing taking the time (*Ci metto un'ora*, *Il treno ci mette due ore*); *volerci* has no personal subject: the time needed is the subject, and the verb agrees with it (*Ci vuole un'ora*, *Ci vogliono due ore*).
+   - Nearly every infinitive ends in *-are*, *-ere* or *-ire* (not *tradurre*, *porre*, nor the reflexives in *-si*). The infinitive is more than the dictionary form (*Viaggiare è bello*), so of a mistake say what is missing: *lavorare* is the infinitive; the verb needs its ending.
+   - *-care* and *-gare*: in the present the *h* appears only before *i* (*cerchi, cerchiamo*); it is back before *e* in the future (*cercherò*).
+   - The plain present is usually right for what English says with “-ing” (*Lavoro*, I'm working); *stare* + gerund stresses “right now”. Accept it beside the plain present wherever the English is about now (*Sto aspettando Marco*), not for a plan (*Domani parto*) or a state (*Abito qui*).
+   - *pensare a* + a person or thing is think about, *pensare di* + infinitive is plan or think of doing. *pensare a* + infinitive is right too, so never make it a mistake.
+   - *visitare* is mostly for places; to visit a person is usually *andare a trovare*. *lavorare* is mainly for people; a machine that works *funziona* (and *non va* when it doesn't).
+   - After a question word the verb comes next, and a noun subject after it (*Dove lavora Marco?*); in speech the subject often comes first as the topic (*Marco dove lavora?*), and after *perché* it can also stand before the verb (*Perché Marco non mangia?*).
+   - *buono* shortens to *buon* wherever the article would be *un*: *un buon amico*, but *un buono studente*. A clock time usually takes *alle* (but *all'una*, *a mezzogiorno*).
 8. **Register labels for colloquial content.** In the colloquial unit (u18) every note about a word or phrase starts with its register in brackets, and from v9.60 so does every explanation and every note on a wrong option: *(neutral)*, *(mild)* (a softened swear word, fine in any company), *(informal)*, *(slang)*, *(youth slang)*, *(vulgar)* or *(regional)*, with a place or a qualifier after a comma where it helps: *(regional, Rome)*, *(youth slang, Milan)*, *(informal, blunt)*. A note about a wrong grammatical form (*mi ne vado*, *ce l'ho fatto*) has none. The unit's first note explains the scale, and the labels settled for the words opinions differ on are in the section on that unit. Vulgar items are limited to the few a learner needs to recognise.
 
 ## Pack format
@@ -534,6 +541,19 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **Wrong options one letter off** are the easy mistake here, because the rules are about one letter (*arancie*, *albergi*): in a reply or a question they pass as a slip when typed. Put them in a spot the mistake, an ending or a grid instead.
 - **The twelve of v9.66.** Twelve near-repeats gave way to new questions on the four thinnest sections (every noun has a gender, same word with two meanings, when Italian uses the article, the article follows the next word), two of them the unit's first conversations. A conversation suits gender well: *cara* or *caro* shows which thing is meant.
 - **A title that gives the answer.** A grid called Feminine plurals in -a, whose boxes are all *-a*, asks for nothing: name the group by a word (Nouns like il braccio).
+
+## The -are verbs unit (u03, bulked in v9.40, reviewed in v9.67)
+
+*Present tense: regular -are verbs* is the third unit, and most of its items are whole sentences the learner types, so what its review found was mostly right answers refused. What to watch when adding to it:
+
+- **Every way of saying it.** For a sentence about now, list *stare* + gerund beside the plain present. For a time word, list it first and last (*Stasera cucino io*, *Cucino io stasera*). For *stasera* add *questa sera*, for *qui* add *qua*, for *telefonare a* add *chiamare*, for *cominciare* add *iniziare*, for *abitare* add *vivere* (`tools/try-answers.js` says which the checker takes by itself).
+- **The first answer leaves the pronoun out** (*Paghiamo il conto*), as the lesson teaches, unless the pronoun is the point (*Pago io*) or the sentence would have fewer than three words, too few to build from tiles.
+- **A rewrite must have one right answer in kind.** *Telefono Marco* can be put right as *Telefono a Marco* or *Telefona Marco*, and *Presto un libro dalla biblioteca* as *Prendo in prestito…* or *…alla biblioteca*: say in the task what the sentence should mean.
+- **Verbs with two constructions** can't be the mistake, nor stand in a sort by preposition: *pensare a* or *di*, *desiderare* with *di* or nothing, *continuare a*, *provare a* and *cercare di* only with its own link.
+- **Match the pairs and what follows a verb.** *in cucina* and *in biblioteca* go with *giocare* as well as *entrare*: read every left side with every right side.
+- **The preposition *a* beside English.** Explanations have no italics, so *A sport takes a after giocare* can't be read. Put a word in front (the Italian word a; For a town, a: abito a Roma).
+- **An explanation that quotes the dialogue** must quote words that are in it: two named a verb that wasn't.
+- **An answer one letter from a wrong option** is the one the panel shows to whoever types that option: *Giochi al calcio?* beside *Giochi il calcio?* contradicted the note.
 
 ## Requesting a pack
 

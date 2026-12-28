@@ -1180,6 +1180,8 @@ async function newTypes(browser, origin) {
     check(L("What does it mean?: one of its glosses, with Enter, gives Correct"), ok(p, "Correct"), JSON.stringify(p));
     await one("v-tu", 1, "meanType"); await page.fill("#answer", "they"); await page.press("#answer", "Enter"); p = await panel();
     check(L("What does it mean?: a wrong one gives Not quite, with every gloss and Accept my answer"), ok(p, "Not quite") && /you \(informal, singular\)/.test(p.text) && !!(await page.$('.fb [data-act="accept"]')), JSON.stringify(p));
+    await one("v-bene", 1, "meanType"); await page.fill("#answer", "bread"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("What does it mean?: the other glosses follow as “Also right”, without the one already shown"), ok(p, "Not quite") && /Answer: well(?!,)/.test(p.text) && /Also right: fine(?!,)/.test(p.text), JSON.stringify(p));
     ex = await one("s-u02-01", 0);
     await layout(page, L("a new sentence: Word order"));
     const tapWords = async (ex, right) => { const used = new Set(), picks = ex.target.map(w => { const i = ex.tokens.findIndex((t, j) => t.n === w && !used.has(j)); used.add(i); return i; }); for (const i of right ? picks : picks.slice(-1)) await tap(page, `[data-pick="${i}"]`); };
