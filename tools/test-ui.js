@@ -1193,7 +1193,7 @@ async function newTypes(browser, origin) {
     await layout(page, L("Build the rewrite"));
     check(L("Build the rewrite: the sentence and the task, never the English, with the answer's words and two more"), /Tu lavori a Roma/.test(ex.prompt) && /Change the subject to loro/.test(ex.prompt) && !/They work in Rome/.test(ex.prompt) && ex.tokens.length === ex.target.length + 2, JSON.stringify(ex));
     await tapWords(ex, true); await page.keyboard.press("Enter"); p = await panel();
-    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation"), ok(p, "Correct") && /They work in Rome/.test(p.text) && /loro → -ano/.test(p.text), JSON.stringify(p));
+    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation"), ok(p, "Correct") && /They work in Rome/.test(p.text) && /stressed la-VO-ra-no/.test(p.text), JSON.stringify(p));
     ex = await one("t-u03-z02", 0); await tapWords(ex, false); await tap(page, '[data-act="checkBank"]'); p = await panel();
     check(L("Build the rewrite: a wrong order gives Not quite, with the right sentence"), ok(p, "Not quite") && /Loro lavorano a Roma/.test(p.text), JSON.stringify(p));
     ex = await one("vb-parlare", 0);
