@@ -541,6 +541,10 @@ const SETTLED = [
   [/(?<!in the present )the h appears only before i\b/i, "in the present only: the h is back before e in the future (giocherò)"],
   [/a clock time takes alle/i, "a clock time usually takes alle (all'una, a mezzogiorno)"],
   [/\bbuon before a masculine/i, "buono shortens to buon wherever the article would be un (un buono studente)"],
+  // from 9.72, the verb tenses
+  [/\binfix\b/i, "say it in plain words: -isc- appears in every form but noi and voi"],
+  [/(?<!nearly )\beverything else takes\b/i, "nearly everything else takes avere (riuscire and durare take essere)"],
+  [/\b(?:clock )?times are plural\b/i, "le tre is plural (sono le tre); l'una, mezzogiorno and mezzanotte aren't"],
 ];
 function british(where, s) {
   for (const [re, say] of SETTLED) if (re.test(s)) problem("Wordings settled otherwise (the guide, rule 7)", `${where}: “${String(s).match(re)[0]}”: ${say}`);
