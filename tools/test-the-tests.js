@@ -17,7 +17,7 @@
 
   and exits with code 1 unless every fault is caught. Run it by hand after changing a suite, and
   after changing the code a fault touches; a scheduled workflow (.github/workflows/weekly.yml)
-  runs it weekly, not on every pull request, since it runs a suite for each fault (126 of them at 9.68:
+  runs it weekly, not on every pull request, since it runs a suite for each fault (129 of them at 9.69:
   about an hour on GitHub).
 
   The list began with the eight faults of the review at 9.26 (three the suites then caught, five they
@@ -398,11 +398,20 @@ const FAULTS = [
     find: `const state = x.verbs.find(v => STARE_STATE.has(v));`, put: `const state = "";`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Sto restando in albergo.: wrong, saying why" },
   { id: "gerund-ending-forgiven", what: "the other ending of a gerund passes as a slip: Sto partando (9.68)",
-    find: ` || gerundEnd(...pair);`, put: `;`,
+    find: ` || gerundEnd(...pair)))`, put: `))`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Sto partando per Roma.: wrong, saying why" },
   { id: "another-gerund-forgiven", what: "a slip that makes another verb's gerund is forgiven: Sto invitando un'email for inviando (9.68)",
     find: `if (g) addIt(g.bare); `, put: ``,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Sto invitando un'email.: wrong" },
+  { id: "verb-ending-forgiven", what: "the ending of another group of verbs passes as a slip: Abitono for Abitano (9.69)",
+    find: ` || verbEnd(f, a);`, put: `;`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "Abitono a Bologna. for Abitano a Bologna.: a mistake, with its reason" },
+  { id: "verb-ending-too-strict", what: "any wrong vowel in the loro form counts as another group's ending: Se la caveno (9.69)",
+    find: `if (last && last.index === at && t[at] !== "e")`, put: `if (last && last.index === at)`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "Se la caveno. for Se la cavano.: still a slip, forgiven" },
+  { id: "noun-taken-for-a-verb", what: "a slip in a noun spelt like a verb's form is refused with a reason about the verb: la saleva for la saliva (9.69)",
+    find: `if (noun(a) && (aw.length === 1`, put: `if (false && (aw.length === 1`,
+    suite: "test-rules.js", args: ["--no-browser"], expect: "la saleva for la saliva: still a slip, forgiven" },
   { id: "gone-unit-to-the-first", what: "a Continue unit of u17, which has gone, opens at the first unit (9.59)",
     find: `at === LAST_UNIT_GONE && goneTo() || (first ? first.id : null)`, put: `(first ? first.id : null)`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "Continue at u17 opens at u18" },

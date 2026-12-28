@@ -90,17 +90,25 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 ### B-32 A verb's ending that a slip forgives (S)
 - Kind: answer checker
 - Seen in: u03, 28 December 2026, by the reader of 9.68 (`re-u03-t01`, `s-u03-t01`)
-- Problem: *Abitono a Bologna* for *Abitano*, and *Parlono*, *Ordinono*, are forgiven as a slip (“Check the spelling”), though *-ano* or *-ono* is what the unit teaches. Nine older replies offer such a form as a wrong option, with its reason, and accept it typed: `re-u04-03`, `re-u04-w08`, `re-u05-05`, `re-u07-01`, `re-u08-04`, `re-u08-07`, `re-u09-w04`, `re-u10-11`, `re-u21-03` (see B-07).
+- Problem: *Abitono a Bologna* for *Abitano*, and *Ordinono*, *Mangiono*, are forgiven as a slip (“Check the spelling”), though *-ano* or *-ono* is what the unit teaches. *Parlono* itself was refused already, by luck and with no reason: `t-u03-z18` shows it as a mistake to correct, so the app took it for a word it knows.
 - Proposal: as `gerundEnd` does for *-ando* and *-endo*: when the one letter that differs is the vowel before the last syllable of a *loro* form (*-ano*, *-ono*), or more widely in any ending of a verb, it is a mistake, with its reason.
-  - Must refuse: *Parlono italiano*; *Prendano il treno* for *Prendono* (a real form already, so refused today).
+  - Must refuse: *Abitono qui*; *Prendano il treno* for *Prendono* (a real form already, so refused today).
   - Must go on accepting: a slip in the stem (*Abtano*).
-- Status: open, asked of Grant with 9.68
+- Status: done in 9.69 (Grant: yes), as the wider of the two: any ending that belongs to another group of verbs is a mistake, with its reason (`verbEnd` in `index.html`): *abitono*, *parlete*, *parlevo*, *parlarò*, *parlessi*. A form that is a real word (*Prendano* for *Prendono*), refused before too, now has its reason. What it leaves is B-34.
 
 ### B-33 *stavo* + gerund for “was -ing” (S)
 - Kind: answer checker
 - Seen in: u03, 28 December 2026
 - Problem: *Stavo dormendo* is as right as *Dormivo* for “I was sleeping”, and is taken only where an item lists it (the units on the past do so in places).
 - Proposal: `inProgress` for the *imperfetto*, where the English has was or were + “-ing”; not with a length of time (*Ho dormito per due ore*).
+- Status: open
+
+### B-34 The endings a slip still forgives in a verb (S)
+- Kind: answer checker
+- Seen in: u03, 28 December 2026, while doing B-32
+- Problem: `verbEnd` knows the endings that say who and when. Three others with the same idea behind them are still forgiven as a slip: a participle's (*Ho mangiuto*, *Ho vendito* for *venduto*), an infinitive's (*Voglio mangiere*, and on a card *vendire* for *vendere*), and an ending with a letter missing rather than changed (*Parlamo* for *Parliamo*, *Parlerano* for *Parleranno*).
+- Proposal: the participle after a form of *avere* or *essere*, as `verbEnd` does; the infinitive only where the item isn't a flashcard, or ask Grant; *-amo* for *-iamo* as a mistake, and a single *n* or *m* in the future and the condizionale to be decided.
+  - Must go on accepting: a slip in a noun or an adjective that looks like a participle (*il vestato* for *il vestito*).
 - Status: open
 
 ## Checks a script could make
@@ -116,7 +124,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Kind: check
 - Seen in: corrected by hand in the units on irregular verbs (9.41), past and future (9.42) and nouns (9.65: *Quattro arancie* in `re-u02-z07`, *due albergi* in `re-u02-w09`) and regular -are verbs (9.67: two of the three wrong options of `re-u03-08`)
 - Problem: where a question is chosen first and typed later, a wrong option one letter away from a right answer can be forgiven as a slip when typed.
-- Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip. The other way round needs a look too: an accepted answer one letter from a wrong option is the one the panel shows for it, and may contradict the note (*Giochi al calcio?* beside *Giochi il calcio?* in `aq-u03-w22`, taken back in 9.67). Nine replies have such an option now, all a verb's ending: B-32.
+- Proposal: `tools/test-course.js` could type every wrong option at the boxes where the item is typed, and fail if it is accepted as a slip. The other way round needs a look too: an accepted answer one letter from a wrong option is the one the panel shows for it, and may contradict the note (*Giochi al calcio?* beside *Giochi il calcio?* in `aq-u03-w22`, taken back in 9.67). At 9.69 nine replies take one of their own wrong options when it is typed: `re-u04-03` (*veno*), `re-u04-w08` (*Stano*), `re-u05-05` (*Anderò*), `re-u07-01` (*ventiotto*), `re-u08-04` (*lentomente*), `re-u08-07` (*pocchi*), `re-u09-w04` (*Depende*), `re-u10-11` (*Dall'aeroporto*, from the airport, for *All'aeroporto*) and `re-u21-03` (*un pò*). The simplest cure is in the app: an answer that is one of the item's wrong options is never a slip, and shows that option's note.
 - Status: open
 
 ### B-08 Screens that fit above the keyboard here and not on GitHub (S)

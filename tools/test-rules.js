@@ -46,6 +46,9 @@
        beside Aspetto Marco, with pronouns, small adverbs, a greeting or a slip, in a translation, a reply and a question;
        refused with its reason for a plan (Sto partendo domani), a habit, a state (Sto restando a casa), venire, a rewrite
        and a blank; and refused with none where nothing certain can be said.
+    3r. The endings that tell the groups of verbs apart (from 9.69): one for another is a mistake, with its reason (abitono,
+       parlete, parlevo, parlarò; Prendano for Prendono, a real form, has its reason too), in every kind of exercise that
+       forgives a slip, while a slip elsewhere in the verb, or in a noun or a participle, is forgiven as before.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -900,6 +903,55 @@ function progressiveChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3r. a verb's ending from another group of verbs */
+function verbEndChecks() {
+  section("3r. The ending of another group of verbs is a mistake, with its reason (from 9.69)");
+  const from = T.total, TYPOS = { typos: true };
+  const LORO = (c, e, w) => `-${c} verbs have -${e} for loro: ${w}.`, VOI = (c, e, w) => `-${c} verbs have -${e} for voi: ${w}.`, IN = (c, e, t, w) => `-${c} verbs have -${e} in the ${t}: ${w}.`, WERE = (w) => `The loro form ends in -ano in the imperfetto: ${w}.`, ODD = (v, w) => `${v} is irregular here: ${w}.`;
+  // [typed, the right answer, the reason the panel gives]
+  const WRONG = [
+    ["Parlono italiano.", "Parlano italiano.", LORO("are", "ano", "parlano")], ["Abitono a Bologna.", "Abitano a Bologna.", LORO("are", "ano", "abitano")], ["Loro mangiono qui.", "Loro mangiano qui.", LORO("are", "ano", "mangiano")],
+    ["Si alzono presto.", "Si alzano presto.", LORO("are", "ano", "alzano")], ["Mi aspettono", "Mi aspettano.", LORO("are", "ano", "aspettano")], ["M'aspettono", "M'aspettano.", LORO("are", "ano", "aspettano")],
+    ["Prendano il treno.", "Prendono il treno.", LORO("ere", "ono", "prendono")], ["Partano domani.", "Partono domani.", LORO("ire", "ono", "partono")], ["Vengano anche loro.", "Vengono anche loro.", LORO("ire", "ono", "vengono")],
+    ["Spero che parlano piano.", "Spero che parlino piano.", LORO("are", "ino", "parlino").replace("loro", "loro in the congiuntivo presente")], ["È meglio che vadino via.", "È meglio che vadano via.", ODD("andare", "vadano")],
+    ["Parlete italiano?", "Parlate italiano?", VOI("are", "ate", "parlate")], ["Prendate il treno?", "Prendete il treno?", VOI("ere", "ete", "prendete")], ["Dormete bene?", "Dormite bene?", VOI("ire", "ite", "dormite")], ["Avate fame?", "Avete fame?", VOI("ere", "ete", "avete")],
+    ["Alzetevi!", "Alzatevi!", VOI("are", "ate", "alzate")], ["Portetemi il conto.", "Portatemi il conto.", VOI("are", "ate", "portate")], ["Proponate un film?", "Proponete un film?", ODD("proporre", "proponete")],
+    ["Parlevo con Anna.", "Parlavo con Anna.", IN("are", "avo", "imperfetto", "parlavo")], ["Lavorevamo insieme.", "Lavoravamo insieme.", IN("are", "avamo", "imperfetto", "lavoravamo")], ["Dormevo.", "Dormivo.", IN("ire", "ivo", "imperfetto", "dormivo")], ["Facavo colazione.", "Facevo colazione.", ODD("fare", "facevo")],
+    ["Parlavono piano.", "Parlavano piano.", WERE("parlavano")], ["Erono stanchi.", "Erano stanchi.", WERE("erano")], ["C'erono tutti.", "C'erano tutti.", WERE("erano")],
+    ["Parlarò con Anna.", "Parlerò con Anna.", IN("are", "erò", "futuro", "parlerò")], ["Prendirò il treno.", "Prenderò il treno.", IN("ere", "erò", "futuro", "prenderò")], ["Finerò domani.", "Finirò domani.", IN("ire", "irò", "futuro", "finirò")],
+    ["Parlarei con lui.", "Parlerei con lui.", IN("are", "erei", "condizionale", "parlerei")], ["Se parlessi bene…", "Se parlassi bene…", IN("are", "assi", "congiuntivo imperfetto", "parlassi")],
+  ];
+  for (const settings of [{}, { accents: "strict" }]) for (const [typed, right, why] of WRONG) {
+    Object.assign(app.reset().settings, settings);
+    const r = app.checkAnswer(typed, [right], TYPOS);
+    check(`${typed} for ${right}${settings.accents ? " (strict accents)" : ""}: a mistake, with its reason`, !r.ok && r.note === why, `checkAnswer gave ${show(r)}`);
+  }
+  // A slip in the stem, or in what every group has alike, is forgiven as before; and so is one in a noun, an adjective or a participle that looks like a verb's form
+  for (const [typed, right] of [["Abtano a Bologna.", "Abitano a Bologna."], ["Ablitano a Bologna.", "Abitano a Bologna."], ["Ordenano una pizza.", "Ordinano una pizza."], ["Parloamo piano.", "Parliamo piano."], ["Parlerobbe con lui.", "Parlerebbe con lui."], ["Se la caveno.", "Se la cavano."],
+    ["Non parliete.", "Non parliate."], ["Studio l'italiono.", "Studio l'italiano."], ["Guardo le partete.", "Guardo le partite."], ["Sono invitete.", "Sono invitate."], ["la saleva", "la saliva"], ["È leggaro.", "È leggero."], ["trattono", "trattino"], ["il passeggano", "il passeggino"]]) {
+    app.reset(); const r = app.checkAnswer(typed, [right], TYPOS);
+    check(`${typed} for ${right}: still a slip, forgiven`, r.ok && r.note === "Check the spelling: " + right, `checkAnswer gave ${show(r)}`);
+  }
+  { app.reset(); const r = app.checkAnswer("Abitono qui.", ["Vivono qui.", "Abitano qui."], TYPOS); check("the panel compares with the answer it is one letter from", !r.ok && r.closest === "Abitano qui.", show(r)); }
+  { app.reset(); const r = app.checkAnswer("Parlaro con Anna.", ["Parlerò con Anna."], TYPOS); check("Parlaro for Parlerò, with the accent missing too: a mistake, with its reason", !r.ok && r.note === IN("are", "erò", "futuro", "parlerò"), show(r)); }
+  { app.reset(); const r = app.checkAnswer("Prendano il treno.", ["Prendono il treno.", "Prendano il treno."], TYPOS); check("a form that is an accepted answer is right, whatever it is one letter from", r.ok && !r.note, show(r)); }
+  { app.reset(); const r = app.checkAnswer("Ciao Anna, abitono qui.", ["Abitano qui."], { typos: true, to: { type: "reply", who: "Anna", answer: ["Abitano qui."] } }); check("behind a greeting it is a mistake too, with its reason", !r.ok && r.note === LORO("are", "ano", "abitano"), show(r)); }
+  { Object.assign(app.reset().settings, { typos: false }); const r = app.checkAnswer("Abitono qui.", ["Abitano qui."], TYPOS); check("with Typo tolerance off it is a mistake like any other", !r.ok, show(r)); }
+  { app.reset(); const r = app.checkAnswer("the piono", ["the piano"], { english: true, typos: true }); check("the rule is for Italian: a slip in English is forgiven", r.ok, show(r)); }
+  { // through answerTyped, in each kind that forgives a slip
+    const item = { id: "made-up-ending", unit: "u01", type: "sentence", it: ["Abitano a Bologna."], en: ["They live in Bologna."], explanation: "x" }; content.items[item.id] = item;
+    for (const kind of ["translate", "listen"]) {
+      let ex = null; app.reset(); app.setListen(() => true); app.setRandom(seeded(69));
+      for (let n = 0; n < 400 && !ex; n++) { const e = app.makeExercise(item, { box: 5, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === kind && e.mode === "typed") ex = e; }
+      const fb = ex ? app.answer(ex, "Abitono a Bologna.") : {}, slip = ex ? app.answer(ex, "Abtano a Bologna.") : {};
+      app.setListen(() => false);
+      check(`${kind}: Abitono is Not quite, saying why, and Abtano a slip`, !!ex && fb.ok === false && fb.note === LORO("are", "ano", "abitano") && slip.ok === true, show([!!ex, fb.ok, fb.note, slip.ok]));
+    }
+    delete content.items[item.id];
+  }
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3p. the spelling of c and g; three other right answers */
 {
   section("3p. An h or an i missing or added after c or g is a mistake; three other right answers (from 9.66)");
@@ -1526,6 +1578,7 @@ async function browserChecks() {
   compoundDrillChecks();
   stareDrillChecks();
   progressiveChecks();
+  verbEndChecks();
   prepDrillChecks();
   practiceTypesChecks();
   wildChecks();
