@@ -29878,7 +29878,7 @@ function renderSettings() {
   return screenHead("Settings", { back: "you", backLabel: "You" })
     + group("Answers", [
       row("accents", "Accents", [["lenient", "Lenient"], ["strict", "Strict"]], "Lenient accepts perche for perché and points out the accent; strict counts a missing or wrong accent as a mistake."),
-      row("typos", "Typo tolerance", [[true, "On"], [false, "Off"]], "On: one wrong letter is forgiven in a word of five or more letters, as long as the ending is right. A missing or extra h or i after c or g (medichi for medici) is always a mistake. It applies to typed recall, translations and flashcards; drills of endings and forms always want the exact spelling."),
+      row("typos", "Typo tolerance", [[true, "On"], [false, "Off"]], "On: one wrong letter is forgiven in a word of five or more letters, as long as the ending is right. A missing or extra h or i after c or g (medichi for medici) and the wrong ending on a verb (abitono for abitano) are always mistakes. It applies to typed recall, translations and flashcards; drills of endings and forms always want the exact spelling."),
       row("explain", "Explanations", [["wrong", "After mistakes"], ["always", "After every answer"]], "A new item's first exercise always shows its explanation.")])
     + group("Daily practice", [
       row("goal", "Daily goal (XP)", [[15, "15"], [30, "30"], [50, "50"], [80, "80"]]),
