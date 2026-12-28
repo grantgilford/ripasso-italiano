@@ -843,6 +843,8 @@ function progressiveChecks() {
     [sen("They're coming tomorrow.", "Vengono domani."), [["Stanno venendo domani.", PLAN]]],
     [sen("I'm leaving for Rome.", "Parto per Roma."), [["Sto partendo per Roma.", ok], ["Sto partando per Roma.", "Only -are verbs have -ando in the gerund; the others have -endo: partendo."], ["Sto partedo per Roma.", { ok: "Check the spelling" }]]],
     [sen("What are you doing?", "Cosa fai?"), [["Cosa stai facendo?", ok], ["Cosa stai facando?", "fare is irregular here: its gerund is facendo."]]],
+    [sen("When are you leaving?", "Quando parti?"), [["Quando stai partendo?", PLAN]]],
+    [sen("I'm sending an email.", "Invio un'email."), [["Sto inviando un'email.", ok], ["Sto invitando un'email.", ""]]],
     [sen("They're selling the house.", "Vendono la casa."), [["Stanno vendendo la casa.", ok], ["Stanno venendo la casa.", ""]]],
     [sen("I'm waiting for her.", "La aspetto."), [["Sto aspettandola.", ok], ["Sto aspettendola.", "-are verbs have -ando in the gerund: aspettando."]]],
     [sen("How long have you been studying it?", "Da quanto tempo lo studi?", "Lo studio?"), [["Da quanto tempo lo stai studiando?", ok], ["Lo sto studiando?", ok]]],
