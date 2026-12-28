@@ -51,6 +51,7 @@
        forgives a slip, while a slip elsewhere in the verb, or in a noun or a participle, is forgiven as before.
     3s. Words that mean exactly the same (from 9.70): questa sera for stasera, qua for qui, là for lì, per piacere for per
        favore, in a whole sentence, never in a blank, a word's own card or a set phrase (di qua, più in là).
+       Also the pronoun the verb shows, after the word a reply opens with (Sì, noi abbiamo due figli) and after E in a question.
     3t. One of a reply's or a question's own wrong options, typed instead of chosen (from 9.70): never forgiven as a slip,
        and its note says why; and none of the course's is taken.
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
@@ -986,6 +987,14 @@ function twinChecks() {
       check(`${kind}: ${text} is ${ok ? "right" : "Not quite"}`, !!ex && fb.ok === ok, show([!!ex, fb.ok, fb.note]));
     }
     delete content.items[item.id];
+  }
+
+  { // the pronoun the verb shows, after the word a reply opens with, and after E in a question (from 9.70)
+    const reply = (typed, right) => { app.reset(); return app.checkAnswer(typed, [right], { typos: true, pronounAny: true, twins: true }); }, ask = (typed, right) => { app.reset(); return app.checkAnswer(typed, [right], { typos: true, pronounAny: true, question: true, twins: true }); };
+    for (const [typed, right] of [["Sì, noi abbiamo due figli.", "Sì, abbiamo due figli."], ["Sì, abbiamo due figli.", "Sì, noi abbiamo due figli."], ["Perché io ho fretta!", "Perché ho fretta!"], ["No, grazie, io non ho fame.", "No, grazie, non ho fame."], ["Certo, noi veniamo!", "Certo, veniamo!"]]) check(`${typed} for ${right}: right`, reply(typed, right).ok, show(reply(typed, right)));
+    for (const [typed, right] of [["Sì, voi abbiamo due figli.", "Sì, abbiamo due figli."], ["No, lui non ho fame.", "No, non ho fame."], ["Sì, noi.", "Sì."]]) check(`${typed} for ${right}: wrong`, !reply(typed, right).ok, show(reply(typed, right)));
+    for (const [typed, right] of [["E tu dove lavori?", "Dove lavori?"], ["E Lei che lavoro fa?", "Che lavoro fa?"], ["Lei che mestiere fa?", "Che mestiere fa?"]]) check(`${typed} for ${right}: right`, ask(typed, right).ok, show(ask(typed, right)));
+    for (const [typed, right] of [["E tu dove lavorano?", "Dove lavorano?"], ["E voi che lavoro fa?", "Che lavoro fa?"]]) check(`${typed} for ${right}: wrong`, !ask(typed, right).ok, show(ask(typed, right)));
   }
   tally(from);
 

@@ -65,7 +65,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-21 Other openings in a reply or a question (S)
 - Kind: answer checker
-- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question)
+- Seen in: while doing B-01, 24 December 2026, and u03, 27 December 2026 (*E tu dove lavori?*, *E Lei che cosa studia?*: *E* and the pronoun in front of a question; both are taken from 9.70, and so is the pronoun after *sì*, *no* or *perché* in a reply)
 - Problem: B-01 takes greetings, words that ask for attention, names and titles. Still to be listed in each item: *per favore* before a question (*Per favore, c'è un bancomat qui vicino?*), *allora*, *pronto* on the phone, *piacere*, and another greeting where the `cue` asks for one (*Salve, come sta?* for *Buongiorno, come sta?*). A slip in the greeting itself (*Buongiono*) isn't forgiven, an accent left out of a name (*Papa* for *Papà*) passes with no note, and *scusate* to the staff of a shop or a hotel is refused, though it is often said, because the lesson keeps it for several people.
 - Proposal: *per favore* in front or at the end wherever the `cue` is a request; the rest only if reports ask for them.
 - Status: open

@@ -25232,13 +25232,19 @@ function tuHint(item) {
 }
 // Ask the question (from 9.36): in a question a subject pronoun the verb shows may also stand before the question word
 // (Tu di dove sei?) or at the end (Di dove sei tu?); the question with it is the question without it
-const QUESTION_LEAD = /^(?:(?:di|da|a|in|con|per|su|tra|fra) )?(?:dove|dov'|quando|come|com'|perché|chi|che|cosa|quale|qual|quali|quanto|quanta|quanti|quante)(?: |(?<=')|$)(?:(?:ora|cosa|tipo|anni|persone) )?/;
+const QUESTION_LEAD = /^(?:(?:di|da|a|in|con|per|su|tra|fra) )?(?:dove|dov'|quando|come|com'|perché|chi|che|cosa|quale|qual|quali|quanto|quanta|quanti|quante)(?: |(?<=')|$)(?:(?:ora|cosa|tipo|anni|persone|lavoro|mestiere|tempo) )?/;
 function questionPronoun(t) {
-  let m = t.match(/^(io|tu|lui|lei|noi|voi|loro) (.+)$/), v;
+  let m = t.match(/^(?:e )?(io|tu|lui|lei|noi|voi|loro) (.+)$/), v; // E tu dove lavori? is right too (from 9.70)
   if (m && (v = leadVerb(m[2].replace(QUESTION_LEAD, ""))) && v.ps.has(SUBJ_PERSON[m[1]])) return m[2];
   m = t.match(/^(.+) (io|tu|lui|lei|noi|voi|loro)$/);
   if (m && !/(^| )anche$/.test(m[1]) && (v = leadVerb(m[1].replace(QUESTION_LEAD, ""))) && v.ps.has(SUBJ_PERSON[m[2]])) return m[1]; // anche tu at the end keeps its tu
   return null;
+}
+// Write the reply (from 9.70): the pronoun the verb shows may also stand after the word the reply opens with (Sì, noi abbiamo due figli;
+// Perché io ho fretta): the reply without it, or null
+function replyPronoun(t) {
+  const m = t.match(/^((?:sì|si|no|certo|perché|perche|purtroppo|volentieri)(?: grazie| certo)?) (io|tu|lui|lei|noi|voi|loro) (.+)$/);
+  return m && pronounFits(m[2], m[3], null) ? m[1] + " " + m[3] : null;
 }
 /* Write the reply and Write the question (from 9.64): in front of any right answer there may be a greeting, a word that asks for
    attention (scusa, senta…) and the name or title of the person spoken to; a name may follow the sì, no, certo or grazie a reply
@@ -25414,6 +25420,10 @@ function matchAnswer(typed, accepted, opts) {
     list.slice().forEach((a, k) => { const m = a.match(/^(io|tu|lui|lei|noi|voi|loro) (.+)$/); if (m && !list.includes(m[2]) && pronounFits(m[1], m[2], null)) { list.push(m[2]); src.push(src[k]); } });
     const m = t.match(/^(io|tu|lui|lei|noi|voi|loro) (.+)$/);
     if (m && pronounFits(m[1], m[2], opts.pronounAny ? null : opts.pronoun)) tForms.push(m[2]);
+  }
+  if (opts.pronounAny && !opts.question) { // Write the reply: the same after sì, no, perché…
+    list.slice().forEach((a, k) => { const q = replyPronoun(a); if (q && !list.includes(q)) { list.push(q); src.push(src[k]); } });
+    const q = opts.to && typedOption(opts.to, typed) != null ? null : replyPronoun(t); if (q) tForms.push(q); // Perché loro mi hanno rubato la moto may be the mistake asked about
   }
   if (opts.question) { // Ask the question: the pronoun before the question word or at the end, added or left out
     list.slice().forEach((a, k) => { const q = questionPronoun(a); if (q && !list.includes(q)) { list.push(q); src.push(src[k]); } });
