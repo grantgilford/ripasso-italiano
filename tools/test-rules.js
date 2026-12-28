@@ -934,6 +934,7 @@ function verbEndChecks() {
   }
   { app.reset(); const r = app.checkAnswer("Abitono qui.", ["Vivono qui.", "Abitano qui."], TYPOS); check("the panel compares with the answer it is one letter from", !r.ok && r.closest === "Abitano qui.", show(r)); }
   { app.reset(); const r = app.checkAnswer("Parlaro con Anna.", ["Parlerò con Anna."], TYPOS); check("Parlaro for Parlerò, with the accent missing too: a mistake, with its reason", !r.ok && r.note === IN("are", "erò", "futuro", "parlerò"), show(r)); }
+  { app.reset(); const r = app.checkAnswer("Perche abitono qui?", ["Perché abitano qui?"], TYPOS); check("Perche abitono qui?, with another word's accent missing: a mistake, with its reason", !r.ok && r.note === LORO("are", "ano", "abitano"), show(r)); }
   { app.reset(); const r = app.checkAnswer("Prendano il treno.", ["Prendono il treno.", "Prendano il treno."], TYPOS); check("a form that is an accepted answer is right, whatever it is one letter from", r.ok && !r.note, show(r)); }
   { app.reset(); const r = app.checkAnswer("Ciao Anna, abitono qui.", ["Abitano qui."], { typos: true, to: { type: "reply", who: "Anna", answer: ["Abitano qui."] } }); check("behind a greeting it is a mistake too, with its reason", !r.ok && r.note === LORO("are", "ano", "abitano"), show(r)); }
   { Object.assign(app.reset().settings, { typos: false }); const r = app.checkAnswer("Abitono qui.", ["Abitano qui."], TYPOS); check("with Typo tolerance off it is a mistake like any other", !r.ok, show(r)); }

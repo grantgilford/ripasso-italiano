@@ -26926,7 +26926,8 @@ const THEME = { // the vowel, in each tense, but for the loro form's last one (L
   condizionale: /([aei])r(?:ei|esti|ebbe|emmo|este|ebbero)$/, congiuntivo_imperfetto: /([aei])(?:ssi|sse|ssimo|ste|ssero)$/ };
 const LORO_END = /([aoi])no$/;
 function verbEnd(typed, target) {
-  const tw = typed.split(" "), aw = target.split(" "), k = tw.findIndex((w, i) => w !== aw[i]), bare = (w) => deaccent(w).replace(/^\p{L}+'/u, "");
+  const tw = typed.split(" "), aw = target.split(" "), bare = (w) => deaccent(w).replace(/^\p{L}+'/u, ""), k = tw.findIndex((w, i) => bare(w) !== bare(aw[i])); // not a word with only its accent wrong (Perche abitono qui?)
+  if (k < 0) return "";
   const word = aw[k].replace(/^\p{L}+'/u, ""), t = bare(tw[k]), a = bare(aw[k]), at = [...a].findIndex((c, i) => c !== t[i]);
   if (t.length !== a.length || t.slice(at + 1) !== a.slice(at + 1) || !/[aeio]/.test(a[at]) || !/[aeio]/.test(t[at])) return "";
   const cut = a.match(/^(.+[aei]te)(?:[mtcv][ie]|glie|li)?(?:l[oaie]|ne)?$/), forms = cut && cut[1] !== a ? [word, cut[1]] : [word]; // alzatevi, portatemelo
