@@ -1085,6 +1085,20 @@ async function newTypes(browser, origin) {
     await tap(page, '[data-act="checkSort"]'); p = await panel();
     check(L("Sort the words: one wrong gives Not quite, with every row's right group marked and the reason"), ok(p, "Not quite") && (await page.$$(".sortseg .right")).length === ex.order.length && (await page.$$(".sortseg .wrong")).length === 1 && /, not /.test(p.text), JSON.stringify(p));
 
+    const broken = await page.evaluate(() => { // every sort of the course (9.70): no word is broken in two for want of room beside the groups
+      const out = [], range = document.createRange();
+      for (const it of content.list.filter(i => i.type === "sort")) {
+        const ex = makeExercise(it, Object.assign({}, rec(it.id), { box: 0 }));
+        session = { kind: "unit", unitId: it.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false }; S.screen = "session"; S.feedback = null; render();
+        for (const sw of document.querySelectorAll(".sortrow .sw")) for (const m of sw.textContent.matchAll(/[\p{L}'’]+/gu)) {
+          range.setStart(sw.firstChild, m.index); range.setEnd(sw.firstChild, m.index + m[0].length);
+          if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push(`${it.id}: ${m[0]}`);
+        }
+      }
+      return out;
+    });
+    check(L("Sort the words: no word of the course is broken across two lines"), !broken.length, broken.length + ": " + broken.slice(0, 6).join("; "));
+
     // Match the pairs
     ex = await one("ma-u01-z01");
     await layout(page, L("Match the pairs"));
@@ -1321,6 +1335,9 @@ async function newTypes(browser, origin) {
     await page.fill("#answer", "Scusi, di dove sei?"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Ask the question: Scusi to a friend gives Not quite, and says that scusi is for someone you call Lei"), ok(p, "Not quite") && /You typed: Scusi, di dove sei\?/.test(p.text) && /Scusi is for someone you call Lei\. Here you're speaking to someone you call tu: scusa\./.test(p.text), JSON.stringify(p));
     await layout(page, L("Write the question, the greeting wrong"));
+
+    ex = await one("aq-u04-t03", 0); // two people answer, named in English (9.70)
+    check(L("Ask the question: two people “answer”, and their names are joined in English"), /^Luca and Sara answer$/.test(await page.textContent(".prompt .who")), await page.textContent(".prompt .who"));
 
     // Where does it go?: a gap tapped when new, the whole sentence typed later
     ex = await one("pl-u08-z04", 0);

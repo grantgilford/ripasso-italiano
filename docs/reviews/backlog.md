@@ -214,7 +214,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-13 Italian words in explanations look like the English around them (L)
 - Kind: course-wide content, interface
-- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*), and u03, 27 December 2026 (*A town takes a, a country in*; *A sport takes a after giocare*: the preposition *a* reads as the English one)
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*), and u03, 27 December 2026 (*A town takes a, a country in*; *A sport takes a after giocare*: the preposition *a* reads as the English one), and u04, 28 December 2026, by the reader of the screens (*So is right*, *non riesco a is trying and failing*)
 - Problem: the lessons set Italian in italics; explanations and notes can't. So *No answers the question*, *is siete. americani is plural* or *To a lady you call Lei, è.* take a second reading.
 - Proposal: let explanations and notes use the lessons' `*…*`, drawn in italics; then a scripted first pass that marks the words the content knows as Italian, read over unit by unit. The reports, Look up and the tests that read explanations must ignore the marks.
 - Status: open, for later. Grant (24 December 2026): not yet, but a good idea to come back to. Start with a trial on one unit
@@ -237,7 +237,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-16 A long answer panel doesn't show that it scrolls (S)
 - Kind: interface
-- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured)
+- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it)
 - Problem: the panel stops at about 500 pixels and its text scrolls inside. Where the cut falls between two lines nothing shows that there is more, and Read the rule and Flag this item may be out of sight.
 - Proposal: a soft edge above Continue while there is more below. Must keep the contrast rules in both themes.
 - Status: open
@@ -293,8 +293,29 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-26 One style for the lines round an exercise (S)
 - Kind: interface
-- Seen in: u02, 26 December 2026, and u03, 27 December 2026, by the readers of the screens
+- Seen in: u02, 26 December 2026, and u03, 27 December 2026, by the readers of the screens, and u04, 28 December 2026 (*Finalmente … a capire!: riuscire* after a sort, and *These work: … / · …* with a stray dot where a line begins)
 - Problem: small lines differ from one kind of exercise to another: some begin with a capital and some don't, some end in a full stop, and the other right answers are led in by “Also right:”, “also right:” or nothing.
 - Proposal: list every such line in `index.html`, choose one style (a capital, no full stop on a label), and change them together. The tests that read the lines have to follow.
 - To take up with it (u03): “Tick every one that works” and “These work:” under a question such as *Which of these are infinitives?*, where “Tick every right one” would fit every prompt; and *(formal)* inside the quotation marks of what someone says (55 replies): “Good evening, what would you like?” (formal), moved where the line is drawn, not in the data, which the checker reads.
 - Status: open; from 9.66 the other right answers are always led in by “Also right:”, and from 9.67 the other meanings of a word too
+
+### B-37 The speaker beside a sentence with a word missing (S)
+- Kind: interface
+- Seen in: u04, 28 December 2026, by the reader of the screens (`pl-u04-w03`, `pl-u04-w06`)
+- Problem: in Where does it go? and Add it, the speaker on the question reads the sentence without its word. Where the word is an adverb that is good Italian; where it isn't (*Non riesco trovare il telefono*, *La lezione sta finire*), the learner hears a mistake read out in a good voice.
+- Proposal: leave that speaker out where the sentence is wrong without the word (a flag on the item, or by the word: *a*, *di*, *per*, *che*, *non*), and keep the panel's, which reads the whole sentence. The interface test counts the speakers.
+- Status: open
+
+### B-38 “Complete the endings” where the whole verb is missing (S)
+- Kind: interface
+- Seen in: u04, 28 December 2026, by the reader of the screens (`en-u04-11`; about 26 of the unit's 34)
+- Problem: the exercise is called Complete the endings, but in many items a box wants a whole word (*Oggi {fa} freddo*), and only the empty box says so.
+- Proposal: call it Complete the sentence where every box is a whole word (a space or an apostrophe before the brace). The name is also in the guide, in Stats and in the tests.
+- Status: open
+
+### B-39 The panel of an irregular verb (M)
+- Kind: interface
+- Seen in: u04, 28 December 2026, by the reader of the screens (`vb-scegliere`, `vb-andare`, `s-u04-z61`)
+- Problem: after a conjugation the six forms are listed in a sentence (“scegliere is irregular in the presente, so its forms are memorised: …”) and again in the table under it. And after *Mi dispiace* the table gives *dispiaccio, dispiaci…*, from which a beginner may conclude that “I'm sorry” is *io dispiaccio*.
+- Proposal: leave the list out of the sentence where the table follows, in plainer words (“scegliere is irregular in the present: learn its forms by heart”); and for the verbs used mostly in the third person (*dispiacere*, *convenire*, *parere*, *bastare*…) show *mi dispiace, ti dispiace, le dispiace…* instead of the table.
+- Status: open

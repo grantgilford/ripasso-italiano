@@ -69,6 +69,7 @@ catch (e) { console.error("Could not load the app's content:\n" + e.stack); proc
 app.buildContent();
 const content = app.getContent();
 const { LESSONS, VERB_GYM, VG_TENSES, ID_ALIASES, normalize } = app;
+const INFINITIVES = new Set(VERB_GYM.map(v => normalize(v.it)));
 const arr = x => Array.isArray(x) ? x : (x == null ? [] : [x]);
 
 const units = content.unitById;
@@ -129,6 +130,9 @@ for (const it of allItems) {
       const filled = normalize(pc.parts.map((p, i) => p + (i < pc.blanks.length ? pc.blanks[i][0] : "")).join(""));
       if (!arr(it.it).some(s => normalize(s) === filled)) problem("Clozes that don't match their sentence", `${where}: “${cz.text}” filled in isn't among ${arr(it.it).map(s => "“" + s + "”").join(", ")}`);
     }
+    // a blank for a verb: where the English is a plain “you”, the hint must say which (stare, tu), or a right sta or state is refused (9.70)
+    if (INFINITIVES.has(normalize(cz.hint || "")) && arr(it.en).some(s => /\byou\b/i.test(s)) && !arr(it.en).some(s => /plural|formal|friend|madam|\bsir\b/i.test(s))
+      && !/(^|[^\p{L}])(tu|voi|lei|ti|vi|te|tuo|tua|tuoi|tue|vostr\p{L}+)(?!\p{L})|^\p{Lu}\p{L}+, /iu.test(cz.text.replace(/\{[^}]*\}/g, "")) && /(i|te)$/.test(app.parseCloze(cz.text).blanks[0][0])) problem("Blanks whose hint doesn't say which “you”", `${where}: “${cz.text}” (${cz.hint}): say tu, voi or Lei in the hint`);
     if (!Array.isArray(cz.options)) continue;
     const parsed = app.parseCloze(cz.text);
     const first = parsed.blanks[0].map(normalize);

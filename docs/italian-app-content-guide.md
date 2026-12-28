@@ -580,6 +580,8 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **The verbs with a twin.** *fare* or *dare una festa*, *fare*, *dare* or *sostenere un esame*, *togliere* or *togliersi le scarpe*, *restare* beside *rimanere*, *prendere* beside *bere*: a blank whose hint doesn't name the verb must take each that fits.
 - **“Are you coming?” isn't “Do you want to come?”** An answer that changes what the English says stays out, however natural: *Vuoi un caffè?* for Do you feel like a coffee?
 - **Taken out as mistakes,** because they are right: *Oggi è freddo*, *Il treno è per partire*, *Dò un libro*, *Signora, vuole aspettare un momento?*. A mistake to spot has to be one in every context, not only the less usual way.
+- **A blank says which “you”.** *Come {stai}?* with the hint *stare* refused *sta* and *state*, which fit as well: the hint is *stare, tu* (`check-content.js` reports the others).
+- **-re becomes -te.** Say so of *voi* (*fare* → *fate*), not that it “looks like the infinitive”: beside *state* and *stare* a beginner sees two different words.
 - **The note on a wrong *lui* form.** *sta*, *va* and *dice* are he, she **and** formal *Lei*: say all three, or say whose form was needed.
 - **The 25 of v9.70.** Twenty-five near-repeats gave way to new questions on the thinnest sections (avere, sapere and conoscere, “can”, asking and offering, the pattern of the irregular forms). Don't add another *Ho paura dei cani*, *So nuotare* (five are left), *Vado dal medico*, *dobbiamo* or *Ti va di uscire?*
 
