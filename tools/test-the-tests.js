@@ -2,7 +2,7 @@
 /*
   Test the tests: would the suites notice if the app broke? (from 9.27)
 
-  Usage:  node tools/test-the-tests.js [--only id,id] [--suite test-rules.js] [--jobs 3] [--list] [--no-speed] [--keep] [--out DIR]
+  Usage:  node tools/test-the-tests.js [--only id,id] [--suite test-rules.js] [--jobs 3] [--list] [--texts] [--no-speed] [--keep] [--out DIR]
 
   A test that passes says little unless it can fail. This holds a list of small faults, each a single
   exact replacement of text in a copy of index.html (the real file is never touched) with the suite
@@ -237,6 +237,9 @@ const FAULTS = [
   { id: "multi-colon", what: "a Which ones work? question runs into its sentence after a colon: Which of these say: I work? (9.66)",
     find: `"prompt":"Which of these say “I work”?"`, put: `"prompt":"Which of these say: I work?"`,
     suite: "check-content.js", expect: "Which ones work?: a sentence after a colon" },
+  { id: "english-unquoted", what: "a note in a unit put right for it names its English without quotation marks: molto means very (9.73)",
+    find: `Before an adjective molto means “very” and never changes: molto luminoso.`, put: `Before an adjective molto means very and never changes: molto luminoso.`,
+    suite: "check-content.js", expect: "English named without quotation marks" },
   { id: "compound-ne-not-elided", what: "the compound tenses never elide ne: se ne era andato (9.33)",
     find: `const last = pr[pr.length - 1], elide = (last === "ne" || last === "la") && /^[aeiouàèéìòùh]/i.test(a);`, put: `const last = pr[pr.length - 1], elide = last === "la" && /^[aeiouàèéìòùh]/i.test(a);`,
     suite: "check-content.js", expect: "compoundForms disagrees with the Verbs section" },
@@ -334,7 +337,7 @@ const FAULTS = [
     find: `accepted: toPl ? [pl].concat(arr(item.plAlso || [])) : [sing]`, put: `accepted: toPl ? [pl] : [sing]`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "ginocchio, plural: “i ginocchi” → right" },
   { id: "old-wording-back", what: "an explanation says again that stanco keeps the h, which it never had (9.65)",
-    find: `so both plurals add an h: stanchi, stanche.`, put: `so both plurals keep the h: stanchi, stanche.`,
+    find: `The feminine plural always adds an h: stanche.`, put: `The feminine plural always keeps the h: stanche.`,
     suite: "check-content.js", args: [], expect: "Wordings settled otherwise" },
   { id: "old-infinitive-wording-back", what: "an explanation says again that every infinitive ends in -are, -ere or -ire (9.67)",
     find: `"explanation":"Nearly every infinitive ends in -are, -ere or -ire`, put: `"explanation":"Every infinitive ends in -are, -ere or -ire`,
@@ -543,6 +546,14 @@ function run(fault, dir) {
   if (new Set(ids).size !== ids.length) { console.error("Two faults share an id."); process.exit(2); }
   for (const id of ONLY) if (!ids.includes(id)) { console.error(`No fault is called ${id} (see --list).`); process.exit(2); }
   const faults = FAULTS.filter(f => (!ONLY.length || ONLY.includes(f.id)) && (!SUITE || f.suite === SUITE) && !(NO_SPEED && f.suite === "test-perf.js"));
+  // Only that each fault's text is still in index.html, once: a line changed since would make the fault test nothing. No suite runs,
+  // so it takes no time: check-content.js asks for it every time (from 9.73).
+  if (args.includes("--texts")) {
+    const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const gone = FAULTS.map(f => [f, src.split(f.find).length - 1]).filter(([, n]) => n !== 1);
+    for (const [f, n] of gone) console.log(`${f.id}: its text ${n ? `is there ${n} times` : "is no longer in index.html"}: ${f.find.slice(0, 90)}`);
+    process.exit(gone.length ? 1 : 0);
+  }
   if (LIST) { for (const f of FAULTS) console.log(`${f.id.padEnd(30)} ${f.suite.padEnd(18)} ${f.what}`); return; }
   const suites = [...new Set(FAULTS.map(f => f.suite))];
   console.log(`Test the tests: ${faults.length} fault${faults.length === 1 ? "" : "s"}, each in its own copy of index.html, ${JOBS} at a time`);
