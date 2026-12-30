@@ -545,7 +545,21 @@ const SETTLED = [
   [/\binfix\b/i, "say it in plain words: -isc- appears in every form but noi and voi"],
   [/(?<!nearly )\beverything else takes\b/i, "nearly everything else takes avere (riuscire and durare take essere)"],
   [/\b(?:clock )?times are plural\b/i, "le tre is plural (sono le tre); l'una, mezzogiorno and mezzanotte aren't"],
+  // from 9.73, the adjectives
+  [/\bfeminine vowel\b/i, "say: a feminine noun starting with a vowel (quell'amica)"],
+  [/qualche\b[^.]*\bmeaning is plural\b/i, "the meaning of qualche is usually plural (qualche giorno verrò is some day or other)"],
 ];
+// An English word named after “means” stands in “quotation marks” too: “sapevo means I knew” reads as broken English (backlog, B-48).
+// A problem in the units put right by hand (add a unit once it is clean); the others are only counted, and wait for their own review.
+// What follows may also be plain words about the meaning (means the same, means that…); English in brackets needs no marks.
+const QUOTED_UNITS = new Set(["u06"]);
+const UNQUOTED = /\b(?:means?|meaning) (?!“|the same\b|that\b|both\b|is\b|here\b|with\b|when\b|and\b|or\b|has\b|changes?\b|it\b|just\b)[a-zA-Z][^.;:“]{0,30}/;
+function unquoted(it, where, s) {
+  const m = String(s).replace(/“[^”]*”/g, "“”").replace(/\([^)]*\)/g, "").match(UNQUOTED);
+  if (!m) return;
+  if (QUOTED_UNITS.has(it.unit)) problem("English named without quotation marks", `${where}: ${m[0]} (put the English in “quotation marks”)`);
+  else count("notes in units not yet reviewed for it that name English without quotation marks (B-48)");
+}
 function british(where, s) {
   for (const [re, say] of SETTLED) if (re.test(s)) problem("Wordings settled otherwise (the guide, rule 7)", `${where}: “${String(s).match(re)[0]}”: ${say}`);
   const q = String(s).match(STRAIGHT);
@@ -556,6 +570,8 @@ function british(where, s) {
 for (const it of allItems) {
   const where = `${it.id} (${it.unit})`;
   if (arr(it.en).length) british(where + " first gloss", arr(it.en)[0]);
+  if (!/^(fc|vb)/.test(it.unit)) for (const x of [it.explanation, it.note, ...["distractorNotes", "notes"].flatMap(k => Object.values(it[k] || {})), ...Object.values((it.cloze && it.cloze.notes) || {}),
+    ...["options", "rows"].flatMap(k => arr(it[k]).map(o => o && o.note))]) if (x) unquoted(it, where, x);
   for (const k of ["explanation", "note", "prompt", "task", "cue", "lineEn"]) if (it[k]) british(where, it[k]);
   for (const v of Object.values(it.distractorNotes || {})) british(where, v);
   // the options too, from 9.67 (a wrong one may say anything, so only its quotation marks are looked at)
@@ -1248,6 +1264,13 @@ try {
     if (layout.findLiteral(html, name).text !== layout.formatConstant(name, layout.parseLiteral(html, name))) problem("Layout", `${name} is not laid out one entry per line: run node tools/format-content.js`);
   }
 } catch (e) { problem("Layout", e.message); }
+
+// Each fault of tools/test-the-tests.js changes an exact piece of index.html: when that piece is rewritten the fault tests nothing,
+// and until 9.73 only the run of an hour every Monday noticed. Not on the broken copies that test makes itself.
+if (!process.env.TEST_THE_TESTS && path.resolve(file) === path.join(__dirname, "..", "index.html")) {
+  const r = require("child_process").spawnSync(process.execPath, [path.join(__dirname, "test-the-tests.js"), "--texts"], { encoding: "utf8" });
+  if (r.status) for (const l of (r.stdout + r.stderr).trim().split("\n")) problem("A fault whose text has changed (write it again in tools/test-the-tests.js)", l);
+}
 
 /* ---------- report ---------- */
 const LIMIT = 40;

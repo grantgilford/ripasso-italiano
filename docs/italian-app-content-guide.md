@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.60)
+# Italian Practice App: Content Pack Guide (v3.61)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.72, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.73, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -55,6 +55,11 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.72, Ri
    - *mi spiace* is a shorter *mi dispiace*, right wherever that is.
    - *-isc-* appears in every form of the present, and of the subjunctive and commands built on it, except *noi* and *voi*; never in the *imperfetto*, the *futuro*, the *condizionale* or the participle. Call it “-isc-”, never “the infix”.
    - *le tre* is plural (*sono le tre*, *saranno le tre*); *l'una*, *mezzogiorno* and *mezzanotte* are singular, so don't say that times are plural.
+   - An adjective with *molto* or *più* in front of it **normally** goes after the noun (*una casa molto bella*); a superlative with *più* can go before it (*la più bella città d'Italia*), and so can a form in *-issimo*.
+   - *grande* can shorten to *gran* before any consonant; before *s* + consonant or *z* the full form is **much the more usual** (*un grande scrittore*), so *un gran scrittore* is never the mistake.
+   - *migliore* is the adjective and *meglio* the adverb, but after *essere* *meglio* is right too (*Questo vino è meglio di quello*).
+   - *nessuno* needs *non* when it comes after the verb; **before the verb** (not “at the start of the sentence”) it stands alone. The singular *alcuno* is found **mostly** after a negative (*senza alcun dubbio*).
+   - The short forms go with **a noun starting with** a vowel or a consonant (“a feminine noun starting with a vowel”, not “a feminine vowel”).
    - *conoscevo* is “I knew”, *ho conosciuto* “I met”; *sapevo* “I knew”, *ho saputo* “I found out”; *dovevo* “I had to, or was supposed to” (it doesn't say whether I did), *ho dovuto* “I had to”, and did.
    - A number of times in all takes the *passato prossimo* (*tre volte*, *due volte l'anno scorso*); a number of times a week or a year is usually a habit, so the *imperfetto* (*tre volte alla settimana*). A closed period takes the *passato prossimo* (*per due ore*, *tutto il giorno*).
    - “Yet” is *ancora* with *non* (*Non ho ancora finito*, *Non hai ancora mangiato?*) and *già* in a question without it (*Hai già mangiato?*).
@@ -605,6 +610,17 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **The twins:** *restare* and *rimanere*, *cominciare* and *iniziare*, *finire* and *terminare*, *tornare* and *rientrare*, *partire* and *andare via*, *passare* and *trascorrere*, *telefonare a* and *chiamare*.
 - **A mistake to spot or a wrong option has to be wrong in every reading.** Not *Ieri era caldo*, *Ha piovuto* beside *È piovuto*, *Ho vissuto* beside *Sono vissuto*, *Volevo un caffè*, *Se vince…*, nor the *passato prossimo* where the *trapassato* is only the more careful form.
 - **When a task is reworded, read its answers again:** “with the *futuro* instead of *forse*” rules out every answer that keeps *forse*.
+
+## The adjectives unit (u06, bulked in v9.13 and v9.43, reviewed in v9.73)
+
+*Adjectives* comes sixth: agreement, spelling, colours, position, the short forms, possessives and comparison. What to watch when adding to it:
+
+- **“Nice” is *simpatico*, *gentile* or *carino*** of a person: list all three in a sentence, and let the hint of the blank name the word it wants. In the same way “very” is *molto*, *davvero*, *veramente* or *-issimo*, and “cheap” is *economico*, *costa poco* or *a buon mercato*.
+- **Hair and eyes in English are something you have:** *She has long hair*, not *The hair is long*. Italian has *Ha i capelli lunghi* and *I suoi capelli sono lunghi*: take both. *castano* is the brown of hair and *castano* or *marrone* that of eyes.
+- **A wrong option about position has to be wrong in every reading.** *un gran scrittore*, *una notizia vera*, *una rossa macchina* in a poem: what is only unusual can't be the mistake. Good mistakes change the meaning (*un uomo grande* for a great man) or the form (*un bel studente*).
+- **After *essere*, *meglio* is right beside *migliore*** (*Questo vino è meglio di quello*). To drill *migliore*, put it with a noun (*un vino migliore*).
+- **Answers often forgotten: the other gender, and the noun repeated or left out:** *Le amiche*, *Quelle studentesse*, *La mia macchina è grigia*, *Casa mia* for *La mia casa*.
+- **Words that a card must keep apart:** *magro* (of people) and *sottile* (of things), *basso* (of people) and *corto*, *leggero* and *chiaro* (both “light”), *duro* and *difficile* (both “hard”), *asciutto* and *secco*. Put the bracket in the first meaning.
 
 ## Requesting a pack
 
