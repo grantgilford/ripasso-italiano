@@ -549,6 +549,8 @@ const SETTLED = [
   [/\bfeminine vowel\b/i, "say: a feminine noun starting with a vowel (quell'amica)"],
   [/\bbackpack/i, "rucksack, across the course (Grant, 9.74); backpack stays as a second meaning of the word card"],
   [/qualche\b[^.]*\bmeaning is plural\b/i, "the meaning of qualche is usually plural (qualche giorno verrò is some day or other)"],
+  // from 9.75, the possessives
+  [/\bfamily (?:member|word)s?(?: in the singular)?(?: before (?:a|the) possessive)? (?:drops?|loses?) (?:the|its|their) article/i, "a family member in the singular usually drops the article (mio fratello maggiore, but la mia sorella maggiore; mia mamma and la mia mamma)"],
 ];
 // An English word named after “means” stands in “quotation marks” too: “sapevo means I knew” reads as broken English (backlog, B-48).
 // A problem in the units put right by hand (add a unit once it is clean); the others are only counted, and wait for their own review.

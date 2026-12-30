@@ -1085,6 +1085,10 @@ async function newTypes(browser, origin) {
     for (const ri of ex.order) await tap(page, `[data-sort="${ri}:${ri === ex.order[0] ? (ex.rows[ri] + 1) % 4 : ex.rows[ri]}"]`);
     await tap(page, '[data-act="checkSort"]'); p = await panel();
     check(L("Sort the words: one wrong gives Not quite, with every row's right group marked and the reason"), ok(p, "Not quite") && (await page.$$(".sortseg .right")).length === ex.order.length && (await page.$$(".sortseg .wrong")).length === 1 && /, not /.test(p.text), JSON.stringify(p));
+    ex = await one("so-u19-t01"); // its groups end in “…”
+    for (const ri of ex.order) await tap(page, `[data-sort="${ri}:${1 - ex.rows[ri]}"]`);
+    await tap(page, '[data-act="checkSort"]'); p = await panel();
+    check(L("Sort the words: a group whose name ends in “…” gets no full stop after it in the panel (from 9.75)"), ok(p, "Not quite") && /dovere: proprio… bisogna is/.test(p.text), JSON.stringify(p));
 
     const broken = await page.evaluate(() => { // every sort of the course (9.70): no word is broken in two for want of room beside the groups
       const out = [], range = document.createRange();
