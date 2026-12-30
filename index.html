@@ -31135,8 +31135,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.72";
-const CHANGES = "Unit 5, Verb tenses, was read again by eleven careful readers: it takes about 1,250 more right answers, states several rules more exactly, and has 17 new questions in place of ones that repeated each other. In Fill the grid, a box's width no longer gives its answer away."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.73";
+const CHANGES = "Unit 6, Adjectives, was read again by ten careful readers: it takes about 650 more right answers, states several rules more exactly, and has 24 new questions in place of ones that repeated each other. A gap written against the next word no longer gives its answer away."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());

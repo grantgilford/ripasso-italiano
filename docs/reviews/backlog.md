@@ -170,7 +170,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-06 A grid's answer standing in the same row (S)
 - Kind: check
-- Seen in: u01, 24 December 2026 (one row of `gr-u01-w01` corrected; the same was corrected by hand in 9.38 and 9.39)
+- Seen in: u01, 24 December 2026 (one row of `gr-u01-w01` corrected; the same was corrected by hand in 9.38 and 9.39), and u06, 30 December 2026 (`gr-u06-w09`, one row corrected)
 - Problem: a box whose answer is printed in a given cell of its row asks for nothing: 82 boxes in 41 of the 334 grids. In some, that the word doesn't change is the point (`gr-u01-v08`, `gr-u06-w09`: *rosa*, *blu*, *viola*).
 - Proposal: list them once, decide each by hand, then a check in `tools/check-content.js` with the deliberate ones named.
 - Status: open
@@ -209,14 +209,15 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: 28 December 2026: 9.69 rewrote the line that the fault `medichi-forgiven` changes, and only the hour-long run on GitHub noticed, after the merge
 - Problem: `tools/test-the-tests.js` replaces exact text in `index.html`. When that text changes, the fault tests nothing until it is written again.
 - Proposal: a check in the quick tests (`npm run test:quick`) that the text of every fault is in its file exactly once. It takes under a second, as it runs no suite.
-- Status: open
+- Status: done in 9.73: `node tools/test-the-tests.js --texts`, which the content check runs. It found one at once, whose text the review of Unit 6 had just changed
 
 ### B-48 English named in a note without quotation marks (M)
 - Kind: check, course-wide content
 - Seen in: u05, 28 December 2026 (143 notes in 83 items, put right by hand in 9.72); the same was done by hand in u01 to u04
 - Problem: *sapevo means I knew* and *would like is the condizionale* read as broken English. B-11 stopped straight quotation marks; nothing notices when there are none. A rough search (a note with “means”, “is” or “would be” followed by *I, you, he, she, we* or *they* and a word, outside quotation marks and brackets) finds about 330 items: most in u20 (67), u18 (36), u13 (31), u14 (28), u01 (27), u12 (23) and u03 (20).
 - Proposal: put each unit's right in its own review, with the search as a “worth a look” of the content check; once a unit is clean, make it a problem there. Each has to be read: a script alone broke several sentences in u04.
-- Status: open
+- Also seen in u06, 30 December 2026: about 90 notes and explanations put right. The content check now holds a stricter search (`unquoted`: also after “for”, “not”, “say” and an equals sign, and single words after “means”): a problem in the units named in `QUOTED_UNITS`, so far u06, and only counted elsewhere, 995 notes at 9.73. By that search u01 to u05 aren't clean either (about 65, 5, 35, 25 and 18 with “means” alone).
+- Status: open: when a unit is reviewed, put its notes right and add it to `QUOTED_UNITS`
 
 ## Course-wide content
 
@@ -236,7 +237,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-27 The other gender where the English doesn't say (M)
 - Kind: course-wide content, check
-- Seen in: u02, 26 December 2026 (about 20 items: *La poetessa è famosa*, *Le cuoche sono brave*, *la psicologa*)
+- Seen in: u02, 26 December 2026 (about 20 items: *La poetessa è famosa*, *Le cuoche sono brave*, *la psicologa*), and u06, 30 December 2026 (about 60 answers added by hand: *Siamo stanche*, *qualche amica*, *Chi è la studentessa migliore?*)
 - Problem: *The poet is famous* can be a woman. Where an item lists the man only, a right answer is refused. Done item by item in Unit 2; the other units have the same sentences.
 - Proposal: a script that lists the sentences, replies and questions with a noun that has a form for a woman (from the glossary: *-tore/-trice*, *-essa*, *-o/-a*, one-form nouns) or an adjective about *I*, *you* or *they*, whose English names no sex, and whose accepted answers hold one gender only; then a reading by hand, since a bracket or a name often settles it.
 - Status: open
@@ -248,6 +249,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: one pass over the 32, then a "worth a look" line in the content check, with the deliberate ones named.
 - Also seen in u02, 26 December 2026: a unit's word and its flashcard in a pack with different meanings (*la lezione*: class; *la strada*: way; *il tema*: topic): right in one place and refused in the other. The words of Unit 2 were brought into line in 9.65. The same check can compare each unit word with its pack card; what matters is a first meaning of one that the other refuses.
 - Also seen in u03, 27 December 2026: *bene*, *adesso*, *spesso*, *tornare* and *giocare* brought into line in 9.67. `VERB_GYM` still has narrower meanings than the unit's cards for *ricordare*, *chiamare*, *preparare*, *prenotare*, *attaccare* and *portare*: add it to the comparison.
+- Also seen in u06, 30 December 2026: about 45 of its words refused a meaning their flashcard takes (*carino*: pretty, cute; *largo*: broad); brought into line in 9.73, both ways where a word had it wrong.
 - Status: open
 
 ### B-11 Straight quotation marks round English words (S)
@@ -264,7 +266,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-13 Italian words in explanations look like the English around them (L)
 - Kind: course-wide content, interface
-- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*), and u03, 27 December 2026 (*A town takes a, a country in*; *A sport takes a after giocare*: the preposition *a* reads as the English one), and u04, 28 December 2026, by the reader of the screens (*So is right*, *non riesco a is trying and failing*)
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026, both by the reader of the screens (*il fine = the aim*; *an -a noun*), and u03, 27 December 2026 (*A town takes a, a country in*; *A sport takes a after giocare*: the preposition *a* reads as the English one), and u04, 28 December 2026, by the reader of the screens (*So is right*, *non riesco a is trying and failing*), and u06, 30 December 2026 (*joined by e*, `t-u06-t02`; *molto is*)
 - Problem: the lessons set Italian in italics; explanations and notes can't. So *No answers the question*, *is siete. americani is plural* or *To a lady you call Lei, è.* take a second reading.
 - Proposal: let explanations and notes use the lessons' `*…*`, drawn in italics; then a scripted first pass that marks the words the content knows as Italian, read over unit by unit. The reports, Look up and the tests that read explanations must ignore the marks.
 - Status: open, for later. Grant (24 December 2026): not yet, but a good idea to come back to. Start with a trial on one unit
@@ -280,21 +282,21 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-15 The answer panel's way to the rule, by what was asked (M)
 - Kind: interface
-- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (`v-u02-x-dialogo`: a note about the plural after a question on the article), and u05, 28 December 2026 (a verb asked in the present shows “Participle letto”, or “takes essere”, from its note)
+- Seen in: u01, 24 December 2026, and u02, 26 December 2026 (`v-u02-x-dialogo`: a note about the plural after a question on the article), and u05, 28 December 2026 (a verb asked in the present shows “Participle letto”, or “takes essere”, from its note), and u06, 30 December 2026 (`v-u06-ragazza`, `v-u06-libro`, `v-u06-professore` open “Agreement: the basic rule” after an article or a plural)
 - Problem: a word has one lesson section, whatever the exercise asks. Miss *un'infermiera* and Read the rule opens What *essere* is used for (jobs without an article); miss *gli amici* and it opens Adjectives agree. In the same way a word's note is shown after every exercise: the plural of *amico* after its meaning.
 - Proposal: for the article and plural exercises, open the section on articles or plurals in Unit 2; for the note, a mark for notes that are only about the plural.
 - Status: open. In 9.65 a wrong article is explained by its own rule on the panel (“You chose lo: …”), which was the worst of it; the section and the note are still the word's, whatever was asked
 
 ### B-16 A long answer panel doesn't show that it scrolls (S)
 - Kind: interface
-- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it), and u05, 28 December 2026 (10 of 45 pictures: a verb's table seems to end at *noi*, a note stops in the middle of a sentence)
+- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it), and u05, 28 December 2026 (10 of 45 pictures: a verb's table seems to end at *noi*, a note stops in the middle of a sentence), and u06, 30 December 2026 (`dl-u06-w04`, `gr-u06-w18`, `aq-u06-t01`)
 - Problem: the panel stops at about 500 pixels and its text scrolls inside. Where the cut falls between two lines nothing shows that there is more, and Read the rule and Flag this item may be out of sight.
 - Proposal: a soft edge above Continue while there is more below. Must keep the contrast rules in both themes.
 - Status: open
 
 ### B-17 Agreement questions whose answer is the word in the bracket (S)
 - Kind: exercise type
-- Seen in: u01, 24 December 2026
+- Seen in: u01, 24 December 2026, and u06, 30 December 2026 (`v-u06-y-giallo`; *stesso* and *certo*)
 - Problem: *il signore ___ (simpatico)*: a quarter of these exercises (half with an *-e* adjective) want the word exactly as printed.
 - Proposal: choose a feminine or plural noun more often, but not always: that nothing changes is worth meeting too. `agreementDrill`; the course sweep covers it.
 - Status: open
@@ -329,21 +331,22 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-30 The answer panel says the same thing twice (S)
 - Kind: interface
-- Seen in: u03, 27 December 2026, by the reader of the screens, and u05, 28 December 2026 (`pl-u05-w09`, `mu-u05-w23`: a note and the explanation in nearly the same words)
+- Seen in: u03, 27 December 2026, by the reader of the screens, and u05, 28 December 2026 (`pl-u05-w09`, `mu-u05-w23`: a note and the explanation in nearly the same words), and u06, 30 December 2026 (`sp-u06-25`: “No mistake:” twice; `aq-u06-t01`)
 - Problem: after a sentence with no mistake, the answer line says “No mistake: … is right as it stands.” and the explanation opens with the same words (149 items begin “No mistake:”, 26 “Right as it stands:”). After Make it plural, “la musica → le musiche” repeats the answer above it, while the hard part, the *h*, is explained only when the slip was about the *h*. In Spot the mistake a second right answer is a fragment (“Also right: Il nuoto”) under a whole sentence.
 - Proposal: leave out a leading “No mistake:” or “Right as it stands:” where the panel is drawn; for a noun in *-ca* or *-ga* say why the *h* is there in place of the arrow line; build each other fix into its sentence, as the answer line does.
+- To take up with it (u06): after Fill the grid the panel draws the whole table again under the corrected one, which pushes the reasons out of sight (`gr-u06-w18`).
 - Status: open
 
 ### B-31 Match the pairs: the two columns drift apart (S)
 - Kind: interface
-- Seen in: u03, 27 December 2026 (`ma-u03-w03`)
+- Seen in: u03, 27 December 2026 (`ma-u03-w03`), and u06, 30 December 2026 (`ma-u06-w02`)
 - Problem: when a tile on the right wraps to two lines (*Anna a cucinare*), only the right column grows, so the rows of the two columns no longer line up.
 - Proposal: lay the two columns out as one grid, so that both tiles of a row have one height.
 - Status: open
 
 ### B-26 One style for the lines round an exercise (S)
 - Kind: interface
-- Seen in: u02, 26 December 2026, and u03, 27 December 2026, by the readers of the screens, and u04, 28 December 2026 (*Finalmente … a capire!: riuscire* after a sort, and *These work: … / · …* with a stray dot where a line begins)
+- Seen in: u02, 26 December 2026, and u03, 27 December 2026, by the readers of the screens, and u04, 28 December 2026 (*Finalmente … a capire!: riuscire* after a sort, and *These work: … / · …* with a stray dot where a line begins), and u06, 30 December 2026 (`mu-u06-w30`, `re-u06-w10`: notes that begin without a capital)
 - Problem: small lines differ from one kind of exercise to another: some begin with a capital and some don't, some end in a full stop, and the other right answers are led in by “Also right:”, “also right:” or nothing.
 - Proposal: list every such line in `index.html`, choose one style (a capital, no full stop on a label), and change them together. The tests that read the lines have to follow.
 - To take up with it (u03): “Tick every one that works” and “These work:” under a question such as *Which of these are infinitives?*, where “Tick every right one” would fit every prompt; and *(formal)* inside the quotation marks of what someone says (55 replies): “Good evening, what would you like?” (formal), moved where the line is drawn, not in the data, which the checker reads.
@@ -386,8 +389,36 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-49 Sort the words doesn't say what to do (S)
 - Kind: interface
-- Seen in: u05, 28 December 2026, by the reader of the screens (`so-u05-06`, `so-u05-w09`)
+- Seen in: u05, 28 December 2026, by the reader of the screens (`so-u05-06`, `so-u05-w09`), and u06, 30 December 2026 (`so-u06-t01`)
 - Problem: the other tapping exercises have a line that says what to do; Sort has only its question (“Which past?”), and its choices, grey on grey, look switched off.
 - Proposal: a hint (“tap the right one for each”), and the unanswered choices drawn as buttons.
 - To take up with it: after Match the pairs is finished, nothing shows which pair was missed; and a grammar question's panel has no loudspeaker for an Italian answer, as every other kind has.
 - Status: open
+
+### B-50 “X agrees with…” after a wrong choice (S)
+- Kind: course-wide content
+- Seen in: u06, 30 December 2026, by the reader of the screens (`sp-u06-15`, `mu-u06-w30`, put right there)
+- Problem: “You chose mio: mio agrees with la borsa” reads as if *mio* were right. The rule meant is “has to agree with”. 28 notes in other units have it.
+- Proposal: name the noun and the form instead, as Unit 6 does now: “la borsa is feminine: mia”. Find them with a search for a note that opens with the wrong word itself and “agrees”; then a line in `SETTLED`.
+- Status: open
+
+### B-51 Where does it go?: the last bar stands after the full stop (S)
+- Kind: interface
+- Seen in: u06, 30 December 2026, by the reader of the screens (`pl-u06-w19`, `pl-u06-t01`)
+- Problem: the last place to tap stands after the full stop, and when the sentence fills the line it drops to a line of its own, where it looks like a stray mark.
+- Proposal: keep it on one line with the last word, before the full stop. `tools/test-ui.js` reads these bars.
+- Status: open
+
+### B-52 What does it mean? where the English is the Italian word (S)
+- Kind: exercise type
+- Seen in: u06, 30 December 2026, by the reader of the screens (`v-u06-x-beige`)
+- Problem: “beige: type its meaning in English” holds its own answer. 69 words have a first meaning spelt like the Italian (*film*, *bar*, *hotel*, *radio*).
+- Proposal: leave the two meaning exercises out for these words and give them the article, the plural or a sentence. Must leave each word at least one exercise at every box; the course sweep covers it.
+- Status: open
+
+### B-53 *lo zaino*: rucksack or backpack (S)
+- Kind: course-wide content
+- Seen in: u06, 30 December 2026
+- Problem: the English of the questions says rucksack in most units and backpack in u02 (nearly always), `s-u19-16`, `re-u19-01` and `re-u18-w18`. Both are right and both are taken as answers for the word, but a learner meets two.
+- Proposal: rucksack everywhere, the more British of the two; backpack still accepted.
+- Status: open; asked of Grant with the review of Unit 6
