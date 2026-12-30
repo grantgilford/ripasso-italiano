@@ -1044,9 +1044,9 @@ async function newTypes(browser, origin) {
   for (const [width, height, scheme, label] of [[360, 740, "light", "360×740 light"], [360, 740, "dark", "360×740 dark"], [325, 703, "light", "120% text"]]) {
     const L = (t) => `New types, ${label}: ${t}`;
     const { page, context } = await openApp(browser, origin, { width, height, scheme, init: fakeSpeech(VOICES) });
-    const one = (id, box = 0, how = null) => page.evaluate(([id, box, how]) => { // how: "listen" or "plural" builds that drill directly
+    const one = (id, box = 0, how = null) => page.evaluate(([id, box, how]) => { // how: "listen" or "plural" builds that drill directly, "noListen" never the listening one
       const item = content.items[id], r = { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 0 };
-      const ex = how === "listen" ? listenDrill({ item, note: "" }, item) : how === "plural" ? pluralDrill({ item, note: "" }, item) : how === "meanType" ? meanTyped({ item, note: "" }, item) : makeExercise(item, r);
+      const ex = how === "listen" ? listenDrill({ item, note: "" }, item) : how === "plural" ? pluralDrill({ item, note: "" }, item) : how === "meanType" ? meanTyped({ item, note: "" }, item) : makeExercise(item, r, null, { noListen: how === "noListen" });
       session = { kind: "unit", queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
       S.screen = "session"; S.feedback = null; S.retry = null; S.picked = null; S.bankPicked = []; resetExState(); render(); window.scrollTo(0, 0); // as continueSession does
       return { mode: ex.mode, typeKey: ex.typeKey, at: ex.at, fix: ex.fix, accepted: ex.accepted, order: ex.order, n: item.pairs ? item.pairs.length : 0, rows: item.rows && item.groups ? item.rows.map(r => item.groups.indexOf(r.group)) : [],
@@ -1136,8 +1136,12 @@ async function newTypes(browser, origin) {
     await page.evaluate(() => render()); o3 = await others();
     check(L("Also right: they stay open when the screen is drawn again"), !!o3 && o3.n === 3 + said3 && !o3.button, JSON.stringify(o3));
 
-    // Complete the endings
+    // Complete the endings: by that name where the boxes want endings, Complete the sentence where one wants a whole word (from 9.71)
+    ex = await one("en-u04-11", 1);
+    check(L("Endings: Complete the sentence where a box wants a whole word (Oggi fa freddo, e io ho freddo)"), (await page.textContent(".sbar-type")).trim() === "Complete the sentence", await page.textContent(".sbar-type"));
+    await layout(page, L("Complete the sentence"));
     ex = await one("en-u01-z01", 1);
+    check(L("Endings: Complete the endings where every box wants the end of a word"), (await page.textContent(".sbar-type")).trim() === "Complete the endings", await page.textContent(".sbar-type"));
     await layout(page, L("Complete the endings"));
     check(L("Endings: the first blank has the focus"), (await page.evaluate(() => document.activeElement && document.activeElement.id)) === "fld0");
     await page.keyboard.type("e"); await page.keyboard.press("Enter");
@@ -1358,6 +1362,26 @@ async function newTypes(browser, origin) {
     await layout(page, L("Add it"));
     await page.fill("#answer", "Non sono stato mai a Roma"); await page.press("#answer", "Enter"); p = await panel();
     check(L("Add it: the other right place, typed, gives Correct"), ok(p, "Correct"), JSON.stringify(p));
+    // the question's speaker reads the sentence only where it is good Italian without its word (from 9.71): never “Non riesco trovare il telefono”
+    for (const [id, word, said] of [["pl-u01-w01", null, true], ["pl-u04-w03", "a", false]]) for (const box of [0, 3]) {
+      ex = await one(id, box);
+      const kind = box ? "Add it" : "Where does it go?";
+      check(L(`${kind}: ${said ? "a speaker beside a sentence that is right without its word" : `no speaker beside a sentence that is wrong without its ${word}`}`), !!(await page.$(".prompt-card [data-say]")) === said, JSON.stringify(ex));
+      if (said) continue;
+      await tap(page, '[data-act="giveup"]'); p = await panel();
+      check(L(`${kind}: …and the answer panel's speaker reads it whole`), (await page.$eval(".fb-head [data-say]", b => b.dataset.say)) === "Non riesco a trovare il telefono.", JSON.stringify(p));
+    }
+
+    // Mi dispiace: the panel's table says who with the pronoun, the verb staying the same (from 9.71), never dispiaccio, dispiaci…
+    for (const [id, box, title, rows] of [["s-u04-z61", 0, "Word order", ["mi dispiace*", "ti dispiace", "gli, le dispiace", "ci dispiace", "vi dispiace", "gli dispiace"]],
+      ["s-u04-z61", 1, "Fill in the blank", ["mi dispiace*", "ti dispiace", "gli, le dispiace", "ci dispiace", "vi dispiace", "gli dispiace"]],
+      ["s-u04-23", 1, "another sentence", null]]) {
+      ex = await one(id, box, "noListen"); await tap(page, '[data-act="giveup"]'); p = await panel();
+      const got = await page.$$eval(".fb .conjtable > div", ds => ds.map(d => `${d.querySelector("span").textContent} ${d.lastChild.textContent}${d.querySelector("b") ? "*" : ""}`));
+      if (rows) check(L(`Mi dispiace, ${title}: the panel's table is mi dispiace, ti dispiace…, the sentence's own in bold, and says that the pronoun says who`), JSON.stringify(got) === JSON.stringify(rows) && /the pronoun says who: to me, to you/.test(p.text), JSON.stringify([got, p.text]));
+      else check(L("Mi dispiace: a sentence with an ordinary verb keeps the table of its six persons"), got.length === 6 && /^io /.test(got[0]) && !/the pronoun says who/.test(p.text), JSON.stringify([got, p.text]));
+      await layout(page, L(`Mi dispiace, ${title}, answered`));
+    }
 
     // Which ones work?: tick every one that works
     ex = await one("mu-u21-z01", 0); c = await cur();
@@ -1797,7 +1821,9 @@ async function readAloud(browser, origin) {
       return new Set(words(JSON.stringify(own).replace(/[{}|]/g, " ")).concat(["io", "tu", "lui", "lei", "noi", "voi", "loro", "che"]));
     };
     const keep = [progress.settings.fcDir, progress.settings.flipDir], bad = [], typesRead = new Set();
-    let n = 0, prompts = 0, panels = 0, listens = 0;
+    // words no sentence is right without: a place question whose word is one of these may not be read out before it is answered (from 9.71)
+    const NEEDED = new Set("a di da in con su per tra fra al allo alla ai agli alle del dello della dei degli delle dal dalla nel nella sul sulla lo la li le gli ne ci vi mi ti si che chi cui è ha ho hanno sono".split(" "));
+    let n = 0, prompts = 0, panels = 0, listens = 0, placeRead = 0, placeSilent = 0;
     for (const [fcDir, flipDir] of [["it-en", "IT→EN"], ["en-it", "EN→IT"]]) { // flipDir: a new word's Meaning, either way (from 9.34; a flip card's side before)
       progress.settings.fcDir = fcDir; progress.settings.flipDir = flipDir;
       for (const item of Object.values(content.items)) for (const box of [0, 1, 3]) for (let k = 0; k < 2; k++) {
@@ -1808,6 +1834,10 @@ async function readAloud(browser, origin) {
           prompts++; typesRead.add(ex.typeKey);
           if (/^<span class="en">/.test(ex.promptHtml)) bad.push(`${where}: the prompt is English but has a speaker`);
           for (const x of speakable(ex.say)) if (!text(ex.promptHtml).includes(normalize(x))) bad.push(`${where}: reads “${x}”, the prompt shows “${text(ex.promptHtml)}”`);
+        }
+        if (ex.typeKey === "place") {
+          if (ex.say) placeRead++; else placeSilent++;
+          if (ex.say && NEEDED.has(item.word.toLowerCase())) bad.push(`${where}: reads “${ex.say}”, which is wrong without “${item.word}”`);
         }
         if (ex.listen) { // Listen and type: the one prompt that plays Italian it doesn't show, and it must be the sentence itself
           listens++;
@@ -1825,10 +1855,11 @@ async function readAloud(browser, origin) {
       }
     }
     [progress.settings.fcDir, progress.settings.flipDir] = keep;
-    return { n, prompts, panels, listens, types: [...typesRead].sort().join(", "), bad: [...new Set(bad)] };
+    return { n, prompts, panels, listens, placeRead, placeSilent, types: [...typesRead].sort().join(", "), bad: [...new Set(bad)] };
   });
   check(`Read aloud: of ${r.n} exercises built from every item, ${r.prompts} prompts read only the Italian they show and ${r.panels} answer panels read only the item's Italian`, !r.bad.length && r.prompts > 1000 && r.panels > 10000, r.bad.slice(0, 8).join("\n") + (r.bad.length > 8 ? `\n… ${r.bad.length} in all` : ""));
   check(`Read aloud: ${r.listens} Listen and type exercises play the item's own sentence, without showing it`, r.listens > 100, "no listening exercises were built, though the stand-in voice is Italian");
+  check("Read aloud: Where does it go? and Add it read some sentences out before the answer and leave others silent", r.placeRead > 500 && r.placeSilent > 500, `${r.placeRead} read, ${r.placeSilent} silent`);
   if (process.env.VERBOSE) console.log("         prompts with a speaker: " + r.types);
 
   // the setting: Off · Normal · Slow

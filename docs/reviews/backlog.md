@@ -119,7 +119,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: in a whole sentence, when an answer is refused, move one unstressed pronoun between its two places round a form of *potere*, *volere*, *dovere*, *sapere* or *cominciare a*, *riuscire a*, and compare again, as `oneTwin` does for *stasera*.
   - Must accept: *Può darmi una mano?* for *Mi può dare una mano?*; *Devo farlo oggi* for *Lo devo fare oggi*; *Ci possiamo sedere?* for *Possiamo sederci?*
   - Must refuse: *Mi può darmi una mano?* (both places); *Posso lo aprire*; the other place in a rewrite or a word to place whose task is the place of the pronoun (u13), and in a blank; *mi piace* and the reflexives after *fare*, *lasciare*, *vedere*, where the two places mean different things.
-- Status: open
+- Status: done in 9.71 (Grant: yes), for a translation, a reply, a question and Word order, and with *continuare a*, *andare a*, *venire a*, *tornare a*, *finire di* and *stare per* too (`pronounPlaces` in `index.html`). *riuscire a* and *provare a* are left out: the Accademia della Crusca calls the pronoun in front of them uncertain or plainly unacceptable. Both places at once and the pronoun between the verbs are refused with the reason. The cases are in `tools/test-rules.js` (3u). What it leaves out is B-41.
 
 ### B-37 *A me piace* for *Mi piace*, and what is liked first (S)
 - Kind: answer checker
@@ -128,6 +128,13 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: for a sentence whose verb is a form of *piacere*, *sembrare*, *parere*, *dispiacere*, *servire*, *mancare* or *interessare* with an unstressed pronoun, take *a me*, *a te*… for the pronoun, and the subject in front of the pronoun.
   - Must accept: *A me piacciono i gatti*, *I gatti mi piacciono* for *Mi piacciono i gatti*; *A noi non piace il freddo* for *Non ci piace il freddo*.
   - Must refuse: *A me mi piace* (common in speech, counted as a mistake at school); *Me piace*; *Io piace la pizza*; a changed verb (*A me piace i gatti*).
+- Status: done in 9.71 (Grant: yes), in the same exercises as B-36 (`likingWays`; the cases are in `tools/test-rules.js`, 3v). *sembrare*, *parere* and *bastare* take *a me* but not the subject in front; *dispiacere* takes neither, since *Mi dispiace* is a set phrase. One way only: an item that lists just *A me piace la pizza* wants the stress. With B-36, 240 more right answers in 112 items.
+
+### B-41 The two places of a pronoun: what 9.71 leaves out (M)
+- Kind: answer checker
+- Seen in: the work on B-36, 28 December 2026
+- Problem: two cases still have to be listed. In a compound tense the auxiliary can change with the place (*Ho dovuto alzarmi* and *Mi sono dovuto alzare*) and the participle agrees with a pronoun in front (*Non ho potuto aprirla*, *Non l'ho potuta aprire*). And *si* is only moved off the infinitive by hand: *Vuole sedersi?* and *Si vuole sedere?* are the same question to someone called *Lei*, but *Si può entrare?* is “can one”, and has no other place.
+- Proposal: for the first, build the other form from the verb's `aux` and `pp` in `VERB_GYM`; for the second, move *si* only where the item's English says *you*, *he* or *she* and the infinitive is of a verb the course has as reflexive. Look at the pronouns and compound tenses units (u13, u20) first: most of their items list both already.
 - Status: open
 
 ## Checks a script could make
@@ -311,18 +318,25 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u04, 28 December 2026, by the reader of the screens (`pl-u04-w03`, `pl-u04-w06`)
 - Problem: in Where does it go? and Add it, the speaker on the question reads the sentence without its word. Where the word is an adverb that is good Italian; where it isn't (*Non riesco trovare il telefono*, *La lezione sta finire*), the learner hears a mistake read out in a good voice.
 - Proposal: leave that speaker out where the sentence is wrong without the word (a flag on the item, or by the word: *a*, *di*, *per*, *che*, *non*), and keep the panel's, which reads the whole sentence. The interface test counts the speakers.
-- Status: open
+- Status: done in 9.71 (Grant: yes), by the word: the words a sentence can do without are listed in `SPARE_WORD` in `index.html`, and only 161 of the 385 questions keep their speaker. A new word that isn't in the list has none, which is the safe way round.
 
 ### B-39 “Complete the endings” where the whole verb is missing (S)
 - Kind: interface
 - Seen in: u04, 28 December 2026, by the reader of the screens (`en-u04-11`; about 26 of the unit's 34)
 - Problem: the exercise is called Complete the endings, but in many items a box wants a whole word (*Oggi {fa} freddo*), and only the empty box says so.
 - Proposal: call it Complete the sentence where every box is a whole word (a space or an apostrophe before the brace). The name is also in the guide, in Stats and in the tests.
-- Status: open
+- Status: done in 9.71 (Grant: yes), wherever at least one box wants a whole word (353 of 591 items), since “endings” is wrong for that box. Stats counts both together, as “Complete the endings or the sentence”.
 
 ### B-40 The panel of an irregular verb (M)
 - Kind: interface
 - Seen in: u04, 28 December 2026, by the reader of the screens (`vb-scegliere`, `vb-andare`, `s-u04-z61`)
 - Problem: after a conjugation the six forms are listed in a sentence (“scegliere is irregular in the presente, so its forms are memorised: …”) and again in the table under it. And after *Mi dispiace* the table gives *dispiaccio, dispiaci…*, from which a beginner may conclude that “I'm sorry” is *io dispiaccio*.
 - Proposal: leave the list out of the sentence where the table follows, in plainer words (“scegliere is irregular in the present: learn its forms by heart”); and for the verbs used mostly in the third person (*dispiacere*, *convenire*, *parere*, *bastare*…) show *mi dispiace, ti dispiace, le dispiace…* instead of the table.
+- Status: the second half done in 9.71 (Grant: yes), for *piacere*, *dispiacere*, *mancare*, *parere*, *sembrare* and *mi va* in a sentence with the pronoun (`toWhomHtml`; 17 sentences). The first half is B-42.
+
+### B-42 The forms given twice after a conjugation (S)
+- Kind: interface
+- Seen in: u04, 28 December 2026 (the first half of B-40)
+- Problem: “scegliere is irregular in the presente, so its forms are memorised: scelgo, scegli…” stands above a table with the same six forms.
+- Proposal: a shorter sentence where the table follows (“scegliere is irregular in the present: learn its forms by heart”). The same sentence (`verbWhy`) is used by the Verb sprint and after a fill-in-the-blank, and the sprint shows no table, so there the list has to stay. `tools/test-rules.js` holds its words.
 - Status: open

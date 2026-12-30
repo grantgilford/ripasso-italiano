@@ -88,7 +88,7 @@ let progress = fresh();
 
 // The options answerTyped hands checkAnswer, written out once; compared below with what the app really uses.
 const typedOptions = (ex) => ({ typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null,
-  now: ["translate", "reply", "ask"].includes(ex.typeKey) ? ex.item : null, plainPresent: ex.typeKey === "cloze" || ex.typeKey === "transform", twins: ["translate", "transform", "reply", "ask", "place"].includes(ex.typeKey) });
+  now: ["translate", "reply", "ask"].includes(ex.typeKey) ? ex.item : null, plainPresent: ex.typeKey === "cloze" || ex.typeKey === "transform", twins: ["translate", "transform", "reply", "ask", "place"].includes(ex.typeKey), ways: ["translate", "reply", "ask"].includes(ex.typeKey) ? ex.item : null });
 const STRICT = { typos: false }; // what checkTable and checkFields use
 const key = (s) => deaccent(normalize(s));
 const NONSENSE = ["zzqx kjhq"]; // tried once per item and box: a refusal is the slow path of checkAnswer (it looks for the closest answer)

@@ -25386,12 +25386,140 @@ const TWINS = [[/(?<!\p{L})questa sera(?!\p{L})/giu, "stasera"], [/(?<!\p{L})que
   [/(?<!\p{L})per (?:piacere|cortesia)(?!\p{L})/giu, "per favore"], [/(?<![\p{L}'’])(?<!(?:^|[^\p{L}])(?:di|da|in) )qua(?! e (?:là|la|lì|li)(?!\p{L}))(?![\p{L}'’])/giu, "qui"],
   [/(?<![\p{L}'’])(?<!(?:^|[^\p{L}])(?:di|da|in|e) )là(?![\p{L}'’])/giu, "lì"], [/(?<=(?:^|[^\p{L}])(?:mi|ti|gli|le|ci|vi) )spiace(?!\p{L})/giu, "dispiace"]];
 const oneTwin = (s) => TWINS.reduce((x, [re, to]) => x.replace(re, m => m[0] === m[0].toLowerCase() ? to : to[0].toUpperCase() + to.slice(1)), String(s));
+/* The two places of an unstressed pronoun (from 9.71, backlog B-36): before the verb or on the end of the infinitive, Mi può dare una mano? and
+   Può darmi una mano?, Lo devo fare and Devo farlo. They mean the same after the verbs of CLIMBS (Treccani, Clitici; the Crusca's answer
+   1227), not after others (riuscire a, provare a, cercare di), so an item lists one of them and the checker takes the other. Never moved: si in front, which mostly means
+   one (Si può entrare?); ci with a verb of going (Ci vado a mangiare: there); può darsi (it may be); the pronoun of a command (Vieni a trovarmi!). */
+const CLIMBS = { potere: "", volere: "", dovere: "", sapere: "", cominciare: "a", continuare: "a", finire: "di", andare: "a", venire: "a", tornare: "a", stare: "per" }; // the verb → the word it has before an infinitive
+const GOING = /^(?:andare|venire|tornare)$/, BETWEEN = /^(?:anche|sempre|solo|soltanto|già|ancora|più|mai|proprio|pure|subito|davvero|mica|neanche|nemmeno)$/; // Non posso più farlo
+const PRON_PAIR = /^(?:me|te|se|ce|ve|glie)(?:lo|la|li|le|ne)$/, PRON_ONE = /^(?:mi|ti|ci|vi|lo|la|li|le|gli|ne)$/;
+const ON_INFINITIVE = /^(.+r)((?:me|te|se|ce|ve|glie)(?:lo|la|li|le|ne)|mi|ti|si|ci|vi|lo|la|li|le|gli|ne)$/i; // farlo, dirglielo
+const wholeInf = (r) => /(?:por|dur)$/i.test(r) || /^(?:dis|at|es|con|sot|de)?trar$/i.test(r) ? r + "re" : r + "e"; // porlo → porre, vederlo → vedere
+const isInf = (w) => /(?:[aei]|r)re$/.test(w) || /^(?:far|dar|dir|aver|esser)$/.test(w);
+let HOSTS = null; // each form of those verbs in the simple tenses, and the infinitive → { v (the verb), prep, inf (it is the infinitive), order (it is a command too) }
+function climbHosts() {
+  if (HOSTS) return HOSTS;
+  HOSTS = new Map();
+  for (const v in CLIMBS) {
+    VG_TENSES.forEach((t, k) => arr(vgVerbNamed(v).f[k]).forEach(f => { for (const w of String(f).split("/").map(normalize)) {
+      if (!w || / /.test(w)) continue;
+      const h = HOSTS.get(w) || { v, prep: CLIMBS[v] }; if (t === "imperativo") h.order = true; HOSTS.set(w, h); } }));
+    HOSTS.set(v, { v, prep: CLIMBS[v], inf: true });
+  }
+  return HOSTS;
+}
+const sentenceWords = (s) => String(s).split(/\s+/).filter(Boolean).map(w => w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}']*)$/u).slice(1)); // [what stands before the word, the word, what follows it]
+const beginsAt = (cut, i) => i === 0 || /[.!?–—]/.test(cut[i - 1][2]) || !cut[i - 1][1]; // does a sentence begin at this word?
+const endsAt = (cut, i) => !!cut[i][2] || !!cut[i + 1] && /[^'’]/.test(cut[i + 1][0]); // does a part of it end after this word? (not before '80)
+function wordsChanged(cut, from, to, words, tail = cut[to][2]) { // the sentence with its words from … to replaced by these, a capital where a sentence begins
+  const l = words.slice(); if (beginsAt(cut, from) && /^\p{Lu}/u.test(cut[from][1])) l[0] = l[0][0].toUpperCase() + l[0].slice(1);
+  return cut.slice(0, from).map(c => c.join("")).concat(cut[from][0] + l.join(" ") + tail, cut.slice(to + 1).map(c => c.join(""))).join(" ");
+}
+function pronounPlaces(text, formal) { // every other way of placing the pronouns of an Italian sentence
+  const seen = new Set([normalize(text)]), out = [];
+  const step = (s) => {
+    const cut = sentenceWords(s), w = cut.map(c => normalize(c[1])), stop = (i) => endsAt(cut, i);
+    const say = (from, to, words) => { const x = wordsChanged(cut, from, to, words); if (!seen.has(normalize(x)) && out.length < 24) { seen.add(normalize(x)); out.push(x); step(x); } };
+    w.forEach((x, i) => {
+      const on = x.match(ON_INFINITIVE), host = climbHosts().get(x) || (on && climbHosts().get(wholeInf(on[1])));
+      if (!host || (on && !host.inf) || stop(i)) return;
+      if (host.order && !/\?/.test(s) && (i === 0 || cut[i - 1][2])) return;
+      let j = i + 1; if (BETWEEN.test(w[j] || "") && !stop(j)) j++;
+      if (host.prep) { if ((w[j] !== host.prep && !(host.prep === "a" && w[j] === "ad")) || stop(j)) return; j++; }
+      if (j >= w.length) return;
+      const mid = (next) => cut.slice(i + 1, j).map(c => c[1]).map(y => /^ad?$/.test(y) ? (/^a/i.test(next) ? "ad" : "a") : y); // comincio ad aprirlo
+      const verb = beginsAt(cut, i) ? cut[i][1][0].toLowerCase() + cut[i][1].slice(1) : cut[i][1], held = cut[j][1].match(ON_INFINITIVE), there = (pr) => GOING.test(host.v) && /^[cv][ie]/.test(pr);
+      if (held && !on && isInf(wholeInf(held[1]).toLowerCase())) { // Devo farlo → Lo devo fare
+        const pr = held[2], l = PRON_PAIR.test(pr) && !/^glie/.test(pr) ? [pr.slice(0, 2), pr.slice(2)] : [pr]; if ((host.v === "potere" && w[j] === "darsi") || there(pr)) return;
+        const whole = [wholeInf(held[1])]; if (/^(?:far|aver|esser)$/.test(held[1]) && w[j + 1] && !stop(j) && (isInf(w[j + 1]) || /[tsr][oaie]$/.test(w[j + 1]))) whole.push(held[1]); // Ti devo far vedere, li deve aver visti
+        for (const v of whole) say(i, j, host.inf ? [verb.replace(/e$/, "") + pr, ...mid(v), v] : [...l, verb, ...mid(v), v]);
+      }
+      if (!isInf(w[j])) return;
+      let from = i, pr = ""; // Lo devo fare → Devo farlo
+      if (on) pr = on[2];
+      else if (i > 0 && !stop(i - 1) && PRON_PAIR.test(w[i - 1])) { from = i - 1; pr = w[i - 1]; } // glielo
+      else if (i > 0 && !stop(i - 1) && PRON_ONE.test(w[i - 1])) {
+        from = i - 1; pr = w[i - 1];
+        const before = i > 1 && !stop(i - 2) ? w[i - 2] : "";
+        if (/^(?:me|te|ce|ve)$/.test(before) || (before === "se" && pr === "ne" && w[j] === "andare")) { from--; pr = before + pr; if (!PRON_PAIR.test(pr)) return; }
+        else if (/^(?:mi|ti|ci|vi|si)$/.test(before)) return; // ci si, mi ci
+        else if (/^l[ae]$/.test(pr) && (formal || (!beginsAt(cut, from) && /^L/.test(cut[from][1])))) pr = pr[0].toUpperCase() + pr.slice(1); // Le vorrei fare una domanda → Vorrei farLe una domanda
+      }
+      if (!pr || there(pr)) return;
+      const stem = /rre$/.test(w[j]) ? cut[j][1].slice(0, -2) : cut[j][1].replace(/e$/, "");
+      say(from, j, [on ? wholeInf(on[1]) : verb, ...mid(stem), stem + pr]);
+    });
+  };
+  step(text);
+  return out;
+}
+/* Mi piace la pizza, A me piace la pizza and La pizza mi piace (from 9.71, backlog B-37): with piacere and the verbs built like it, a me, a te…
+   may take the place of the unstressed pronoun, and what is liked may come first where it is a noun with its article or a name (or, with
+   piacere, one infinitive). Only at the start of a sentence or of a part of one; not dispiacere and convenire (Mi dispiace, I'm sorry, is a set phrase),
+   nor ci with mancare, which may mean there. */
+const LIKING = /^(?:piac(?:e|ciono|eva|evano|erà|eranno|erebbe|erebbero)|sembr(?:a|ano|i|o|ava|avano)|par(?:e|eva)|serv(?:e|ono|iva|ivano|irà|iranno|irebbe|irebbero)|manc(?:a|ano|hi|ate|ava|avano|herà|heranno)|interess(?:a|ano|ava|avano|erebbe)|bast(?:a|ano|ava))$/;
+const LIKED = /^(?:piaciut|mancat|interessat|servit|sembrat|bastat)[oaie]$/, LIKING_AUX = /^(?:è|sono|era|erano|sarebbe|sarebbero)$/;
+const STRESSED = { mi: "me", ti: "te", ci: "noi", vi: "voi", le: "lei" };
+const A_NOUN = /^(?:il|lo|la|i|gli|le|quest[oaie]|quest'\p{L}+|quel|quell[oaie]|quell'\p{L}+|quei|quegli|l'\p{L}+)$/u, NOT_IN_NOUN = /^(?:che|chi|cui|cosa|quando|se|né|ma|perché|come|più|meno|molto|tanto|sia|così|troppo|anche)$/;
+function likingWays(text, english, formal) { // [{ text, stress (a me for mi) }]
+  const cut = sentenceWords(text), w = cut.map(c => normalize(c[1])), stop = (i) => endsAt(cut, i), out = [];
+  w.forEach((x, i) => {
+    if (!/^(?:mi|ti|gli|le|ci|vi)$/.test(x) || stop(i)) return;
+    const from = i > 0 && w[i - 1] === "non" && !stop(i - 1) ? i - 1 : i, v = LIKING_AUX.test(w[i + 1] || "") && !stop(i + 1) && LIKED.test(w[i + 2] || "") ? i + 2 : i + 1;
+    if (v >= w.length || !(v === i + 1 ? LIKING : LIKED).test(w[v]) || !(from === 0 || stop(from - 1) || !cut[from - 1][1] || /^(?:e|ma|però|perché|sì|no|certo)$/.test(w[from - 1]))) return;
+    const not = from < i ? ["non"] : [], verb = cut.slice(i + 1, v + 1).map(c => c[1]), Le = x === "le" && (formal || (!beginsAt(cut, i) && /^L/.test(cut[i][1])));
+    const he = /\b(?:he|him)\b/i.test(english), they = /\b(?:they|them)\b/i.test(english), who = x === "gli" ? (he === they ? "" : he ? "lui" : "loro") : Le ? "Lei" : STRESSED[x];
+    if (who && !(x === "ci" && /^manc/.test(w[v]))) out.push({ text: wordsChanged(cut, from, v, ["a", who, ...not, ...verb]), stress: `a ${who} stresses the person; ${x === "le" && Le ? "Le" : x} is the plain way to say it.` });
+    if (!/^(?:piac|interess|manc|serv)/.test(w[v]) || stop(v)) return;
+    let k = v + 1; if (/^(?:molto|tanto|moltissimo|tantissimo|davvero)$/.test(w[k] || "") && !stop(k)) k++;
+    let end = k; while (end < w.length - 1 && !stop(end)) end++;
+    const what = w.slice(k, end + 1); if (!what.length || what.length > 7 || what.some(y => NOT_IN_NOUN.test(y))) return;
+    if (!(what.length > 1 && A_NOUN.test(what[0])) && !(what.length === 1 && (/^(?:l'|quest'|quell')\p{L}/u.test(what[0]) || /^\p{Lu}/u.test(cut[k][1]) || (/^piac/.test(w[v]) && isInf(what[0]))))) return;
+    out.push({ text: wordsChanged(cut, from, end, [...cut.slice(k, end + 1).map((c, n) => (n ? c[0] : "") + c[1]), ...not, Le ? "Le" : x, ...verb, ...cut.slice(v + 1, k).map(c => c[1])]) });
+  });
+  return out;
+}
+// Every other way of saying an item's sentences that needn't be listed: [{ text, stress (the note on a me, a te…) }]
+function otherWays(accepted, item) {
+  const all = arr(accepted), english = arr(item.en).concat(item.cue || "", item.lineEn || "").join(" | "), have = new Set(all.map(normalize)), out = [];
+  const formal = /\bformal(?:ly)?\b/.test(english) || all.some(a => /(?<=[\p{L},] )(?:Lei|La|Le)(?!\p{L})|\p{Ll}L[ae](?!\p{L})/u.test(a));
+  const add = (x) => { const n = normalize(x.text); if (!have.has(n)) { have.add(n); out.push(x); } };
+  for (const a of all) { for (const text of [a, ...pronounPlaces(a, formal)]) { add({ text }); likingWays(text, english, formal).forEach(add); } }
+  return out;
+}
+/* What is wrong with where a pronoun was put, when putting it right gives a right answer: said twice (A me mi piace, Mi può darmi) or
+   between the two verbs (Posso lo aprire). "" when it is something else. ok(text) says whether an answer is right. */
+function pronounPlaceWhy(typed, ok) {
+  const cut = sentenceWords(typed), w = cut.map(c => normalize(c[1]));
+  for (let i = 0; i < w.length; i++) {
+    const at = w[i] === "a" && /^(?:me|te|lui|lei|noi|voi|loro)$/.test(w[i + 1] || "") ? (w[i + 2] === "non" ? i + 3 : i + 2) : -1; // A me (non) mi piace
+    if (at > 0 && ({ me: "mi", te: "ti", noi: "ci", voi: "vi", lui: "gli", loro: "gli", lei: "le" })[w[i + 1]] === w[at] && ok(wordsChanged(cut, i, at, w.slice(i + 2, at + 1))))
+      return `a ${w[i + 1]} and ${w[at]} both mean to ${{ me: "me", te: "you", lui: "him", lei: "her", noi: "us", voi: "you", loro: "them" }[w[i + 1]]}: people often say both, but in writing use one of them.`;
+    const host = climbHosts().get(w[i]); if (!host || host.inf) continue;
+    let j = i + 1; if (host.prep) { if (w[j] !== host.prep && w[j] !== "ad") continue; j++; }
+    const on = (w[j] || "").match(ON_INFINITIVE), pr = on ? on[2] : "";
+    if (on && w.slice(Math.max(0, i - 2), i).join("").endsWith(pr) && ok(wordsChanged(cut, j, j, [wholeInf(on[1])]))) return `The pronoun has two possible places, but only one at a time: before ${w[i]}, or on the end of ${wholeInf(on[1])} (${w[j]}).`;
+    let k = j; while (k < j + 2 && /^(?:mi|ti|si|ci|vi|lo|la|li|le|gli|ne|me|te|se|ce|ve|glielo|gliela|glieli|gliele|gliene)$/.test(w[k] || "")) k++;
+    if (k > j && isInf(w[k] || "") && ok(wordsChanged(cut, i, k, [...w.slice(j, k), ...w.slice(i, j), w[k]]))) return `The pronoun never stands between the two verbs: it goes before ${w[i]}, or on the end of ${w[k]} (${w[k].replace(/(?:re(?<=rre)|e)$/, "")}${w.slice(j, k).join("")}).`;
+  }
+  return "";
+}
 /* Is the answer typed right? matchAnswer compares it with the accepted answers. An Italian answer it refuses is tried again with the
    usual spelling of a plural that has two (from 9.66), and (from 9.64) with buon giorno written as one word and, where opts.to is the
    item of a reply or a question, without its opening; and (from 9.68), where opts.now is the item, as stare + gerund (inProgress).
    Where opts.twins is set (a whole sentence), it is then compared with one word for each pair of twins (oneTwin, from 9.70).
+   Where opts.ways is the item (a translation, a reply or a question), a refused answer is compared again with the other ways of saying the
+   accepted ones that needn't be listed (otherWays, from 9.71).
    Gives { ok, note, shown, closest }; a note on a wrong answer says what alone made it wrong. */
 function checkAnswer(typed, accepted, opts) {
+  if (opts.ways && !opts.english) { // Può darmi for Mi può dare, A me piace for Mi piace (from 9.71)
+    const plain = Object.assign({}, opts, { ways: null }), res = checkAnswer(typed, accepted, plain); if (res.ok || typedOption(opts.ways, typed) != null) return res;
+    const toWhom = /(?<!\p{L})a (?:me|te|lui|lei|noi|voi|loro)(?!\p{L})/iu.test(typed); // a me, a te… only to someone who typed one: a wrong answer without it is never shown A me piace as the right one
+    const more = otherWays(accepted, opts.ways).filter(x => !x.stress || toWhom), all = arr(accepted).concat(more.map(x => x.text)), r = more.length ? checkAnswer(typed, all, plain) : res;
+    if (r.ok) { const s = more.filter(x => x.stress).find(x => checkAnswer(typed, [x.text], plain).ok); return s ? Object.assign(r, { note: [r.note, s.stress].filter(Boolean).join(" ") }) : r; }
+    if (res.note) return res;
+    return r.note ? r : Object.assign(r, { note: pronounPlaceWhy(typed, (t) => checkAnswer(t, all, plain).ok) });
+  }
   if (opts.twins && !opts.english) { // questa sera for stasera (from 9.70)
     const plain = Object.assign({}, opts, { twins: false }), res = checkAnswer(typed, accepted, plain), one = oneTwin(typed), all = arr(accepted).map(oneTwin);
     if (res.ok || one === String(typed) && all.every((a, i) => a === String(arr(accepted)[i]))) return res;
@@ -25755,7 +25883,7 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
     }
     case "endings": {
       const cz = parseCloze(item.text), full = endingsFull(item);
-      Object.assign(ex, { type: "Complete the endings", typeKey: "endings", kind: "production", mode: "fields", showWhy: introduce, cz,
+      Object.assign(ex, { type: endingsName(item), typeKey: "endings", kind: "production", mode: "fields", showWhy: introduce, cz,
         promptHtml: cz.parts.map((p, i) => esc(p) + (i < cz.blanks.length ? `<span class="blank">&nbsp;</span>` : "")).join("") + `<div class="hint sans">${esc(arr(item.en)[0])}</div>`,
         accepted: cz.blanks, shownAnswer: full, answerInContext: full, sayAnswer: full });
       return ex;
@@ -25777,11 +25905,11 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
     case "place": { // Where does it go?: the gap tapped at boxes 0–1; from box 2, and in the follow-up, Add it: the whole sentence typed
       const gaps = placeGaps(item), en = arr(item.en)[0], ans = arr(item.answer);
       if (introduce || (box <= 1 && force !== "production")) {
-        Object.assign(ex, { type: "Where does it go?", typeKey: "place", kind: "recognition", mode: "place", showWhy: introduce, say: item.it, tokens: placeTokens(item), gaps,
+        Object.assign(ex, { type: "Where does it go?", typeKey: "place", kind: "recognition", mode: "place", showWhy: introduce, say: goodWithout(item) ? item.it : null, tokens: placeTokens(item), gaps,
           promptHtml: `<div class="hint">Where does ${esc(item.word)} go?</div>${esc(item.it)}<div class="hint">${esc(en)}</div>`, shownAnswer: ans[0], sayAnswer: ans[0] }); // drawn with its gaps by placePrompt; this text is what a flag or report keeps
         return ex;
       }
-      Object.assign(ex, { type: "Add it", typeKey: "place", kind: "production", mode: "typed", typos: false, showWhy: introduce, say: item.it,
+      Object.assign(ex, { type: "Add it", typeKey: "place", kind: "production", mode: "typed", typos: false, showWhy: introduce, say: goodWithout(item) ? item.it : null,
         promptHtml: esc(item.it) + `<div class="hint">${esc(en)}</div><div class="hint">Add: <b>${esc(item.add)}</b> · type the whole sentence</div>`,
         accepted: ans.concat(arr(item.also)), shownAnswer: ans[0] });
       return ex;
@@ -26014,7 +26142,7 @@ function unitWords(unitId) {
   return UNIT_WORDS.get(list);
 }
 function wordBank(ex, item, words) {
-  const targetSeqs = arr(item.it).map(x => normalize(x).split(" ").filter(Boolean));
+  const targetSeqs = arr(item.it).concat(otherWays(item.it, item).map(x => x.text)).map(x => normalize(x).split(" ").filter(Boolean)); // La pizza mi piace from the tiles of Mi piace la pizza (from 9.71)
   const targetSet = new Set(targetSeqs.flat());
   const near = pick(nearMisses(item, words)) || null; // one of the two extra words a near-miss, where the data allows (from 9.7)
   const pool = unitWords(item.unit).filter(([w, n, id]) => id !== item.id && !targetSet.has(n) && !(near && n === normalize(near.w)));
@@ -26024,6 +26152,13 @@ function wordBank(ex, item, words) {
     promptHtml: `<span class="en">${esc(arr(item.en)[0])}</span><div class="hint">tap the words in order (two are extra)</div>`,
     accepted: arr(item.it), shownAnswer: arr(item.it)[0] });
 }
+// Complete the endings, or, where a box wants a whole word (Oggi {fa} freddo), Complete the sentence (from 9.71, backlog B-39)
+const endingsName = (item) => /(?:^|[^\p{L}])\{/u.test(item.text) ? "Complete the sentence" : "Complete the endings";
+/* Where does it go? and Add it: the speaker beside the question reads the sentence only where it is good Italian without its word (from
+   9.71, backlog B-38), so that no mistake is read out in a good voice (La lezione sta finire). These are the words a sentence can do
+   without; with any other (a preposition, a pronoun, an article, a verb…) only the answer panel's speaker reads it, whole. */
+const SPARE_WORD = /^(?:non|anche|neanche|mai|già|più|molto|troppo|tanto|quasi|appena|circa|mica|sempre|ancora|così|proprio|solo|almeno|abbastanza|affatto|davvero|piuttosto|perfino|purtroppo|spesso|volentieri|bene|meglio|piano|presto|subito|ieri|poi|pure|vero|invece|inoltre|infatti|anzi|dappertutto|attentamente|in fretta|per favore|per caso|un attimo|da morire|una cifra|tutt[oaie]|nuov[oaie]|piccol[oaie]|grand[ei]|vecchi[oae]?|ross[oaie]|car[oaie]|pover[oaie]|ricc(?:o|a|hi|he)|scur[oaie]|bellissim[oaie]|cines[ei]|italian[oaie]|maggior[ei]|divers[ie]|pari|scors[oa]|mi[oae]|miei|nostr[oaie]|propri[oae]?)$/i;
+const goodWithout = (item) => SPARE_WORD.test(item.word) && !(/^non$/i.test(item.word) && /(?<!\p{L})(?:mai|mica|affatto|niente|nulla|nessun[oa]?|neanche|nemmeno|a meno che)(?!\p{L})/iu.test(item.it)); // Ho mangiato niente oggi
 /* Build the rewrite (transformBank, from 9.34, where a self-graded card with the answer was): a new transform's sentence and its
    task, as Transform shows them (never its English, which could give the rewrite away), and the words of its first answer as
    tiles to tap in order, with two extra words: a near-miss of a word of the rewrite where the data allows (nearMisses, the
@@ -26440,6 +26575,17 @@ function verbTableHtml(item, tense, hi) {
   const t = tense || Object.keys(item.forms)[0];
   return conjWrap(`<div class="conjtable">` + item.forms[t].map((f, i) => `<div><span>${esc(PERSONS[i])}</span>${i === hi ? "<b>" + esc(f) + "</b>" : esc(f)}</div>`).join("") + `</div>`, item.forms[t], t);
 }
+/* The answer panel's table for a verb used as piacere is, in a sentence that says who with mi, ti… (from 9.71, backlog B-40): mi dispiace,
+   ti dispiace, gli or le dispiace…, not dispiaccio, dispiaci…, from which “I'm sorry” would seem to be io dispiaccio. "" for any other
+   verb or sentence, which has the table of its six persons. v: findVerbByForm's answer for the sentence's blank. */
+const SAYS_WHO_FOR = /^(?:piacere|dispiacere|spiacere|parere|sembrare|convenire|bastare|mancare|servire|interessare|occorrere|andare)$/;
+function toWhomHtml(v, item) {
+  if (!SAYS_WHO_FOR.test(v.verb.it) || (v.p !== 2 && v.p !== 5)) return "";
+  const m = item.cloze.text.match(/(?<!\p{L})(mi|ti|gli|le|ci|vi) \{([^}|]+)/iu) || item.cloze.text.match(/\{(mi|ti|gli|le|ci|vi) ([^}|]+)/i); if (!m) return "";
+  const who = { mi: 0, ti: 1, le: 2, ci: 3, vi: 4, gli: /\b(?:they|them)\b/i.test(arr(item.en)[0]) ? 5 : 2 }[m[1].toLowerCase()], form = esc(m[2]);
+  return conjWrap(`<div class="conjtable">` + ["mi", "ti", "gli, le", "ci", "vi", "gli"].map((w, i) => `<div><span>${w}</span>${i === who ? `<b>${form}</b>` : form}</div>`).join("") + `</div>`, Array(6).fill(m[2]), v.tense)
+    + `<div class="small muted" style="margin-top:6px">The verb stays the same; the pronoun says who: to me, to you, to him or her, to us, to you (plural), to them.</div>`;
+}
 function enList(item) { // English meanings for display: a bare form already given by a bracketed one (so (therefore) … so) is shown once
   const seen = new Set();
   return arr(item.en).filter(e => { const full = normalize(e), bare = normalize(String(e).replace(/\([^)]*\)/g, " ")); const dup = seen.has(full); seen.add(full); seen.add(bare); return !dup; });
@@ -26617,7 +26763,7 @@ function explainFor(ex, fb) {
         why.push(`<b>${used ? "You chose " + esc(ex.nearMiss.w) + ":" : "Near miss:"}</b> ${ex.nearMiss.why}`);
       }
       if (it.explanation) why.push(esc(it.explanation));
-      if (it.cloze && it.cloze.text) { const m = it.cloze.text.match(/\{([^}|]+)/); const v = m && findVerbByForm(m[1], it.cloze.hint); if (v) out.table = verbTableHtml(v.verb, v.tense, v.p); }
+      if (it.cloze && it.cloze.text) { const m = it.cloze.text.match(/\{([^}|]+)/); const v = m && findVerbByForm(m[1], it.cloze.hint); if (v) out.table = toWhomHtml(v, it) || verbTableHtml(v.verb, v.tense, v.p); }
       if (it.note) why.push(esc(it.note));
       if (!fb.ok && ex.mode === "typed") out.facts = otherAnswers(ex, fb, ex.accepted);
       break;
@@ -26627,7 +26773,7 @@ function explainFor(ex, fb) {
       if (it.explanation) why.push(esc(it.explanation));
       const hint = it.cloze && it.cloze.hint || "";
       const v = findVerbByForm(ex.accepted[0], hint);
-      if (v) { if (!it.explanation) why.push(verbWhy(v.verb, v.tense, v.p)); out.table = verbTableHtml(v.verb, v.tense, v.p); }
+      if (v) { if (!it.explanation) why.push(verbWhy(v.verb, v.tense, v.p)); out.table = toWhomHtml(v, it) || verbTableHtml(v.verb, v.tense, v.p); }
       else if (ART_RULE[normalize(ex.accepted[0])] || ART_RULE[ex.accepted[0]]) {
         const noun = findNoun((ex.afterBlank || "").trim().split(/\s+/)[0] || "");
         if (!it.explanation) why.push(articleWhy(ex.accepted[0], noun));
@@ -28800,7 +28946,7 @@ function startSession(kind, unitId) {
 function current() { return session && session.queue[session.pos]; }
 function answerTyped(text) {
   const q = current(), ex = q.ex;
-  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey), twins: /^(?:translate|transform|reply|ask|place)$/.test(ex.typeKey) });
+  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey), twins: /^(?:translate|transform|reply|ask|place)$/.test(ex.typeKey), ways: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null });
   if (!res.ok && ex.alts && ex.alts.length && !S.retry) {
     const alt = ex.alts.find(a => checkAnswer(text, a.forms, { typos: false }).ok);
     if (alt) {
@@ -29880,7 +30026,7 @@ function renderRules() {
     + units.map(u => `<section class="card rule" id="rules-${esc(u.id)}"><div class="eyebrow">${esc(unitEyebrow(u))}</div><h2 class="title-s">${esc(u.title)}</h2><div class="notes">${u.notes.map(n => `<p>${esc(n)}</p>`).join("")}</div><div class="btnrow wrap">${lessonOf(u) ? `<button type="button" data-ref="${esc(u.id)}" data-tab="lesson">Lesson</button><button type="button" data-ref="${esc(u.id)}" data-tab="glossary">Glossary</button>` : `<button type="button" data-ref="${esc(u.id)}">Open unit</button>`}<button type="button" data-unit="${esc(u.id)}">Practise</button><button type="button" class="quiet" data-rjump="top">Units ↑</button></div></section>`).join("");
 }
 // The kinds of exercise (typeKey) by name, for Stats and the learning summary
-const TYPE_NAME = { flashcard: "Flashcards", recall: "Typed recall", article: "Article drill", conjugation: "Conjugation", cloze: "Fill in the blank", grammar: "Grammar questions", meaning: "Meaning (multiple choice)", flip: "Flip cards (until 9.33)", intro: "New-item cards (until 9.33)", meanType: "What does it mean?", transformBank: "Build the rewrite", agreement: "Adjective agreement", number: "Numbers", bank: "Word order", translate: "Translation", preparticle: "Preposition + article", transform: "Transformations", clock: "Telling the time", vtable: "Verbs: full tables", vspot: "Verbs: single forms", vtenseid: "Verbs: which tense?", vperson: "Verbs: which person?", vaux: "Verbs: essere or avere?", vpick: "Verbs: pick the form", vmeaning: "Verbs: from English", vswitch: "Verbs: change the tense", vinf: "Verbs: which verb?", vctx: "Verbs: in a sentence", vfit: "Verbs: which tense fits?", vcomp: "Verbs: build the compound", vstare: "Verbs: stare + gerund", vprep: "Verbs: which preposition?", spot: "Spot the mistake", sort: "Sort the words", match: "Match the pairs", reply: "Replies", endings: "Complete the endings", listen: "Listen and type", plural: "Plurals", ask: "Ask the question", place: "Where does it go?", multi: "Which ones work?", grid: "Fill the grid", dialogue: "Put it in order" };
+const TYPE_NAME = { flashcard: "Flashcards", recall: "Typed recall", article: "Article drill", conjugation: "Conjugation", cloze: "Fill in the blank", grammar: "Grammar questions", meaning: "Meaning (multiple choice)", flip: "Flip cards (until 9.33)", intro: "New-item cards (until 9.33)", meanType: "What does it mean?", transformBank: "Build the rewrite", agreement: "Adjective agreement", number: "Numbers", bank: "Word order", translate: "Translation", preparticle: "Preposition + article", transform: "Transformations", clock: "Telling the time", vtable: "Verbs: full tables", vspot: "Verbs: single forms", vtenseid: "Verbs: which tense?", vperson: "Verbs: which person?", vaux: "Verbs: essere or avere?", vpick: "Verbs: pick the form", vmeaning: "Verbs: from English", vswitch: "Verbs: change the tense", vinf: "Verbs: which verb?", vctx: "Verbs: in a sentence", vfit: "Verbs: which tense fits?", vcomp: "Verbs: build the compound", vstare: "Verbs: stare + gerund", vprep: "Verbs: which preposition?", spot: "Spot the mistake", sort: "Sort the words", match: "Match the pairs", reply: "Replies", endings: "Complete the endings or the sentence", listen: "Listen and type", plural: "Plurals", ask: "Ask the question", place: "Where does it go?", multi: "Which ones work?", grid: "Fill the grid", dialogue: "Put it in order" };
 function accuracyByType(days, t = now()) { // [[typeKey, [right, answered]]] over the last `days` days of the daily log, weakest first
   const cut = dayKey(t - (days - 1) * 864e5), m = {};
   for (const [d, v] of Object.entries(progress.days)) if (d >= cut && v.t) for (const [k, x] of Object.entries(v.t)) if (k !== "all") { m[k] = m[k] || [0, 0]; m[k][0] += x[0]; m[k][1] += x[1]; }
@@ -30933,8 +31079,8 @@ Store.onError = (ok) => setSaveFailed(!ok);
 Store.onNotice = () => { if (STARTED && (S.screen === "home" || S.screen === "data")) render(); };
 
 /* ---------- boot ---------- */
-const APP_VERSION = "9.70";
-const CHANGES = "Unit 4, irregular verbs, has been reread word by word: hundreds more right answers are accepted, unclear rules are put right, and 25 repeated questions are new. In every unit you can now say questa sera for stasera, and add the pronoun after sì or no (Sì, noi abbiamo due figli)."; // this version's changes in one or two plain sentences, for What's new on Today
+const APP_VERSION = "9.71";
+const CHANGES = "In every unit, Può darmi una mano is right wherever Mi può dare una mano is, and A me piace la pizza and La pizza mi piace wherever Mi piace la pizza is. The loudspeaker no longer reads out a sentence that is wrong without its missing word, and Mi dispiace has a clearer table."; // this version's changes in one or two plain sentences, for What's new on Today
 const REPORT_TO = { github: "grantgilford/ripasso-italiano", email: "" }; // where reports go (Your data and the answer panel): GitHub's issue forms of this repository, and an email address; a fork, or a new home for the project, changes this line
 function boot() { // once the saved data is in memory (Store.ready): nothing is drawn, and nothing saved, before it
   applyTheme(themePref());
