@@ -199,9 +199,12 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-25 Spot the mistake where a word is missing (S)
 - Kind: exercise type
-- Seen in: u02, 26 December 2026 (`sp-u02-w16` *Cani sono fedeli*, `sp-u02-w18` *Caffè italiano è buono*)
+- Seen in: u02, 26 December 2026 (`sp-u02-w16` *Cani sono fedeli*, `sp-u02-w18` *Caffè italiano è buono*), and u19, 30 December 2026 (`sp-u19-08` *Loro madre è inglese*, `sp-u19-15`, `sp-u19-21`, `sp-u19-w07`, `sp-u19-w13`, `sp-u19-w14`, `sp-u19-w15`, `sp-u19-w20`: the learner taps *Loro*, types the missing *La*, and is refused)
 - Problem: the exercise asks which word is wrong; here none is, an article is missing, and the learner has to guess that the noun stands for the gap. The panel then says “it should be I cani”.
 - Proposal: a line of its own for these (“A word is missing: tap the word it goes before”), when the fix ends in the wrong word itself; the tapping stays as it is. First count them in the course: `fix` = something + `wrong`.
+- Also (u19): a line of its own would give the answer away, so the hint could be one for every Spot the mistake: “tap the wrong word, or the one with a word missing before it”. And typing only the missing word could be taken, or get a note of its own.
+  - Must accept, after *Loro* is tapped: *La loro* and, with the note “La is the missing word: La loro”, *La*.
+  - Must refuse: *Il*, *Loro*, and *La* where the fix is another word altogether.
 - Status: open
 
 ### B-35 A fault whose text has gone is noticed too late (S)
@@ -217,6 +220,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Problem: *sapevo means I knew* and *would like is the condizionale* read as broken English. B-11 stopped straight quotation marks; nothing notices when there are none. A rough search (a note with “means”, “is” or “would be” followed by *I, you, he, she, we* or *they* and a word, outside quotation marks and brackets) finds about 330 items: most in u20 (67), u18 (36), u13 (31), u14 (28), u01 (27), u12 (23) and u03 (20).
 - Proposal: put each unit's right in its own review, with the search as a “worth a look” of the content check; once a unit is clean, make it a problem there. Each has to be read: a script alone broke several sentences in u04.
 - Also seen in u06, 30 December 2026: about 90 notes and explanations put right. The content check now holds a stricter search (`unquoted`: also after “for”, “not”, “say” and an equals sign, and single words after “means”): a problem in the units named in `QUOTED_UNITS`, so far u06, and only counted elsewhere, 995 notes at 9.73. By that search u01 to u05 aren't clean either (about 65, 5, 35, 25 and 18 with “means” alone).
+- Also seen in u19, 30 December 2026: put right in 163 items there and 31 places of its lesson, and `u19` added to `QUOTED_UNITS`. A script put the marks in and every sentence was read again.
 - Status: open: when a unit is reviewed, put its notes right and add it to `QUOTED_UNITS`
 
 ## Course-wide content
@@ -289,7 +293,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-16 A long answer panel doesn't show that it scrolls (S)
 - Kind: interface
-- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it), and u05, 28 December 2026 (10 of 45 pictures: a verb's table seems to end at *noi*, a note stops in the middle of a sentence), and u06, 30 December 2026 (`dl-u06-w04`, `gr-u06-w18`, `aq-u06-t01`)
+- Seen in: u01, 24 December 2026 (12 of the 31 kinds of screen pictured), and u04, 28 December 2026 (`dl-u04-w05`: the last line of the conversation and all the reasons are below the edge, with no sign of it), and u05, 28 December 2026 (10 of 45 pictures: a verb's table seems to end at *noi*, a note stops in the middle of a sentence), and u06, 30 December 2026 (`dl-u06-w04`, `gr-u06-w18`, `aq-u06-t01`), and u19, 30 December 2026 (`dl-u19-w03`, `dl-u19-t01`: the five lines end exactly at the edge, and the reasons are all below it; its reader suggests putting the reasons above the conversation)
 - Problem: the panel stops at about 500 pixels and its text scrolls inside. Where the cut falls between two lines nothing shows that there is more, and Read the rule and Flag this item may be out of sight.
 - Proposal: a soft edge above Continue while there is more below. Must keep the contrast rules in both themes.
 - Status: open
@@ -404,7 +408,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-51 Where does it go?: the last bar stands after the full stop (S)
 - Kind: interface
-- Seen in: u06, 30 December 2026, by the reader of the screens (`pl-u06-w19`, `pl-u06-t01`)
+- Seen in: u06, 30 December 2026, by the reader of the screens (`pl-u06-w19`, `pl-u06-t01`), and u19, 30 December 2026 (`pl-u19-w06`, `pl-u19-t01`, `pl-u19-w07`, `pl-u19-w03`: alone on a line in all four)
 - Problem: the last place to tap stands after the full stop, and when the sentence fills the line it drops to a line of its own, where it looks like a stray mark.
 - Proposal: keep it on one line with the last word, before the full stop. `tools/test-ui.js` reads these bars.
 - Status: open
@@ -422,3 +426,10 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Problem: the English of the questions says rucksack in most units and backpack in u02 (nearly always), `s-u19-16`, `re-u19-01` and `re-u18-w18`. Both are right and both are taken as answers for the word, but a learner meets two.
 - Proposal: rucksack everywhere, the more British of the two; backpack still accepted.
 - Status: done in 9.74 (Grant: rucksack): 16 questions, two lessons and the card of Unit 2; backpack stays accepted, and the content check reports a new one
+
+### B-54 Sort the words with four groups is cramped (S)
+- Kind: interface
+- Seen in: u19, 30 December 2026, by the reader of the screens (`so-u19-09`, on a screen 390 wide)
+- Problem: once marked, “✓ nostro”, “✕ nostra”, “✓ nostre” reach the right edge of their buttons, with about 4 pixels to spare. On a narrower phone or with larger text they may touch it; `tools/test-ui.js` checks that no word breaks in two, not the room round it.
+- Proposal: with four groups, less space at the sides of a button, or the tick above the word. Take it up with B-49.
+- Status: open

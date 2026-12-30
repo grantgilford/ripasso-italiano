@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.62)
+# Italian Practice App: Content Pack Guide (v3.63)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.74, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.75, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -16,7 +16,8 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.74, Ri
    - *essere* in compound tenses: verbs of going somewhere, staying, change of state, and happening or seeming (*succedere*, *sembrare*, *piacere*), *essere* itself and every reflexive verb. Activities such as *camminare*, *viaggiare*, *nuotare* take *avere*, however much moving they involve. *Nearly* everything else takes *avere*: *riuscire* and *durare* take *essere*.
    - *lo* and *la* usually become *l'* before a vowel, and always before *ho, hai, ha, hanno*.
    - *dove* and *come* usually drop their *e* before *è* (*dov'è*, *com'è*); *dove è* and *come è* are right too, so accept them. *qual è* never has an apostrophe, and *chi è* never shortens.
-   - A family member in the singular usually drops the article before a possessive (*mio padre*); plurals keep it (*i miei genitori*), *loro* always does (*il loro padre*), and *mamma* and *papà* often do.
+   - A family member in the singular usually drops the article before a possessive (*mio padre*); plurals keep it (*i miei genitori*), *loro* always does (*il loro padre*), and *mamma* and *papà* often do. A husband or a wife is family (*mio marito*); the other words for a partner keep the article (*il mio ragazzo*, *la mia compagna*). So “family words drop the article” always needs its *usually*: *mio fratello maggiore*, but *la mia sorella maggiore*.
+   - “Whose” is *di chi*: *di* always goes before *chi*, and *di chi* usually opens the question (*Di chi è la borsa?*); in speech the thing can come first (*La borsa di chi è?*), so accept it.
    - A possessive agrees with the thing owned, never the owner: *suo marito* is her husband, *sua moglie* his wife. Before a possessive the article is always *il*, *la*, *i* or *le* (*un*, *una*), whatever the noun: *il mio zaino*, *i miei amici*, *una mia amica*.
    - *-ore* is usually masculine (*la folgore* isn't), *-zione* and *-sione* are feminine, and most *-ma* nouns from Greek are masculine. Fruit trees are masculine and their fruit usually feminine (*il limone*, *il fico*, *il mandarino*).
    - *-tore* usually becomes *-trice* (*l'attore, l'attrice*; but *il dottore, la dottoressa*), and some *-e* nouns take *-essa*.
@@ -25,7 +26,7 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.74, Ri
    - *-co* and *-go*: the plural **adds** an *h*, or keeps the hard **sound**; *stanco* and *dialogo* have no *h* to keep. *-co* stressed on the second-last syllable usually keeps it (not *amico*, *greco*), and on the third-last usually softens; *-go* nearly always keeps it; mainly *-logo* nouns for people soften (*psicologi*), and *asparago* does too.
    - *-cia* and *-gia*: a vowel before keeps the *i*, a consonant drops it, a stressed *i* always stays. Dictionaries also allow *valige* and *ciliege*, so accept them.
    - *le mura* are mostly a city's walls, *i muri* the walls of a room or house (*le mura* can be a building's walls taken together, so accept it there).
-   - For the body Italian usually uses the article, not a possessive: *Ho le mani fredde*; *Le mie mani sono fredde* is right too.
+   - For the body, and for clothes one puts on or takes off, Italian usually uses the article, not a possessive: *Ho le mani fredde*, *Mi metto la giacca*; *Le mie mani sono fredde* is right too.
    - *quanto* stays *quanto* when it asks how much (*Quanto costa?*); before a noun, or standing for people or things, it agrees (*quante persone*, *Quanti siete?*).
    - *chi* takes a singular verb, except *essere*, which agrees with the people asked about (*Chi sono quei ragazzi?*).
    - The partitive (*del pane*, *dei libri*) is often optional, and is normally dropped in a negative sentence (*Non ho soldi*), in a list (*pane, latte e uova*) and after *di* (*un chilo di mele*, *ho bisogno di soldi*). A measure or a container takes *di* and no article; the article comes back only for a particular thing (*una fetta della torta di Anna*).
@@ -623,6 +624,20 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **The possessive word cards take both forms** (Grant, 9.74): `"it": ["il mio", "mio"]` in this unit and the possessives unit, and `["mio", "il mio"]` on the flashcards, so “my” is right with or without the article. In a sentence the article still counts.
 - **Decided by Grant (9.74):** *le scarpe marrone* stays refused where the plural is asked (*marroni*), though the lesson says it is heard; *la più brava in classe* stays a mistake for *della classe*; *lo zaino* is a rucksack across the course, with backpack as the second meaning on its cards.
 - **Words that a card must keep apart:** *magro* (of people) and *sottile* (of things), *basso* (of people) and *corto*, *leggero* and *chiaro* (both “light”), *duro* and *difficile* (both “hard”), *asciutto* and *secco*. Put the bracket in the first meaning.
+
+## The possessives unit (u19, bulked in v8.9 and v9.44, reviewed in v9.75)
+
+*Possessives* comes seventh on screen, though its id is `u19` (`u07` is Numbers): the forms, family, *di chi*, the possessive after the noun, *a casa mia* and the fixed phrases, the possessive left out, and *proprio*. What to watch when adding to it:
+
+- **After *essere* the article is optional.** *È mio* and *È il mio*, *Sono miei* and *Sono i miei*: list both, and never make either the mistake.
+- **The possessive can follow the noun** where that is the everyday way: *casa mia* beside *la mia casa*, *colpa mia*, *a casa mia*, *per conto mio*. After other nouns it only stresses the owner (*la macchina mia*), so it needn't be listed, nor be the mistake.
+- **Where the owner is plain, the article alone is right too:** *Anna cerca le chiavi*, *Paolo ama molto la moglie*. If the sentence is there to practise the possessive, put it in the hint of the blank (“your keys”): the blank then asks for it, while the whole sentence takes both.
+- **With the body and clothes *mi*, *ti*, *si* already say whose they are.** The mistake to spot is both together (*Mi lavo le mie mani*); *Le mie mani sono fredde* is right.
+- ***proprio* points back to the subject**, so *il suo lavoro* and *il proprio lavoro* are both right for “her own job”. It is the only one after *si* and *bisogna* in general (*i propri limiti*), and the clearest after *ognuno*. *ognuno* and *ciascuno* are both “everyone”; *tutti* takes *loro*.
+- **English that names no owner.** An unmarked “your” is *tu*; for *Lei* or *voi* say so. “His” and “her” are the same word in Italian (*suo*, *sua*, *suoi*, *sue*): say in the note what the possessive agrees with, not “whatever X's gender”, which reads as if that were in doubt.
+- **“Your” and “yours”.** “Your” stands before a noun, “yours” alone: a note about *Di chi è? È tuo* names “yours”.
+- **A missing article is the commonest mistake here** (*Loro madre è inglese*), and Spot the mistake asks for the wrong word: the fix has both words (*La loro*). Keep these to a few until the exercise has a line of its own (backlog, B-25).
+- **Answers often forgotten:** the thing first in a question (*Questa giacca di chi è?*), the people spoken to at the end (*Dove sono i vostri zaini, ragazzi?*), *bambini* beside *figli*, *auto* beside *macchina*, and *propri* wherever the owner is the subject (*con i propri figli*).
 
 ## Requesting a pack
 
