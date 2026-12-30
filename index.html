@@ -25841,7 +25841,7 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
       if (choice === "bank") return wordBank(ex, item, words);
       if (choice === "translate") {
         Object.assign(ex, { type: "Translate", typeKey: "translate", kind: "production", mode: "typed", typos: true,
-          promptHtml: `<span class="en">${esc(en)}</span><div class="hint">write the whole sentence in Italian${tuHint(item) ? " · “you” = <i>tu</i>" : ""}</div>`,
+          promptHtml: `<span class="en">${esc(en)}</span><div class="hint">write the whole sentence in Italian${tuHint(item) ? " · “you”&nbsp;=&nbsp;<i>tu</i>" : ""}</div>`,
           accepted: translationsOf(item), shownAnswer: it });
         return ex;
       }
@@ -25909,7 +25909,7 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
       Object.assign(ex, { type: "Spot the mistake", typeKey: "spot", kind: fix ? "production" : "recognition", mode: "spot", tokens: toks, at, fix, showWhy: introduce,
         promptHtml: (en ? `<span class="en">${esc(en)}</span>` : "") + `<div class="hint">tap the wrong word${fix ? ", then type it correctly" : ""}, or choose No mistake</div>`,
         accepted: arr(item.fix), shownAnswer: at < 0 ? "No mistake" : right, missedText: right, sayAnswer: right, okLine: at < 0 ? "" : marked,
-        answerLine: at < 0 ? `No mistake: <b>${esc(right)}</b> is right as it stands.` : `Answer: ${marked}` });
+        answerLine: at < 0 ? `No mistake, the sentence is right as it stands: <b>${esc(right)}</b>` : `Answer: ${marked}` });
       return ex;
     }
     case "sort": {
@@ -26656,8 +26656,8 @@ function enList(item) { // English meanings for display: a bare form already giv
 function glossLine(...words) { // [Italian, item] pairs → "<b>sognare:</b> to dream · <b>casa:</b> house"
   return words.filter(w => w && w[1] && enList(w[1]).length).map(([it, item]) => `<b>${esc(it)}:</b> ${esc(enList(item).join(", "))}`).join(" · ");
 }
-// who answers, in English: “Marco answers”, “Luca and Sara answer”, “I ragazzi answer” (from 9.70)
-const inEnglish = (who) => String(who).replace(/ e (?=\p{Lu})/gu, " and ");
+// who answers, in English: “Marco answers”, “Luca and Sara answer” (from 9.70), “The kids answer” (from 9.75: “I ragazzi answer” began like the English “I”)
+const inEnglish = (who) => String(who).replace(/^i ragazzi$/i, "The kids").replace(/ e (?=\p{Lu})/gu, " and ");
 const answers = (who) => `${inEnglish(who)} ${/ e \p{Lu}|^(?:i|gli|le|due|tre) /iu.test(who) ? "answer" : "answers"}`;
 const sentenceGloss = (en, label) => en ? `<b>${esc(label || "In English")}:</b> ${esc(en)}` : ""; // a sentence's English, after the Italian is answered
 function vocabFacts(item, noAlso) {
@@ -26666,6 +26666,7 @@ function vocabFacts(item, noAlso) {
   const nf = nounForms(item); if (nf) bits.push(nf);
   if (item.forms && Array.isArray(item.forms)) bits.push(formsText(item.forms));
   const ens = enList(item); if (!noAlso && ens.length > 1) bits.push("also: " + ens.slice(1).join(", "));
+  if (bits.length === 1 && pl === "expression") return ""; // the word alone says nothing, and looks like another meaning (from 9.75)
   return bits.map(esc).join(" · ");
 }
 const PREP_TABLE = {
@@ -26901,9 +26902,9 @@ function explainFor(ex, fb) {
     }
     case "spot": {
       const noteFor = (w) => { const n = it.notes || {}; const k = Object.keys(n).find(x => normalize(x) === normalize(w)); return k ? n[k] : ""; };
-      if (!fb.ok && ex.picked === "none" && it.wrong != null) why.push(`<b>You chose No mistake:</b> there is one, ${esc(it.wrong)}, which should be ${esc(arr(it.fix)[0])}.`);
-      else if (!fb.ok && ex.picked >= 0 && ex.picked !== ex.at) { const w = ex.tokens[ex.picked].n; why.push(`<b>You tapped ${esc(w)}:</b> ${esc(noteFor(w) || "that word is right as it stands.")}`); }
-      else if (!fb.ok && ex.picked === ex.at && fb.given) why.push(`<b>You typed ${esc(fb.given)}:</b> it should be ${esc(arr(it.fix)[0])}.`);
+      if (!fb.ok && ex.picked === "none" && it.wrong != null) why.push(`<b>You chose No mistake:</b> there is one, <b>${esc(it.wrong)}</b>, which should be <b>${esc(arr(it.fix)[0])}</b>.`);
+      else if (!fb.ok && ex.picked >= 0 && ex.picked !== ex.at) { const w = bareWord(ex.tokens[ex.picked].w); why.push(`<b>You tapped ${esc(w)}:</b> ${esc(noteFor(w) || "that word is right as it stands.")}`); }
+      else if (!fb.ok && ex.picked === ex.at && fb.given) why.push(`<b>You typed ${esc(fb.given)}:</b> it should be <b>${esc(arr(it.fix)[0])}</b>.`);
       if (it.explanation) why.push(esc(it.explanation));
       if (arr(it.fix).length > 1) out.facts = "Also right: " + esc(arr(it.fix).slice(1).join(" · "));
       break;
@@ -26943,7 +26944,7 @@ function explainFor(ex, fb) {
     }
     case "place": {
       const notes = it.notes || {}, toks = placeTokens(it), g = ex.picked;
-      if (!fb.ok && ex.mode === "place" && g != null) why.push(`<b>You put ${esc(it.word)} ${g === toks.length ? "at the end" : "before " + esc(normalize(toks[g]))}:</b> ${esc(notes[g] != null ? notes[g] : notes["*"] || "it doesn't go there.")}`);
+      if (!fb.ok && ex.mode === "place" && g != null) why.push(`<b>You put ${esc(it.word)} ${g === toks.length ? "at the end" : "before " + esc(bareWord(toks[g]))}:</b> ${esc(notes[g] != null ? notes[g] : notes["*"] || "it doesn't go there.")}`);
       if (it.explanation) why.push(esc(it.explanation));
       out.facts = otherAnswers(ex, fb, arr(it.answer).concat(arr(it.also)));
       break;
@@ -29473,7 +29474,7 @@ function renderSession() {
       return chip + (fb && i === at ? `<span class="wchip fixw">${tick("smark")}${esc(arr(it.fix)[0])}</span>` : "");
     }).join("") + `</div>`;
     if (!fb && S.spotAt != null) {
-      body += `<label class="field"><span class="flabel">Replace <b>${esc(ex.tokens[S.spotAt].n)}</b> with:</span><input type="text" id="answer" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="it"></label>` + accentBar();
+      body += `<label class="field"><span class="flabel">Replace <b>${esc(bareWord(ex.tokens[S.spotAt].w))}</b> with:</span><input type="text" id="answer" placeholder="Your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="it"></label>` + accentBar();
       body += giveupRow(`<button type="button" class="primary" data-act="check">Check</button>`);
     } else if (!fb || at < 0 || ex.picked === "none") { // after answering, No mistake stays only when it was the answer or the choice
       const none = ex.picked === "none", cls = fb ? (at < 0 ? " right" : none ? " wrong" : "") : "";
