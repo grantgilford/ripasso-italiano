@@ -553,7 +553,7 @@ const SETTLED = [
 // An English word named after “means” stands in “quotation marks” too: “sapevo means I knew” reads as broken English (backlog, B-48).
 // A problem in the units put right by hand (add a unit once it is clean); the others are only counted, and wait for their own review.
 // What follows may also be plain words about the meaning (means the same, means that…); English in brackets needs no marks.
-const QUOTED_UNITS = new Set(["u06"]);
+const QUOTED_UNITS = new Set(["u06", "u19"]);
 const UNQUOTED = /\b(?:means?|meaning) (?!“|the same\b|that\b|both\b|is\b|here\b|with\b|when\b|and\b|or\b|has\b|changes?\b|it\b|just\b)[a-zA-Z][^.;:“]{0,30}/;
 function unquoted(it, where, s) {
   const m = String(s).replace(/“[^”]*”/g, "“”").replace(/\([^)]*\)/g, "").match(UNQUOTED);
