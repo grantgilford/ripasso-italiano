@@ -26666,7 +26666,7 @@ function vocabFacts(item, noAlso) {
   const nf = nounForms(item); if (nf) bits.push(nf);
   if (item.forms && Array.isArray(item.forms)) bits.push(formsText(item.forms));
   const ens = enList(item); if (!noAlso && ens.length > 1) bits.push("also: " + ens.slice(1).join(", "));
-  if (bits.length === 1 && pl === "expression") return ""; // the word alone says nothing, and looks like another meaning (from 9.75)
+  if (bits.length === 1 && pl === "expression") return item.note ? "" : "a phrase to learn as a whole"; // “expression” alone says nothing, and looks like another meaning (from 9.75)
   return bits.map(esc).join(" · ");
 }
 const PREP_TABLE = {

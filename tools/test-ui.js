@@ -1071,7 +1071,7 @@ async function newTypes(browser, origin) {
     await one("sp-u01-w03", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
     check(L("Spot the mistake: No mistake on a right sentence gives Correct"), ok(p, "Correct"), JSON.stringify(p));
     ex = await one("sp-u01-z06", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
-    check(L("The line over a question’s answer: “The kids answer”, never “I ragazzi answer”, which begins like the English “I” (from 9.75); a card that is only an expression says so nowhere"), await page.evaluate(() => answers("I ragazzi") === "The kids answer" && answers("Luca e Sara") === "Luca and Sara answer" && answers("La mamma") === "La mamma answers" && !vocabFacts(content.items["v-u19-colpa-mia"], true)));
+    check(L("The line over a question’s answer: “The kids answer”, never “I ragazzi answer”, which begins like the English “I” (from 9.75); an expression with a note has no line that says only “expression”, and one with none says to learn it as a whole"), await page.evaluate(() => answers("I ragazzi") === "The kids answer" && answers("Luca e Sara") === "Luca and Sara answer" && answers("La mamma") === "La mamma answers" && content.items["v-u19-colpa-mia"].note && !vocabFacts(content.items["v-u19-colpa-mia"], true) && vocabFacts(content.items["v-u15-y-prima-o-poi"], true) === "a phrase to learn as a whole"));
     check(L("Spot the mistake: No mistake on a wrong sentence gives Not quite, naming the mistake, with the right word in bold (from 9.75)"), ok(p, "Not quite") && /You chose No mistake/.test(p.text) && (await page.$$eval(".fb b", bs => bs.map(b => b.textContent))).includes(ex.accepted[0]), JSON.stringify(p));
 
     // Sort the words
