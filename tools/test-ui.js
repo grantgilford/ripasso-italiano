@@ -1099,6 +1099,34 @@ async function newTypes(browser, origin) {
     });
     check(L("Sort the words: no word of the course is broken across two lines"), !broken.length, broken.length + ": " + broken.slice(0, 6).join("; "));
 
+    // Fill in the blank (9.73): every blank of the course written against the next word (Che bell'uomo) has a space after it, as any other
+    // blank has, or the line touching the word gives the elided form away; and a hint with a bracket of its own has no second pair round it
+    const blanks = await page.evaluate(() => {
+      const touching = [], doubled = []; let joined = 0, bracketed = 0;
+      for (const it of content.list.filter(i => i.type === "sentence" && i.cloze && i.cloze.text)) {
+        const meets = /(^|\s)\{[^}]*\}\p{L}/u.test(it.cloze.text), bracket = /\(/.test(it.cloze.hint || "");
+        if (!meets && !bracket) continue;
+        let ex = null;
+        for (let k = 0; k < 60 && !(ex && ex.typeKey === "cloze"); k++) ex = makeExercise(it, Object.assign({}, rec(it.id), { box: 1 }), { noListen: true });
+        if (ex.typeKey !== "cloze") { touching.push(it.id + ": never a blank"); continue; }
+        if (bracket) { bracketed++; const h = ex.promptHtml.match(/<div class="hint">([^<]*)</); if (!h || /^\(.*\(/.test(h[1])) doubled.push(`${it.id}: ${h && h[1]}`); }
+        if (meets) {
+          joined++;
+          session = { kind: "unit", unitId: it.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false }; S.screen = "session"; S.feedback = null; render();
+          for (const b of document.querySelectorAll(".prompt .blank")) {
+            let n = b.nextSibling; while (n && !n.textContent) n = n.nextSibling;
+            if (!n || n.nodeType !== 3 || !/^\p{L}/u.test(n.data)) continue;
+            const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, 1);
+            const x = r.getBoundingClientRect(), y = b.getBoundingClientRect();
+            if (Math.abs(x.bottom - y.bottom) < 20 && x.left - y.right < 4) touching.push(`${it.id}: ${Math.round(x.left - y.right)} px`);
+          }
+        }
+      }
+      return { touching, doubled, joined, bracketed };
+    });
+    check(L("Fill in the blank: a blank written against the next word has a space after it, in every sentence of the course"), blanks.joined > 15 && !blanks.touching.length, JSON.stringify([blanks.joined, blanks.touching.slice(0, 6)]));
+    check(L("Fill in the blank: a hint with a bracket of its own has no second pair round it"), blanks.bracketed > 100 && !blanks.doubled.length, JSON.stringify([blanks.bracketed, blanks.doubled.slice(0, 6)]));
+
     // Match the pairs
     ex = await one("ma-u01-z01");
     await layout(page, L("Match the pairs"));
