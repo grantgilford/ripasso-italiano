@@ -25255,8 +25255,8 @@ function leadVerb(rest) { // the first verb of a sentence, after non, small pron
   if (/^(e|ed|o|oppure|né|ma) /.test(rest)) return null;
   if (!VERB_PERSONS) {
     VERB_PERSONS = new Map();
-    const add = (form, p) => { const w = String(form).split(/\s+/).find(x => x && !/^(mi|ti|si|ci|vi|me|te|se|ce|ve)$/.test(x)); if (!w || w === "—") return; const k = normalize(w.replace(/\/.*$/, "")); if (!VERB_PERSONS.has(k)) VERB_PERSONS.set(k, new Set()); VERB_PERSONS.get(k).add(p); };
-    for (const v of VERB_GYM) (v.f || []).forEach(t => (t || []).forEach((f, p) => add(f, p)));
+    const add = (form, p, mood) => { const w = String(form).split(/\s+/).find(x => x && !/^(mi|ti|si|ci|vi|me|te|se|ce|ve)$/.test(x)); if (!w || w === "—") return; const k = normalize(w.replace(/\/.*$/, "")); if (!VERB_PERSONS.has(k)) VERB_PERSONS.set(k, Object.assign(new Set(), { asks: new Set() })); VERB_PERSONS.get(k).add(p); if (!mood) VERB_PERSONS.get(k).asks.add(p); }; // asks: the persons in the tenses a question uses, so not lei for lavori (che lei lavori), from 9.76
+    for (const v of VERB_GYM) (v.f || []).forEach((t, k) => (t || []).forEach((f, p) => add(f, p, /^(?:imperativo|congiuntivo)/.test(VG_TENSES[k]))));
     for (const it of content.list) if (it.type === "verb" && it.forms && !Array.isArray(it.forms)) for (const [t, fs] of Object.entries(it.forms)) if (!/^(imperativo|congiuntivo)/.test(t)) (fs || []).forEach((f, p) => add(f, p));
   }
   const words = rest.split(" ");
@@ -25316,11 +25316,13 @@ function tuHint(item) {
 // Ask the question (from 9.36): in a question a subject pronoun the verb shows may also stand before the question word
 // (Tu di dove sei?) or at the end (Di dove sei tu?); the question with it is the question without it
 const QUESTION_LEAD = /^(?:(?:di|da|a|in|con|per|su|tra|fra) )?(?:dove|dov'|quando|come|com'|perché|chi|che|cosa|quale|qual|quali|quanto|quanta|quanti|quante)(?: |(?<=')|$)(?:(?:ora|cosa|tipo|anni|persone|lavoro|mestiere|tempo) )?/;
+const QUESTION_NOUN = /^(?:(?:di|da|a|in|con|per|su|tra|fra) )?(?:che|quale|quali|qual|quanto|quanta|quanti|quante) \p{L}+ (?:di \p{L}+ )?/u; // the same with any noun after it (from 9.76): a che piano, quante volte, che numero di scarpe
 function questionPronoun(t) {
-  let m = t.match(/^(?:e )?(io|tu|lui|lei|noi|voi|loro) (.+)$/), v; // E tu dove lavori? is right too (from 9.70)
-  if (m && (v = leadVerb(m[2].replace(QUESTION_LEAD, ""))) && v.ps.has(SUBJ_PERSON[m[1]])) return m[2];
+  const fits = (q, p) => { const v = leadVerb(q.replace(QUESTION_NOUN, "")) || leadVerb(q.replace(QUESTION_LEAD, "")); return !!v && v.ps.asks.has(SUBJ_PERSON[p]); }; // the noun first: voto and porta are verbs too
+  let m = t.match(/^(?:e )?(io|tu|lui|lei|noi|voi|loro) (.+)$/); // E tu dove lavori? is right too (from 9.70)
+  if (m && fits(m[2], m[1])) return m[2];
   m = t.match(/^(.+) (io|tu|lui|lei|noi|voi|loro)$/);
-  if (m && !/(^| )anche$/.test(m[1]) && (v = leadVerb(m[1].replace(QUESTION_LEAD, ""))) && v.ps.has(SUBJ_PERSON[m[2]])) return m[1]; // anche tu at the end keeps its tu
+  if (m && !/(^| )anche$/.test(m[1]) && fits(m[1], m[2])) return m[1]; // anche tu at the end keeps its tu
   return null;
 }
 // Write the reply (from 9.70): the pronoun the verb shows may also stand after the word the reply opens with (Sì, noi abbiamo due figli;
@@ -25717,7 +25719,7 @@ function conjRead(b) {
 }
 function itemLabel(it) {
   if (it.type === "grammar_mc") return it.prompt;
-  if (it.type === "number") return it.it + " (" + it.value + ")";
+  if (it.type === "number") return it.it + " (" + figures(it.value) + ")";
   if (it.type === "prep") return it.it + " + article";
   if (it.type === "transform") return it.it + " → " + arr(it.answer)[0];
   if (it.type === "clock") return it.value + " · " + arr(it.it)[0];
@@ -25895,9 +25897,9 @@ function makeExercise(item, r, force, opt) { // opt.noListen: never a listening 
     case "number": {
       const toWords = introduce || Math.random() < 0.6;
       if (toWords) Object.assign(ex, { type: "Number", typeKey: "number", kind: "production", mode: "typed", typos: false,
-        promptHtml: `<span class="en">${esc(String(item.value))}</span><div class="hint">write the number in words</div>`, accepted: [item.it].concat(arr(item.alt)), shownAnswer: item.it });
+        promptHtml: `<span class="en">${esc(figures(item.value))}</span><div class="hint">write the number in words</div>`, accepted: [item.it].concat(arr(item.alt)), shownAnswer: item.it });
       else Object.assign(ex, { type: "Number", typeKey: "number", kind: "production", mode: "typed", typos: false, english: true, say: item.it,
-        promptHtml: esc(item.it) + `<div class="hint">write in digits</div>`, accepted: [String(item.value)], shownAnswer: String(item.value) });
+        promptHtml: esc(item.it) + `<div class="hint">write in digits</div>`, accepted: [...new Set([figures(item.value), String(item.value), item.value.toLocaleString("de-DE")])], shownAnswer: figures(item.value) }); // with points, spaces or commas between the thousands too (from 9.76): the checker reads the three alike
       return ex;
     }
     case "spot": { // tap the wrong word (or No mistake); from box 2, and in the follow-up, then type it right
@@ -26691,6 +26693,22 @@ function numWord(n) {
   if (u === 3) return NUM_TENS[t] + "tré";
   return NUM_TENS[t] + NUM_UNITS[u];
 }
+function numberWords(n) { // any whole number below a million as one word (from 9.76): 1861 → milleottocentosessantuno
+  if (n < 100) return n ? numWord(n) : "zero";
+  const by = n < 1000 ? 100 : 1000, k = Math.floor(n / by), r = n % by;
+  if (by === 100) return (k === 1 ? "" : NUM_UNITS[k]) + (r >= 80 && r < 90 ? "cent" : "cento") + (r ? numWord(r) : "");
+  return (k === 1 ? "mille" : numberWords(k) + "mila") + (r ? numberWords(r) : "");
+}
+/* An Italian answer refused only for a number in figures, where the item wants it in words (from 9.76): what to say, or "".
+   right(text) says whether the answer is accepted as text. Ho 28 anni: 28 is ventotto. */
+function figuresWhy(text, right) {
+  const found = []; let last = "";
+  const words = String(text).replace(/(?<![\d.,:\/°º])(?:\d{1,3}(?:[. ]\d{3})+|\d{1,6})(?![\d.,:\/°º]*\d|[°º])/g, m => { const n = Number(m.replace(/\D/g, "")); if (n >= 1e6) return m; last = numberWords(n); found.push([m, last]); return last; });
+  if (!found.length) return "";
+  const short = (s, w) => s.replace(/(?<=\p{L}*)uno(?!\p{L})/gu, w); // 1 caffè, 1 birra, 21 anni
+  const t = [words, short(words, "un"), short(words, "una"), words.replace(/a anni(?!\p{L})/gu, "'anni")].find(right);
+  return t == null ? "" : `Write the number in words here: ${found.map(([m, w]) => `${m} is ${t.includes(w) ? w : (t.match(new RegExp(w.slice(0, -1) + "\\p{L}*'?", "u")) || [w])[0]}`).join(", ")}.`;
+}
 function clockWhy(value) {
   const [h, m] = value.split(":").map(Number); const out = [];
   const h12 = h % 12 || 12, next = (h12 % 12) + 1;
@@ -26708,31 +26726,35 @@ function clockWhy(value) {
   else if (h >= 1 && h <= 11 && h !== 12) out.push(`To be precise add di mattina (${h < 12 ? "morning" : ""}); afternoon and evening hours can also be given as 24-hour numbers.`);
   return out;
 }
-function numberWhy(value, word) {
-  const out = [];
+// a number as the prompts and corrections show it: with a point between the thousands from 10.000 up, as the lesson writes it (from 9.76)
+const figures = (n) => n < 10000 ? String(n) : String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+function numberWhy(value, word) { // how the word is built, naming the word itself (rewritten at 9.76)
+  const out = [], one = "needs no word for “one” in front of it";
   if (value >= 21 && value <= 99) {
     const t = Math.floor(value / 10), u = value % 10;
-    if (u === 1 || u === 8) out.push(`${NUM_TENS[t]} + ${NUM_UNITS[u]}: the tens word drops its final vowel before uno and otto: ${NUM_TENS[t].slice(0, -1)} + ${NUM_UNITS[u]}.`);
-    else if (u === 3) out.push(`${NUM_TENS[t]} + tre: written as one word, and tre takes an accent when it ends a compound: ${NUM_TENS[t]}tré.`);
-    else if (u === 0) out.push(`${NUM_TENS[t]} is the tens word; from 40 upward the tens end in -anta (venti and trenta are the exceptions).`);
-    else out.push(`${NUM_TENS[t]} + ${NUM_UNITS[u]}, written as one word with no connector.`);
+    if (u === 1 || u === 8) out.push(`The tens word drops its last vowel before uno and otto: ${NUM_TENS[t]} + ${NUM_UNITS[u]} = ${word}.`);
+    else if (u === 3) out.push(`${NUM_TENS[t]} + tre, written as one word, and tre takes an accent when it ends a compound: ${word}.`);
+    else if (u === 0) out.push(`${word} is one of the tens to learn by heart; from 40 upwards they end in -anta.`);
+    else out.push(`${NUM_TENS[t]} + ${NUM_UNITS[u]}, written as one word, with no “and”.`);
   } else if (value >= 100 && value < 1000) {
     const h = Math.floor(value / 100), r = value % 100;
-    out.push(`${h === 1 ? "cento" : NUM_UNITS[h] + " + cento"}: cento never changes (duecento, novecento)${r ? ", and the rest is attached without a connector" : ""}.`);
+    out.push(`${h === 1 ? "cento " + one + ", and it" : NUM_UNITS[h] + " + cento: cento"} never changes (duecento, novecento)${r ? "; the rest is attached, with no “and”" : ""}.`);
     if (r) {
       const t = Math.floor(r / 10), u = r % 10, pre = h === 1 ? "" : NUM_UNITS[h];
-      if (r < 10) { out.push(`Then ${NUM_UNITS[u]}.`); if (u === 1 || u === 8) out.push(`cento keeps its o before ${NUM_UNITS[u]}: ${pre}cento${NUM_UNITS[u]}. The shorter ${pre}cent${NUM_UNITS[u]} is also correct, but less common.`); }
+      if (r < 10) { out.push(`Then ${NUM_UNITS[u]}.`); if (u === 1 || u === 8) out.push(`cento usually keeps its o before ${NUM_UNITS[u]}: ${pre}cento${NUM_UNITS[u]}. The shorter ${pre}cent${NUM_UNITS[u]} is also correct, but less common.`); }
       else if (r < 20) out.push(`Then ${HOUR_WORDS[r]}, the word for ${r}.`);
       else { out.push(`Then ${NUM_TENS[t]}${u ? (u === 1 || u === 8 ? " + " + NUM_UNITS[u] + " (vowel dropped)" : u === 3 ? "tré (accent)" : " + " + NUM_UNITS[u]) : ""}.`); if (t === 8) out.push("Before ottanta the o of cento usually drops: centottanta, trecentottantanove."); }
     }
   } else if (value >= 1000 && value < 1000000) {
-    const k = Math.floor(value / 1000), r = value % 1000;
-    out.push(k === 1 ? `mille = 1000; it becomes -mila in the plural (duemila)${r ? "; the rest follows in one word" : ""}.` : `${k} × 1000: mille becomes mila after another number: ${k === 2 ? "due" : k < 10 ? NUM_UNITS[k] : k}mila${r ? ", then the rest attached" : ""}.`);
+    const k = Math.floor(value / 1000), head = k === 1 ? "mille" : word.slice(0, word.indexOf("mila") + 4), rest = word.slice(head.length);
+    out.push(k === 1 ? `mille ${one}; after another number it becomes -mila (duemila).` : `After another number, mille becomes -mila: ${head.slice(0, -4)} + -mila = ${head}.`);
+    if (rest) out.push(`The rest is attached, with no “and”: ${head} + ${rest}, all one word.`);
   } else if (value >= 1000000) {
-    out.push(`un milione (plural milioni) is a noun: it needs un/due… before it and di before a following noun (un milione di euro).`);
-  } else if (value >= 11 && value <= 16) out.push(`11 to 16 put the unit first: ${word} (unit + -dici).`);
+    const noun = value >= 1e9 ? "miliardo" : "milione";
+    out.push(`${noun} (plural ${noun.slice(0, -1)}i) is a noun: it needs un, due… in front of it, and di before another noun (un ${noun} di euro).`);
+  } else if (value >= 11 && value <= 16) out.push(`11 to 16 put the unit first, then -dici: ${value === 13 ? "tre" : `${word.slice(0, -4)}- (${NUM_UNITS[value - 10]})`} + -dici = ${word}.`);
   else if (value >= 17 && value <= 19) out.push(`17 to 19 put dieci first: dici + ${NUM_UNITS[value - 10]} → ${HOUR_WORDS[value]}${value === 17 ? ", with an extra a and a double s" : value === 19 ? ", with an extra a and a double n" : ""}.`);
-  else if (value <= 10 || (value % 10 === 0 && value < 100)) out.push(`${esc(word)} = ${value}: the numbers 0–10 and the tens are the building blocks and have to be memorised; every other number is built from them.`);
+  else if (value <= 10 || value === 20) out.push(`${word} = ${value}: the numbers 0–10 and the tens are the building blocks to learn by heart; with cento and mille, they make every number below a million.`);
   return out;
 }
 function diffHtml(given, correct) { // highlight what differs: letters within a single word, whole words within a sentence
@@ -29008,7 +29030,7 @@ function startSession(kind, unitId) {
 function current() { return session && session.queue[session.pos]; }
 function answerTyped(text) {
   const q = current(), ex = q.ex;
-  const res = checkAnswer(text, ex.accepted, { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey), twins: /^(?:translate|transform|reply|ask|place)$/.test(ex.typeKey), ways: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null });
+  const opts = { typos: !!ex.typos, english: !!ex.english, numWords: !!ex.numWords, itemId: ex.item.id, pronoun: ex.typeKey === "translate" ? arr(ex.item.en).join(" | ") : null, pronounAny: ex.typeKey === "reply" || ex.typeKey === "ask", question: ex.typeKey === "ask", to: ex.typeKey === "reply" || ex.typeKey === "ask" ? ex.item : null, now: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null, plainPresent: /^(?:cloze|transform)$/.test(ex.typeKey), twins: /^(?:translate|transform|reply|ask|place)$/.test(ex.typeKey), ways: /^(?:translate|reply|ask)$/.test(ex.typeKey) ? ex.item : null }, res = checkAnswer(text, ex.accepted, opts);
   if (!res.ok && ex.alts && ex.alts.length && !S.retry) {
     const alt = ex.alts.find(a => checkAnswer(text, a.forms, { typos: false }).ok);
     if (alt) {
@@ -29019,6 +29041,7 @@ function answerTyped(text) {
     }
   }
   if (!res.ok && ex.typeKey === "flashcard" && !ex.english) res.note = cardArticleWhy(ex.item, text) || res.note; // il birra (from 9.65)
+  if (!res.ok && !res.note && !ex.english && /\d/.test(text)) res.note = figuresWhy(text, (t) => checkAnswer(t, ex.accepted, opts).ok); // Ho 28 anni (from 9.76)
   if (res.ok && ex.alsoAcc && !checkAnswer(text, ex.mainAcc, { typos: false }).ok) { // Which tense fits?: a tense in also is right too (from 9.20)
     const a = ex.alsoAcc.find(x => checkAnswer(text, x.forms, { typos: false }).ok);
     if (a) res.note = [`${text.trim()} works too: ${ALSO_WHY[ex.item.tense + ">" + a.tense] || "the " + TENSE_LABEL[a.tense] + " fits this sentence just as well"}; the sentence has ${ex.shownAnswer}, the ${TENSE_LABEL[ex.item.tense]}.`, res.note].filter(Boolean).join(" ");
@@ -29568,7 +29591,7 @@ function renderSession() {
     else if (ex.mode === "table") { const w = ex.cells.filter(p => !(ex.lastCells && ex.lastCells[p] && ex.lastCells[p].ok)).length; line = `${w} of ${ex.cells.length} wrong. The right forms are under your answers.`; }
     else if (ex.mode === "typed" && fb.given) {
       // translations and English cards have several right answers: compare with the one nearest to what was typed
-      const multi = (ex.typeKey === "translate" || ex.typeKey === "reply" || ex.typeKey === "ask" || ex.typeKey === "place" || ex.english) && fb.closest;
+      const multi = (ex.typeKey === "translate" || ex.typeKey === "reply" || ex.typeKey === "ask" || ex.typeKey === "place" || ex.english && ex.typeKey !== "number") && fb.closest; // a number in figures as its prompt writes them: 1.000.000
       const near = multi ? fb.closest : answer;
       line = "Answer: <b>" + diffHtml(fb.given, near) + "</b>";
       const others = !ex.english ? [] : (ex.typeKey === "meanType" || ex.typeKey === "flashcard" ? enList(ex.item) : [answer]).filter(a => normalize(a) !== normalize(near)); // in Italian the others are in the facts (otherAnswers)
@@ -29998,7 +30021,7 @@ function rowHtml(i) {
   if (i.type === "vocab") return `<div><span class="itx">${esc(arr(i.it).join(", "))}</span>${sayBtn(arr(i.it).join(", "))} <span class="small muted">${esc(posLabel(i.pos, i.gender))}</span> ${boxTag(i.id)}</div><div>${esc(enList(i).join(", "))}</div>` + (Array.isArray(i.forms) ? `<div class="small muted">${esc(formsText(i.forms))}</div>` : "") + (i.note ? `<div class="small muted">${esc(i.note)}</div>` : "");
   if (i.type === "sentence") return `<div><span class="itx">${esc(arr(i.it)[0])}</span>${sayBtn(arr(i.it)[0])} ${boxTag(i.id)}</div><div>${esc(arr(i.en)[0])}</div>` + (i.explanation ? `<div class="small muted">${esc(i.explanation)}</div>` : "");
   if (i.type === "grammar_mc") return `<div>${esc(i.prompt)} ${boxTag(i.id)}</div><div class="itx">${esc(i.answer)}</div>` + (i.explanation ? `<div class="small muted">${esc(i.explanation)}</div>` : "");
-  if (i.type === "number") return `<div>${i.value} <span class="itx">${esc(i.it)}</span>${sayBtn(i.it)} ${boxTag(i.id)}</div>` + (arr(i.alt).length ? `<div class="small muted">also: ${esc(arr(i.alt).join(" · "))}</div>` : "") + (i.note ? `<div class="small muted">${esc(i.note)}</div>` : "");
+  if (i.type === "number") return `<div>${figures(i.value)} <span class="itx">${esc(i.it)}</span>${sayBtn(i.it)} ${boxTag(i.id)}</div>` + (arr(i.alt).length ? `<div class="small muted">also: ${esc(arr(i.alt).join(" · "))}</div>` : "") + (i.note ? `<div class="small muted">${esc(i.note)}</div>` : "");
   if (i.type === "clock") return `<div>${esc(i.value)} <span class="itx">${esc(arr(i.it)[0])}</span>${sayBtn(arr(i.it)[0])} ${boxTag(i.id)}</div>` + (arr(i.it).length > 1 ? `<div class="small muted">also: ${esc(arr(i.it).slice(1).join(" · "))}</div>` : "") + (i.note ? `<div class="small muted">${esc(i.note)}</div>` : "");
   if (i.type === "transform") return `<div><span class="itx">${esc(i.it)}</span>${sayBtn(i.it)} <span class="small muted">→ ${esc(i.task)}</span> ${boxTag(i.id)}</div><div class="itx">${esc(arr(i.answer)[0])}${sayBtn(arr(i.answer)[0])}</div>` + (i.en ? `<div>${esc(arr(i.en)[0])}</div>` : "") + (i.explanation ? `<div class="small muted">${esc(i.explanation)}</div>` : "");
   if (i.type === "prep") return `<div><span class="itx">${esc(i.it)}</span>${sayBtn(i.it)} <span class="muted">${esc(arr(i.en).join(", "))}</span> ${boxTag(i.id)}</div>` + prepTableHtml(i.it) + (i.note ? `<div class="small muted">${esc(i.note)}</div>` : "");

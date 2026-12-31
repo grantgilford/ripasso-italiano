@@ -1074,6 +1074,15 @@ async function newTypes(browser, origin) {
     check(L("The line over a question’s answer: “The kids answer”, never “I ragazzi answer”, which begins like the English “I” (from 9.75); an expression with a note has no line that says only “expression”, and one with none says to learn it as a whole"), await page.evaluate(() => answers("I ragazzi") === "The kids answer" && answers("Luca e Sara") === "Luca and Sara answer" && answers("La mamma") === "La mamma answers" && content.items["v-u19-colpa-mia"].note && !vocabFacts(content.items["v-u19-colpa-mia"], true) && vocabFacts(content.items["v-u15-y-prima-o-poi"], true) === "a phrase to learn as a whole"));
     check(L("Spot the mistake: No mistake on a wrong sentence gives Not quite, naming the mistake, with the right word in bold (from 9.75)"), ok(p, "Not quite") && /You chose No mistake/.test(p.text) && (await page.$$eval(".fb b", bs => bs.map(b => b.textContent))).includes(ex.accepted[0]), JSON.stringify(p));
 
+    // A number: its figures with points between the thousands, in the prompt, the correction and the glossary (from 9.76)
+    for (let n = 0; n < 40; n++) { ex = await one("n-1000000", 3); if (/write in digits/.test(ex.prompt)) break; }
+    await page.fill("#answer", "100.000"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Number: un milione typed wrong in figures, and the correction has them too, 1.000.000, with the reason about milione"), ok(p, "Not quite") && /1\.000\.000/.test(p.text) && !/1000000/.test(p.text) && /milione \(plural milioni\) is a noun/.test(p.text), JSON.stringify(p));
+    for (let n = 0; n < 40; n++) { ex = await one("n-10000", 3); if (/in words/.test(ex.prompt)) break; }
+    check(L("Number: the prompt for diecimila is written 10.000"), /10\.000/.test(ex.prompt), ex.prompt);
+    await page.fill("#answer", "10mila"); await page.press("#answer", "Enter"); p = await panel();
+    check(L("Number: 10mila for diecimila gives Not quite, and the reason names the word"), ok(p, "Not quite") && /dieci \+ -?.?mila = diecimila/.test(p.text), JSON.stringify(p));
+
     // Sort the words
     ex = await one("so-u02-z01");
     await layout(page, L("Sort the words"));
