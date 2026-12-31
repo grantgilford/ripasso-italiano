@@ -1139,7 +1139,10 @@ function twinChecks() {
     [SENT("Vorrei un caffè.", "I'd like a coffee.", "Vorrei {un} caffè."), "translate", "Vorrei 1 caffè.", false, HERE("1 is un")], [SENT("Il computer costa duemila euro.", "The computer costs two thousand euros.", "Il computer costa {duemila} euro."), "translate", "Il computer costa 2.000 euro.", false, HERE("2.000 is duemila")],
     [SENT("Il computer costa duemila euro.", "The computer costs two thousand euros.", "Il computer costa {duemila} euro."), "translate", "Il computer costa 200 euro.", false, ""], [SENT("Costa nove euro e novanta.", "It costs €9.90.", "Costa nove euro e {novanta}."), "translate", "Costa 9,90 euro.", false, ""],
     [SENT(["Il mio compleanno è il due giugno.", "Il mio compleanno è il 2 giugno."], "My birthday is on the second of June.", "Il mio compleanno è il {due} giugno."), "translate", "Il mio compleanno è il 2 giugno.", true, ""],
-    [SENT("Abito al quarto piano.", "I live on the fourth floor.", "Abito al {quarto} piano."), "translate", "Abito al 4º piano.", false, ""]]) {
+    [SENT("Abito al quarto piano.", "I live on the fourth floor.", "Abito al {quarto} piano."), "translate", "Abito al 4º piano.", false, ""],
+    [SENT("Fa quattro virgola cinque.", "It's four point five.", "Fa {quattro} virgola cinque."), "translate", "Fa 4,5.", false, HERE("4,5 is quattro virgola cinque")], [SENT("Fa quattro virgola cinque.", "It's four point five.", "Fa {quattro} virgola cinque."), "translate", "Fa 4,6.", false, ""],
+    [SENT("Fa due virgola zero cinque.", "It's two point oh five.", "Fa {due} virgola zero cinque."), "translate", "Fa 2,05.", false, HERE("2,05 is due virgola zero cinque")],
+    [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quaranta anni.", true, ""], [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quarant'anni.", true, ""]]) {
     const ex = typedAs(item, kind), fb = ex ? app.answer(ex, typed) : {}; check(`${kind}: ${typed} for ${item.it[0]}: ${ok ? "right" : note ? "wrong, for its figures alone" : "wrong, with nothing said of figures"}`, !!ex && fb.ok === ok && (fb.note || "") === note, show([!!ex, fb.ok, fb.note]));
   }
   // a subject pronoun beside a question whose question word has a noun after it, and never one of another person
@@ -1271,6 +1274,16 @@ function agreementChecks() {
       const why = ex ? app.explainFor(ex, { ok: false, given: "" }).why.join(" ") : "";
       check(`agreement: ${phrase} + diverso → ${form}, explained as ${g}`, !!ex && same(ex.accepted, [form]) && ex.answerInContext === phrase + " " + form && why.includes(g + " form: " + form),
         ex ? `gave ${show(ex.accepted)} in “${ex.answerInContext}”; says: ${why}` : "no exercise");
+    }
+    // an ordinal, and ultimo, before the noun with the article that goes with it (from 9.76: until then “i numeri ventesimi”); a high one never in the plural
+    const ORD = (it) => ({ id: "zz-" + it, unit: "zz", type: "vocab", it, en: ["x"], pos: "adjective", forms: [it, it.slice(0, -1) + "a", it.slice(0, -1) + "i", it.slice(0, -1) + "e"] });
+    for (const [n, ord, pl, before, after, form, whole] of [
+      ["libro", "primo", true, "i ", " libri", "primi", "i primi libri"], ["casa", "primo", false, "la ", " casa", "prima", "la prima casa"], ["casa", "ultimo", true, "le ", " case", "ultime", "le ultime case"],
+      ["libro", "ultimo", false, "l'", " libro", "ultimo", "l'ultimo libro"], ["libro", "ultimo", true, "gli ", " libri", "ultimi", "gli ultimi libri"], ["casa", "ottavo", false, "l'", " casa", "ottava", "l'ottava casa"],
+      ["paio", "secondo", true, "le ", " paia", "seconde", "le seconde paia"], ["libro", "ventesimo", true, "il ", " libro", "ventesimo", "il ventesimo libro"], ["casa", "undicesimo", true, "l'", " casa", "undicesima", "l'undicesima casa"]]) {
+      const noun = Object.assign({ id: "zz-" + n, unit: "zz", type: "vocab" }, N[n]); c.byUnit.zz = [noun, noun, noun, noun]; app.setRandom(() => (pl ? 0.1 : 0.9));
+      const ex = app.agreementDrill({ item: ORD(ord), note: "" }, ORD(ord)), shown = ex ? ex.promptHtml.replace(/<div.*$/, "").replace(/<span class="blank">.*?<\/span>/, "_").replace(/&#39;/g, "'") : "";
+      check(`agreement: ${ord} goes before ${n}: ${whole}`, !!ex && shown === before + "_" + after && same(ex.accepted, [form]) && ex.answerInContext === whole && app.explainFor(ex, { ok: false, given: "" }).why.join(" ").replace(/&#39;/g, "'").includes(`${form} goes before its noun: ${whole}.`), ex ? `shown “${shown}”, gave ${show(ex.accepted)} in “${ex.answerInContext}”` : "no exercise");
     }
   } finally { if (keep) c.byUnit.zz = keep; else delete c.byUnit.zz; app.setRandom(seeded(1)); }
   tally(from);

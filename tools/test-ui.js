@@ -1193,6 +1193,20 @@ async function newTypes(browser, origin) {
     await one("en-u01-z01", 1);
     await page.fill("#fld0", "e"); await page.fill("#fld1", "e"); await tap(page, '[data-act="checkFields"]'); p = await panel();
     check(L("Endings: a wrong ending gives Not quite, with the right one beside it"), ok(p, "Not quite") && (await page.$$(".fldfix")).length === 1, JSON.stringify(p));
+    const past = await page.evaluate(() => { // every one of the course (9.76): asked, and with every box marked wrong, its right answer beside it, never wider than the screen
+      const out = [];
+      for (const it of content.list.filter(i => i.type === "endings")) {
+        const ex = makeExercise(it, Object.assign({}, rec(it.id), { box: 1 })); if (ex.mode !== "fields") continue;
+        for (const fb of [null, { ok: false, given: "x", correct: "x" }]) {
+          session = { kind: "unit", unitId: it.unit, queue: [{ ex, repeat: false }], pos: 0, done: 0, total: 1, correct: 0, answered: 0, xp: 0, promoted: 0, missed: [], missedIds: new Set(), finished: false };
+          S.screen = "session"; S.feedback = fb; S.retry = null; S.flagOpen = false; if (!fb) resetExState(); else { ex.lastCells = {}; ex.cz.blanks.forEach((b, i) => { ex.lastCells[i] = { ok: false, given: "x" }; }); } render();
+          const card = document.querySelector(".prompt-card").getBoundingClientRect(), o = Math.max(document.documentElement.scrollWidth - window.innerWidth, ...[...document.querySelectorAll(".prompt .fldfix, .prompt input")].map(e => e.getBoundingClientRect().right - card.right));
+          if (o > 1) out.push(`${it.id}${fb ? " marked" : ""}: ${Math.round(o)} px`);
+        }
+      }
+      return out;
+    });
+    check(L("Endings: no sentence of the course runs off its card, asked or marked with the right answers beside the boxes"), !past.length, past.length + ": " + past.slice(0, 6).join("; "));
 
     // Listen and type, and Can't listen now
     ex = await one("s-u01-01", 3, "listen");
@@ -1253,7 +1267,7 @@ async function newTypes(browser, origin) {
     await layout(page, L("Build the rewrite"));
     check(L("Build the rewrite: the sentence and the task, never the English, with the answer's words and two more"), /Tu lavori a Roma/.test(ex.prompt) && /Change the subject to loro/.test(ex.prompt) && !/They work in Rome/.test(ex.prompt) && ex.tokens.length === ex.target.length + 2, JSON.stringify(ex));
     await tapWords(ex, true); await page.keyboard.press("Enter"); p = await panel();
-    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation"), ok(p, "Correct") && /They work in Rome/.test(p.text) && /stressed la-VO-ra-no/.test(p.text), JSON.stringify(p));
+    check(L("Build the rewrite: the new sentence in order gives Correct, with its English and the explanation, its syllables kept on one line"), ok(p, "Correct") && /They work in Rome/.test(p.text) && /stressed la\u2011VO\u2011ra\u2011no/.test(p.text), JSON.stringify(p));
     ex = await one("t-u03-z02", 0); await tapWords(ex, false); await tap(page, '[data-act="checkBank"]'); p = await panel();
     check(L("Build the rewrite: a wrong order gives Not quite, with the right sentence"), ok(p, "Not quite") && /Loro lavorano a Roma/.test(p.text), JSON.stringify(p));
     ex = await one("vb-parlare", 0);
@@ -1389,6 +1403,11 @@ async function newTypes(browser, origin) {
     ex = await one("pl-u08-z04", 0);
     let c = await cur();
     check(L("Where does it go?: the word above the sentence, a 44 px gap before each word and at the end, the English beneath"), ex.mode === "place" && (await page.$$(".plgap")).length === c.n + 1 && /mai\s*tap where it goes/.test(ex.prompt) && /I've never been to Rome/.test(ex.prompt), JSON.stringify(ex));
+    const stray = await page.evaluate(() => content.list.filter(i => i.type === "place").map(it => { // every one of the course (9.76): the last gap beside the last word, the full stop after it
+      const box = document.createElement("div"); box.className = "prompt placep"; box.style.width = document.querySelector(".prompt.placep").getBoundingClientRect().width + "px"; box.innerHTML = placePrompt(makeExercise(it, Object.assign({}, rec(it.id), { box: 0 })), null); document.querySelector(".prompt-card").appendChild(box);
+      const gaps = [...box.querySelectorAll(".plgap")], last = gaps[gaps.length - 1], word = last.previousElementSibling, stop = last.nextElementSibling, r = last.getBoundingClientRect(), w = word.getBoundingClientRect();
+      const bad = !/[^.!?…]$/.test(word.textContent) || (stop ? !/^[.!?…]+$/.test(stop.textContent) : /[.!?…]$/.test(it.it)) || (Math.abs((r.top + r.bottom) - (w.top + w.bottom)) > 6 && w.width + r.width + 12 < box.clientWidth); box.remove(); return bad ? it.id : ""; }).filter(Boolean));
+    check(L("Where does it go?: the last gap stands beside the last word, before the full stop, in every one of the course"), !stray.length, stray.length + ": " + stray.slice(0, 6).join(", "));
     check(L("Where does it go?: Check waits for a gap"), await page.$eval('[data-act="checkPlace"]', b => b.disabled));
     await layout(page, L("Where does it go?"));
     await tap(page, `[data-gap="${c.n}"]`);
