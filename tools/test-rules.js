@@ -1145,6 +1145,9 @@ function twinChecks() {
     [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quaranta anni.", true, ""], [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quarant'anni.", true, ""]]) {
     const ex = typedAs(item, kind), fb = ex ? app.answer(ex, typed) : {}; check(`${kind}: ${typed} for ${item.it[0]}: ${ok ? "right" : note ? "wrong, for its figures alone" : "wrong, with nothing said of figures"}`, !!ex && fb.ok === ok && (fb.note || "") === note, show([!!ex, fb.ok, fb.note]));
   }
+  // and the answer shown beside it is the same sentence in words, not a shorter one that happens to be nearer
+  { const ex = typedAs(SENT(["Ventotto anni.", "Ho ventotto anni."], "I am twenty-eight.", "Ho {ventotto} anni."), "translate"), fb = ex ? app.answer(ex, "Ho 28 anni.") : {};
+    check("Ho 28 anni.: the panel shows Ho ventotto anni., not the shorter Ventotto anni.", !!ex && fb.ok === false && fb.closest === "Ho ventotto anni.", show([!!ex, fb.ok, fb.closest])); }
   // words never get a correction in figures, which would hide the word being taught: Oggi è il uno maggio was shown il 1º maggio
   for (const [typed, list, model] of [["Oggi è il uno maggio.", ["Oggi è il primo maggio.", "Oggi è il 1º maggio."], "Oggi è il primo maggio."], ["Oggi è il 2º maggio.", ["Oggi è il primo maggio.", "Oggi è il 1º maggio."], "Oggi è il 1º maggio."],
     ["Aspetto il bus da dici minuti.", ["Aspetto l'autobus da dieci minuti.", "Aspetto il bus da 10 minuti.", "Aspetto il bus da dieci minuti."], "Aspetto il bus da dieci minuti."]]) {

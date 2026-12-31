@@ -29083,7 +29083,9 @@ function answerTyped(text) {
     }
   }
   if (!res.ok && ex.typeKey === "flashcard" && !ex.english) res.note = cardArticleWhy(ex.item, text) || res.note; // il birra (from 9.65)
-  if (!res.ok && !res.note && !ex.english && /\d/.test(text)) res.note = figuresWhy(text, (t) => checkAnswer(t, ex.accepted, opts).ok); // Ho 28 anni (from 9.76)
+  if (!res.ok && !res.note && !ex.english && /\d/.test(text)) res.note = figuresWhy(text, (t) => { // Ho 28 anni (from 9.76): why, beside the same answer in words
+    const took = (l) => checkAnswer(t, l, opts).ok; if (!took(ex.accepted)) return false;
+    res.closest = arr(ex.accepted).find(a => took([a])) || res.closest; return true; });
   if (res.ok && ex.alsoAcc && !checkAnswer(text, ex.mainAcc, { typos: false }).ok) { // Which tense fits?: a tense in also is right too (from 9.20)
     const a = ex.alsoAcc.find(x => checkAnswer(text, x.forms, { typos: false }).ok);
     if (a) res.note = [`${text.trim()} works too: ${ALSO_WHY[ex.item.tense + ">" + a.tense] || "the " + TENSE_LABEL[a.tense] + " fits this sentence just as well"}; the sentence has ${ex.shownAnswer}, the ${TENSE_LABEL[ex.item.tense]}.`, res.note].filter(Boolean).join(" ");
