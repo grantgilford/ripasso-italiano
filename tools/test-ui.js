@@ -1880,6 +1880,7 @@ async function readAloud(browser, origin) {
       const own = [item, ex.noun].filter(Boolean).flatMap(i => [i.it, i.forms, i.allForms, i.plural, i.art, i.indef, i.artPl, i.answer, i.alt, i.cloze && i.cloze.text,
         i.fix, i.line, i.type === "endings" ? endingsFull(i) : null, i.rows && i.rows.map(r => [r.it, r.say]), i.pairs && i.pairs.map(p => i.right === "en" ? p[0] : p), // the v8.6 types
         i.reply, i.word, i.also, i.type === "multi" ? i.options.map(o => o.it) : null, i.type === "grid" ? gridFull(i) : null, i.type === "dialogue" ? i.lines.map(l => l[1]) : null]) // the types of 9.36
+        .concat(ex.typeKey === "agreement" && ex.first ? ["il", "la", "l'", "i", "gli", "le"] : []) // from 9.76 an ordinal stands before the noun, and the article fits the ordinal: l'ottavo giorno (which article, test-rules checks in 3d)
         .concat(item.type === "prep" ? [PREP_TABLE[item.it]] : []) // a preposition's merged forms (della, nello…) come from the app's table
         .concat(item.type === "vtense" && typeof VERB_SENTENCES !== "undefined" ? (VERB_SENTENCES[item.it] || []).map(x => x[2]) : []) // a verb's example sentences (from 9.20)
         .concat(item.type === "vtense" && typeof compoundForms === "function" ? (() => { const v = vgVerbNamed(item.it); // from 9.33: what the new drills read, built from the verb's own data
