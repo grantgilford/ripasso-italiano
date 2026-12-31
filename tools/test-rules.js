@@ -525,6 +525,8 @@ function checkerChecks() {
     ["2 o'clock", ["two o'clock"], NUM, LENIENT, true, ""],
     ["25", ["twenty-four"], NUM, LENIENT, false, undefined],
     ["1500", ["one thousand five hundred"], NUM, LENIENT, true, ""],
+    ["3rd", ["third"], NUM, LENIENT, true, ""], ["23rd", ["twenty-third"], NUM, LENIENT, true, ""], ["20th", ["twentieth"], NUM, LENIENT, true, ""], ["12th", ["twelfth"], NUM, LENIENT, true, ""], ["100th", ["one hundredth"], NUM, LENIENT, true, ""], ["the 1st of May", ["the first of May"], NUM, LENIENT, true, ""],
+    ["2nd", ["third"], NUM, LENIENT, false, undefined], ["3", ["third"], NUM, LENIENT, false, undefined], ["3rd", ["three"], NUM, LENIENT, false, undefined],
     // a subject pronoun the verb already shows may be added or left out, in translations (the English must have that subject)
     ["Io mangio", ["Mangio."], { pronoun: eat }, LENIENT, true, ""],
     ["mangio", ["Io mangio."], { pronoun: eat }, LENIENT, true, ""],
@@ -1183,7 +1185,7 @@ function twinChecks() {
   { Object.assign(app.reset().settings, { typos: false }); const r = app.checkAnswer("medichi", ["medici"], TYPOS); check("with Typo tolerance off it is a mistake like any other", !r.ok, show(r)); }
   { app.reset(); const r = app.checkAnswer("Buongiorno Anna, i medichi", ["I medici."], { typos: true, to: { type: "reply", who: "Anna", answer: ["I medici."] } }); check("behind a greeting it is a mistake too", !r.ok, show(r)); }
   // The plurals dictionaries spell two ways: the less usual one is right, everywhere, with the usual one named
-  for (const [typed, right, usual] of [["Le valige sono pronte.", "Le valigie sono pronte.", "valigie"], ["Ciliege", "ciliegie", "ciliegie"], ["le giacche grige", "le giacche grigie", "grigie"], ["le provincie", "le province", "province"]]) {
+  for (const [typed, right, usual] of [["Le valige sono pronte.", "Le valigie sono pronte.", "valigie"], ["Ciliege", "ciliegie", "ciliegie"], ["le giacche grige", "le giacche grigie", "grigie"], ["le provincie", "le province", "province"], ["Il dieci percento.", "Il dieci per cento.", "per cento"]]) {
     app.reset(); const r = app.checkAnswer(typed, [right], {});
     check(`${typed} for ${right}: right, usually spelt ${usual}`, r.ok && r.note === `Usually spelt ${usual}.`, show(r));
   }

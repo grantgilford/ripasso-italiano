@@ -25228,10 +25228,11 @@ function enForms(s) { // every accepted shape of one English answer (normalised)
   if (/\(/.test(s)) out.push(normEn(s.replace(/\([^)]*\)/g, " ")));
   return out.concat(out.filter(f => f.split(" ").length >= 3).map(foldPhrase)).filter(Boolean);
 }
-function numWords(s) { // digits in an English answer read as words: 24 → twenty four (up to 999,999)
+function numWords(s) { // digits in an English answer read as words: 24 → twenty four (up to 999,999), and from 9.76 23rd → twenty third
   const U = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], T = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
   const w = (n) => n < 20 ? U[n] : n < 100 ? T[Math.floor(n / 10)] + (n % 10 ? " " + U[n % 10] : "") : n < 1000 ? U[Math.floor(n / 100)] + " hundred" + (n % 100 ? " " + w(n % 100) : "") : w(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? " " + w(n % 1000) : "");
-  return String(s).replace(/\b\d{1,6}\b/g, (d) => w(Number(d)));
+  const TH = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" }, th = (x) => x.replace(/\w+$/, (l) => TH[l] || l.replace(/y$/, "ie") + "th");
+  return String(s).replace(/\b(\d{1,6})(?:st|nd|rd|th)\b/g, (m, d) => th(w(Number(d)))).replace(/\b\d{1,6}\b/g, (d) => w(Number(d)));
 }
 function foldPhrase(x) { return x.replace(/\b(my|your|his|its|our|their|one's)\b/g, "one's").replace(/\b(me|him|them|us|somebody|someone)\b/g, "someone"); }
 function editWithin(a, b, k) { // edit distance at most k: the common ends set aside, the first letter left must be changed, dropped or added
@@ -25436,7 +25437,7 @@ function openingsOff(typed, item) { // [{ rest, why, note }]: the answer without
 const oneWord = (s) => String(s).replace(/(\p{L}+\s+)?(?<![\p{L}'’])(buon(?=\s+giorno(?!\p{L}))|buona(?=\s+(?:sera|notte)(?!\p{L})))\s+/giu, (m, before, good) =>
   /^(?:un|una|il|la|quest[oa]|quel|quella|che|ogni|molto|più)\s/i.test(before || "") ? m : (before || "") + good);
 // Plurals the dictionaries spell two ways (Treccani: "pl. -gie o -ge"): the less usual spelling is as right as the usual one (from 9.66)
-const SPELT_TOO = { valige: "valigie", ciliege: "ciliegie", grige: "grigie", provincie: "province" };
+const SPELT_TOO = { valige: "valigie", ciliege: "ciliegie", grige: "grigie", provincie: "province", percento: "per cento" }; // percento from 9.76: about one time in ten in print
 const usualSpelling = (s) => String(s).replace(/\p{L}+/gu, w => { const u = Object.hasOwn(SPELT_TOO, w.toLowerCase()) && SPELT_TOO[w.toLowerCase()]; return u ? (w[0] === w[0].toLowerCase() ? u : u[0].toUpperCase() + u.slice(1)) : w; });
 /* Words that mean exactly the same, so that a whole sentence with one is as right as with the other (from 9.70): questa sera for
    stasera, qua for qui, là for lì, per piacere and per cortesia for per favore, mi spiace for mi dispiace. Only here, never in a blank or on a word's own card, which ask
@@ -25589,7 +25590,7 @@ function checkAnswer(typed, accepted, opts) {
   const res = matchAnswer(typed, accepted, opts);
   if (res.ok || opts.english) return res;
   const usual = usualSpelling(typed);
-  if (usual !== String(typed)) { const r = checkAnswer(usual, accepted, opts), words = usual.match(/\p{L}+/gu); return r.ok ? Object.assign(r, { note: `Usually spelt ${words.find((w, i) => w !== String(typed).match(/\p{L}+/gu)[i]).toLowerCase()}.` + (r.note ? " " + r.note : "") }) : r; }
+  if (usual !== String(typed)) { const r = checkAnswer(usual, accepted, opts), less = String(typed).match(/\p{L}+/gu).map(w => w.toLowerCase()).find(w => Object.hasOwn(SPELT_TOO, w)); return r.ok ? Object.assign(r, { note: `Usually spelt ${SPELT_TOO[less]}.` + (r.note ? " " + r.note : "") }) : r; }
   const text = oneWord(typed), two = text !== String(typed), all = arr(accepted).map(oneWord), right = (r) => two ? Object.assign(r, { note: `Usually one word: ${normalize(text).match(/buon(?:giorno|asera|anotte)/)[0]}.` + (r.note ? " " + r.note : "") }) : r;
   if (two || all.some((a, i) => a !== arr(accepted)[i])) { const r = matchAnswer(text, all, opts); if (r.ok) return right(r); if (r.note) Object.assign(res, { note: r.note, closest: r.closest }); }
   let why = "";
