@@ -1060,7 +1060,7 @@ async function newTypes(browser, origin) {
     await layout(page, L("Spot the mistake"));
     await tap(page, '[data-spot="0"]');
     let p = await panel();
-    check(L("Spot the mistake: tapping a word that is right gives Not quite, and says it was right"), ok(p, "Not quite") && /You tapped anna/i.test(p.text), JSON.stringify(p));
+    check(L("Spot the mistake: tapping a word that is right gives Not quite, names it as it stands in the sentence (from 9.75), and says it was right"), ok(p, "Not quite") && /You tapped Anna:/.test(p.text), JSON.stringify(p));
     ex = await one("sp-u01-z01", 2);
     await tap(page, `[data-spot="${ex.at}"]`);
     check(L("Spot the mistake: tapping the wrong word asks for the right one"), await page.$("#answer") && /Replace\s+stanco\s+with/.test(await page.textContent(".field")));
@@ -1070,8 +1070,9 @@ async function newTypes(browser, origin) {
     check(L("Spot the mistake: typing it right, with Enter, gives Correct and the corrected sentence"), ok(p, "Correct") && /Anna è stanca/.test(p.text), JSON.stringify(p));
     await one("sp-u01-w03", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
     check(L("Spot the mistake: No mistake on a right sentence gives Correct"), ok(p, "Correct"), JSON.stringify(p));
-    await one("sp-u01-z06", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
-    check(L("Spot the mistake: No mistake on a wrong sentence gives Not quite, naming the mistake"), ok(p, "Not quite") && /You chose No mistake/.test(p.text), JSON.stringify(p));
+    ex = await one("sp-u01-z06", 0); await tap(page, '[data-act="nomistake"]'); p = await panel();
+    check(L("The line over a question’s answer: “The kids answer”, never “I ragazzi answer”, which begins like the English “I” (from 9.75); an expression with a note has no line that says only “expression”, and one with none says to learn it as a whole"), await page.evaluate(() => answers("I ragazzi") === "The kids answer" && answers("Luca e Sara") === "Luca and Sara answer" && answers("La mamma") === "La mamma answers" && content.items["v-u19-colpa-mia"].note && !vocabFacts(content.items["v-u19-colpa-mia"], true) && vocabFacts(content.items["v-u15-y-prima-o-poi"], true) === "a phrase to learn as a whole"));
+    check(L("Spot the mistake: No mistake on a wrong sentence gives Not quite, naming the mistake, with the right word in bold (from 9.75)"), ok(p, "Not quite") && /You chose No mistake/.test(p.text) && (await page.$$eval(".fb b", bs => bs.map(b => b.textContent))).includes(ex.accepted[0]), JSON.stringify(p));
 
     // Sort the words
     ex = await one("so-u02-z01");
@@ -1084,6 +1085,10 @@ async function newTypes(browser, origin) {
     for (const ri of ex.order) await tap(page, `[data-sort="${ri}:${ri === ex.order[0] ? (ex.rows[ri] + 1) % 4 : ex.rows[ri]}"]`);
     await tap(page, '[data-act="checkSort"]'); p = await panel();
     check(L("Sort the words: one wrong gives Not quite, with every row's right group marked and the reason"), ok(p, "Not quite") && (await page.$$(".sortseg .right")).length === ex.order.length && (await page.$$(".sortseg .wrong")).length === 1 && /, not /.test(p.text), JSON.stringify(p));
+    ex = await one("so-u19-t01"); // its groups end in “…”
+    for (const ri of ex.order) await tap(page, `[data-sort="${ri}:${1 - ex.rows[ri]}"]`);
+    await tap(page, '[data-act="checkSort"]'); p = await panel();
+    check(L("Sort the words: a group whose name ends in “…” gets no full stop after it in the panel (from 9.75)"), ok(p, "Not quite") && /dovere: proprio… bisogna is/.test(p.text), JSON.stringify(p));
 
     const broken = await page.evaluate(() => { // every sort of the course (9.70): no word is broken in two for want of room beside the groups
       const out = [], range = document.createRange();
