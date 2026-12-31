@@ -464,7 +464,7 @@ const FAULTS = [
     find: `full && !/'$/.test(b) ? " " : /(^|`, put: `/(^|`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "translate: Ho quaranta anni." },
   { id: "ordinal-after-noun", what: "the agreement drill puts an ordinal after its noun: i numeri ventesimi (until 9.76)",
-    find: `const first = ORDINAL.test(item.forms[0]);`, put: `const first = false;`,
+    find: `const first = ORDINAL.test(item.forms[0]), counted`, put: `const first = false, counted`,
     suite: "test-rules.js", args: ["--no-browser"], expect: "agreement: primo goes before libro" },
   { id: "decimal-without-a-word", what: "4,5 typed for quattro virgola cinque is refused with no reason (until 9.76)",
     find: `(?:[. ]\\d{3})+|\\d{1,3},\\d{1,2}|\\d{1,6})(?!`, put: `(?:[. ]\\d{3})+|\\d{1,6})(?!`,

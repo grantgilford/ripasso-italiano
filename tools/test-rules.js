@@ -1275,15 +1275,18 @@ function agreementChecks() {
       check(`agreement: ${phrase} + diverso → ${form}, explained as ${g}`, !!ex && same(ex.accepted, [form]) && ex.answerInContext === phrase + " " + form && why.includes(g + " form: " + form),
         ex ? `gave ${show(ex.accepted)} in “${ex.answerInContext}”; says: ${why}` : "no exercise");
     }
-    // an ordinal, and ultimo, before the noun with the article that goes with it (from 9.76: until then “i numeri ventesimi”); a high one never in the plural
+    // an ordinal, and ultimo, before the noun with the article that goes with it (from 9.76: until then “i numeri ventesimi”); only primo and ultimo in the plural
     const ORD = (it) => ({ id: "zz-" + it, unit: "zz", type: "vocab", it, en: ["x"], pos: "adjective", forms: [it, it.slice(0, -1) + "a", it.slice(0, -1) + "i", it.slice(0, -1) + "e"] });
+    c.byUnit.zz = ["paio", "paio", "paio", "paio"].map(n => Object.assign({ id: "zz-" + n, unit: "zz", type: "vocab" }, N[n])); app.setRandom(seeded(3));
+    const counted = new Set(); for (let i = 0; i < 60; i++) counted.add(app.agreementDrill({ item: ORD("ventesimo"), note: "" }, ORD("ventesimo")).answerInContext);
+    check("agreement: an ordinal takes only nouns that things are counted by, whatever the unit has (never la ventesima metà)", counted.size >= 6 && [...counted].every(x => /^(?:il ventesimo|la ventesima) (?:anno|giorno|settimana|mese|volta|numero|piano|pagina|lezione|strada|porta|casa|libro|treno|domanda|persona)$/.test(x)), [...counted].join(", "));
     for (const [n, ord, pl, before, after, form, whole] of [
       ["libro", "primo", true, "i ", " libri", "primi", "i primi libri"], ["casa", "primo", false, "la ", " casa", "prima", "la prima casa"], ["casa", "ultimo", true, "le ", " case", "ultime", "le ultime case"],
       ["libro", "ultimo", false, "l'", " libro", "ultimo", "l'ultimo libro"], ["libro", "ultimo", true, "gli ", " libri", "ultimi", "gli ultimi libri"], ["casa", "ottavo", false, "l'", " casa", "ottava", "l'ottava casa"],
-      ["paio", "secondo", true, "le ", " paia", "seconde", "le seconde paia"], ["libro", "ventesimo", true, "il ", " libro", "ventesimo", "il ventesimo libro"], ["casa", "undicesimo", true, "l'", " casa", "undicesima", "l'undicesima casa"]]) {
+      ["libro", "secondo", true, "il ", " libro", "secondo", "il secondo libro"], ["libro", "ventesimo", true, "il ", " libro", "ventesimo", "il ventesimo libro"], ["casa", "undicesimo", true, "l'", " casa", "undicesima", "l'undicesima casa"]]) {
       const noun = Object.assign({ id: "zz-" + n, unit: "zz", type: "vocab" }, N[n]); c.byUnit.zz = [noun, noun, noun, noun]; app.setRandom(() => (pl ? 0.1 : 0.9));
       const ex = app.agreementDrill({ item: ORD(ord), note: "" }, ORD(ord)), shown = ex ? ex.promptHtml.replace(/<div.*$/, "").replace(/<span class="blank">.*?<\/span>/, "_").replace(/&#39;/g, "'") : "";
-      check(`agreement: ${ord} goes before ${n}: ${whole}`, !!ex && shown === before + "_" + after && same(ex.accepted, [form]) && ex.answerInContext === whole && app.explainFor(ex, { ok: false, given: "" }).why.join(" ").replace(/&#39;/g, "'").includes(`${form} goes before its noun: ${whole}.`), ex ? `shown “${shown}”, gave ${show(ex.accepted)} in “${ex.answerInContext}”` : "no exercise");
+      check(`agreement: ${ord} goes before ${n}: ${whole}`, !!ex && shown === before + "_" + after && same(ex.accepted, [form]) && ex.answerInContext === whole && app.explainFor(ex, { ok: false, given: "" }).why.join(" ").replace(/&#39;/g, "'").includes(`${form} goes before the noun.`), ex ? `shown “${shown}”, gave ${show(ex.accepted)} in “${ex.answerInContext}”` : "no exercise");
     }
   } finally { if (keep) c.byUnit.zz = keep; else delete c.byUnit.zz; app.setRandom(seeded(1)); }
   tally(from);

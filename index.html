@@ -1020,6 +1020,7 @@ details > summary { cursor: pointer; }
 .plgap:hover .caret, .plgap:focus-visible .caret { background: var(--accent); opacity: 1; }
 .plgap.on { border-color: var(--accent); background: var(--tint); }
 .plend { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; }
+.plend .plgap:not(.on) { margin-right: -14px; }
 .plsent.done { display: block; line-height: 1.55; }
 .plin { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 10px; font-weight: 600; }
 .plin.ok { background: var(--ok-bg); color: var(--ok-title); box-shadow: inset 0 0 0 2px var(--ok); }
@@ -26428,17 +26429,18 @@ function nearMissOk(acc, word, w) {
   if (acc.words.has(k)) return false;
   return acc.lists.every(ws => ws.every((x, j) => { if (x !== was) return true; const s = ws.slice(0, j).concat(k, ws.slice(j + 1)).join(" "); return !acc.set.has(s) && !acc.set.has(nearBare(s)); }));
 }
-// ordinals and ultimo stand before the noun (from 9.76: il ventesimo giorno); the high ones only in the singular, as nobody says i ventesimi giorni
+// ordinals and ultimo stand before the noun (from 9.76: il ventesimo giorno), a noun that things are counted by; only primo and ultimo in the plural, as nobody says i ventesimi giorni
+const ORDINAL_NOUNS = new Set(["anno", "giorno", "settimana", "mese", "volta", "numero", "piano", "pagina", "lezione", "strada", "porta", "casa", "libro", "treno", "domanda", "persona"]);
 const ORDINAL = /esimo$|^(?:primo|secondo|terzo|quarto|quinto|sesto|settimo|ottavo|nono|decimo|ultimo)$/;
 function agreementDrill(ex, item) {
   const pool0 = (content.byUnit[item.unit] || []).filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.gender && i.plural);
-  const pool = pool0.length >= 4 ? pool0 : content.list.filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.gender && i.plural);
+  const first = ORDINAL.test(item.forms[0]), counted = (i) => !first || ORDINAL_NOUNS.has(arr(i.it)[0]), own = pool0.filter(counted);
+  const pool = own.length >= 4 ? own : content.list.filter(i => i.type === "vocab" && i.pos === "noun" && i.art && i.gender && i.plural && counted(i));
   if (!pool.length) return null;
   const noun = pick(pool);
   const fem = (pl) => pl ? noun.artPl === "le" : noun.gender === "f"; // a few nouns change gender in the plural: il paio, le paia
   const ok = (pl) => { const f = item.forms[(pl ? 2 : 0) + (fem(pl) ? 1 : 0)]; return f && f !== "—" && f !== "-"; };
-  const first = ORDINAL.test(item.forms[0]);
-  let plural = Math.random() < 0.5 && !/esimo$/.test(item.forms[0]); if (!ok(plural)) plural = !plural; if (!ok(plural)) return null;
+  let plural = Math.random() < 0.5 && (!first || /^(?:primo|ultimo)$/.test(item.forms[0])); if (!ok(plural)) plural = !plural; if (!ok(plural)) return null;
   const phrase = plural ? joinArt(noun.artPl, noun.plural) : joinArt(noun.art, arr(noun.it)[0]);
   const idx = (plural ? 2 : 0) + (fem(plural) ? 1 : 0);
   if (first) { // the ventesimo giorno, not the giorno ventesimo: the article goes with the ordinal (l'ultimo numero, gli ultimi numeri)
@@ -26925,7 +26927,7 @@ function explainFor(ex, fb) {
       const f = it.forms; const isE = f[0] === f[1];
       if (pl && (n.gender === "f") !== (n.artPl === "le")) why.push(`${esc(arr(n.it)[0])} is ${n.gender === "f" ? "feminine" : "masculine"} in the singular, but ${esc(joinArt(n.artPl, n.plural))} is ${g}, so the adjective takes its ${g} plural form: ${esc(ex.accepted[0])}.`);
       else why.push(`${esc(arr(n.it)[0])} is ${g}${pl ? " and here plural" : ", singular"}, so the adjective takes its ${g} ${pl ? "plural" : "singular"} form: ${esc(ex.accepted[0])}.`);
-      if (ex.first) why.push(`${esc(ex.accepted[0])} goes before its noun: ${esc(ex.answerInContext)}.`);
+      if (ex.first) why.push(`${esc(ex.accepted[0])} goes before the noun.`);
       if (isE) why.push(`${esc(f[0])} ends in -e: one form for both genders in the singular (${esc(f[0])}), -i for both in the plural (${esc(f[2])}).`);
       else why.push(`Four forms: ${esc(f[0])} (m sing.), ${esc(f[1])} (f sing.), ${esc(f[2])} (m pl.), ${esc(f[3])} (f pl.).`);
       if (it.note) why.push(esc(it.note));
