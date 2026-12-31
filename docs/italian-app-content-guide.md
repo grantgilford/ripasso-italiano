@@ -1,6 +1,6 @@
-# Italian Practice App: Content Pack Guide (v3.61)
+# Italian Practice App: Content Pack Guide (v3.62)
 
-Companion to `italian-app-spec.md`. This describes what the built app (v9.73, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
+Companion to `italian-app-spec.md`. This describes what the built app (v9.74, Ripasso Italiano) actually accepts, so new packs can be written in a build chat and imported from the Your data screen (You → Content packs), or baked into the app on republish. Published app: https://claude.ai/artifact/1d1Zqo9n8UtXgizSuxjVnJ
 
 ## Standard for every pack
 
@@ -90,7 +90,7 @@ Companion to `italian-app-spec.md`. This describes what the built app (v9.73, Ri
 
 **vocab** (grammar units)
 ```json
-{ "id": "v-zaino", "unit": "u02", "type": "vocab", "it": "zaino", "en": ["backpack", "rucksack"],
+{ "id": "v-zaino", "unit": "u02", "type": "vocab", "it": "zaino", "en": ["rucksack", "backpack"],
   "pos": "noun", "gender": "m", "art": "lo", "indef": "uno", "plural": "zaini", "artPl": "gli",
   "note": "lo before z-" }
 ```
@@ -620,6 +620,8 @@ The Rules tab opens with a **Course review** card, above the list of units: the 
 - **A wrong option about position has to be wrong in every reading.** *un gran scrittore*, *una notizia vera*, *una rossa macchina* in a poem: what is only unusual can't be the mistake. Good mistakes change the meaning (*un uomo grande* for a great man) or the form (*un bel studente*).
 - **After *essere*, *meglio* is right beside *migliore*** (*Questo vino è meglio di quello*). To drill *migliore*, put it with a noun (*un vino migliore*).
 - **Answers often forgotten: the other gender, and the noun repeated or left out:** *Le amiche*, *Quelle studentesse*, *La mia macchina è grigia*, *Casa mia* for *La mia casa*.
+- **The possessive word cards take both forms** (Grant, 9.74): `"it": ["il mio", "mio"]` in this unit and the possessives unit, and `["mio", "il mio"]` on the flashcards, so “my” is right with or without the article. In a sentence the article still counts.
+- **Decided by Grant (9.74):** *le scarpe marrone* stays refused where the plural is asked (*marroni*), though the lesson says it is heard; *la più brava in classe* stays a mistake for *della classe*; *lo zaino* is a rucksack across the course, with backpack as the second meaning on its cards.
 - **Words that a card must keep apart:** *magro* (of people) and *sottile* (of things), *basso* (of people) and *corto*, *leggero* and *chiaro* (both “light”), *duro* and *difficile* (both “hard”), *asciutto* and *secco*. Put the bracket in the first meaning.
 
 ## Requesting a pack

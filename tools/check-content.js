@@ -547,6 +547,7 @@ const SETTLED = [
   [/\b(?:clock )?times are plural\b/i, "le tre is plural (sono le tre); l'una, mezzogiorno and mezzanotte aren't"],
   // from 9.73, the adjectives
   [/\bfeminine vowel\b/i, "say: a feminine noun starting with a vowel (quell'amica)"],
+  [/\bbackpack/i, "rucksack, across the course (Grant, 9.74); backpack stays as a second meaning of the word card"],
   [/qualche\b[^.]*\bmeaning is plural\b/i, "the meaning of qualche is usually plural (qualche giorno verrò is some day or other)"],
 ];
 // An English word named after “means” stands in “quotation marks” too: “sapevo means I knew” reads as broken English (backlog, B-48).

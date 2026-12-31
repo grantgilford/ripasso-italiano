@@ -60,7 +60,7 @@ Wherever an exercise shows Italian without its English, and the English isn't wh
 | Exercise | The meaning shown |
 |---|---|
 | Conjugation, typed | the verb: **sognare:** to dream (all its glosses, as the glossary lists them); Pick the form (9.34) shows them in its prompt instead |
-| Article, Make it plural / singular | the noun, singular: **zaino:** backpack, rucksack |
+| Article, Make it plural / singular | the noun, singular: **zaino:** rucksack, backpack |
 | Agreement | the adjective and the noun: **stanco:** tired · **scuola:** school |
 | Preposition + article | the preposition and the noun: **di:** of, from, 's · **stazione:** station |
 | Which verb?, Which person?, Which tense?, Change the tense, Verb in a sentence, Which tense fits? (Verbs section) | the verb: **andare:** to go (the two sentence drills also show the sentence with its English, from 9.20) |

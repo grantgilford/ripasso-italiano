@@ -421,4 +421,4 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u06, 30 December 2026
 - Problem: the English of the questions says rucksack in most units and backpack in u02 (nearly always), `s-u19-16`, `re-u19-01` and `re-u18-w18`. Both are right and both are taken as answers for the word, but a learner meets two.
 - Proposal: rucksack everywhere, the more British of the two; backpack still accepted.
-- Status: open; asked of Grant with the review of Unit 6
+- Status: done in 9.74 (Grant: rucksack): 16 questions, two lessons and the card of Unit 2; backpack stays accepted, and the content check reports a new one
