@@ -1145,6 +1145,12 @@ function twinChecks() {
     [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quaranta anni.", true, ""], [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quarant'anni.", true, ""]]) {
     const ex = typedAs(item, kind), fb = ex ? app.answer(ex, typed) : {}; check(`${kind}: ${typed} for ${item.it[0]}: ${ok ? "right" : note ? "wrong, for its figures alone" : "wrong, with nothing said of figures"}`, !!ex && fb.ok === ok && (fb.note || "") === note, show([!!ex, fb.ok, fb.note]));
   }
+  // words never get a correction in figures, which would hide the word being taught: Oggi è il uno maggio was shown il 1º maggio
+  for (const [typed, list, model] of [["Oggi è il uno maggio.", ["Oggi è il primo maggio.", "Oggi è il 1º maggio."], "Oggi è il primo maggio."], ["Oggi è il 2º maggio.", ["Oggi è il primo maggio.", "Oggi è il 1º maggio."], "Oggi è il 1º maggio."],
+    ["Aspetto il bus da dici minuti.", ["Aspetto l'autobus da dieci minuti.", "Aspetto il bus da 10 minuti.", "Aspetto il bus da dieci minuti."], "Aspetto il bus da dieci minuti."]]) {
+    const r = app.checkAnswer(typed, list, {}); check(`the answer shown for ${typed}: ${model}`, r.ok === false && r.closest === model, r.closest);
+  }
+  check("the panel on milleuno leaves room for mille e uno", !!app.numberWhy && / usually one word\.$/.test(app.numberWhy(1001, "milleuno").join(" ")) && / with no “and”: mille \+ due, all one word\.$/.test(app.numberWhy(1002, "milledue").join(" ")), app.numberWhy && app.numberWhy(1001, "milleuno").join(" "));
   // a subject pronoun beside a question whose question word has a noun after it, and never one of another person
   const ASK = (a, cue) => ({ id: "made-up-ask", unit: "u07", type: "ask", who: "Luca", cue, reply: "x", replyEn: "x", answer: [a], options: ["y", "z"], notes: {}, explanation: "x" });
   for (const [answer, typed, ok] of [["A che piano abiti?", "Tu a che piano abiti?", true], ["A che piano abiti?", "A che piano abiti tu?", true], ["A che piano abiti?", "Lui a che piano abiti?", false], ["A che piano abiti?", "Lei a che piano abiti?", false], ["Che voto hai preso?", "Tu che voto hai preso?", true], ["Che voto hai preso?", "Io che voto hai preso?", false],
