@@ -155,6 +155,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: outside the numbers and time units, read a number in figures as its word before comparing, with a note (“In words: sei”).
   - Must accept: *alle 6* for *alle sei*; *100 euro*; *trent'anni* as *30 anni*.
   - Must refuse: figures in the numbers unit (u07), the time unit (u15) and any item that asks for a number in words; *1* for *un* or *una* (*Ho 1 gatto*).
+- Also seen in u07, 31 December 2026. From 9.76 the refusal gives its reason in every unit (“Write the number in words here: 6 is sei”), so the learner no longer wonders; whether to take the figure is asked of Grant in that review's log (question 1).
 - Status: open
 
 ### B-46 *da bambino*, *da piccolo*, *quando ero bambino* (S)
@@ -221,6 +222,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Proposal: put each unit's right in its own review, with the search as a “worth a look” of the content check; once a unit is clean, make it a problem there. Each has to be read: a script alone broke several sentences in u04.
 - Also seen in u06, 30 December 2026: about 90 notes and explanations put right. The content check now holds a stricter search (`unquoted`: also after “for”, “not”, “say” and an equals sign, and single words after “means”): a problem in the units named in `QUOTED_UNITS`, so far u06, and only counted elsewhere, 995 notes at 9.73. By that search u01 to u05 aren't clean either (about 65, 5, 35, 25 and 18 with “means” alone).
 - Also seen in u19, 30 December 2026: put right in 163 items there and 31 places of its lesson, and `u19` added to `QUOTED_UNITS`. A script put the marks in and every sentence was read again.
+- Also seen in u07, 31 December 2026: put right in 87 items and the unit's notes, and `u07` added to `QUOTED_UNITS`.
 - Status: open: when a unit is reviewed, put its notes right and add it to `QUOTED_UNITS`
 
 ## Course-wide content
@@ -335,7 +337,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 
 ### B-30 The answer panel says the same thing twice (S)
 - Kind: interface
-- Seen in: u03, 27 December 2026, by the reader of the screens, and u05, 28 December 2026 (`pl-u05-w09`, `mu-u05-w23`: a note and the explanation in nearly the same words), and u06, 30 December 2026 (`sp-u06-25`: “No mistake:” twice; `aq-u06-t01`)
+- Seen in: u03, 27 December 2026, by the reader of the screens, and u05, 28 December 2026 (`pl-u05-w09`, `mu-u05-w23`: a note and the explanation in nearly the same words), and u06, 30 December 2026 (`sp-u06-25`: “No mistake:” twice; `aq-u06-t01`), and u07, 31 December 2026 (`sp-u07-21`: “No mistake” three times over; `v-u07-numero`: the plural given three times)
 - Problem: after a sentence with no mistake, the answer line says “No mistake: … is right as it stands.” and the explanation opens with the same words (149 items begin “No mistake:”, 26 “Right as it stands:”). After Make it plural, “la musica → le musiche” repeats the answer above it, while the hard part, the *h*, is explained only when the slip was about the *h*. In Spot the mistake a second right answer is a fragment (“Also right: Il nuoto”) under a whole sentence.
 - Proposal: leave out a leading “No mistake:” or “Right as it stands:” where the panel is drawn; for a noun in *-ca* or *-ga* say why the *h* is there in place of the arrow line; build each other fix into its sentence, as the answer line does.
 - To take up with it (u06): after Fill the grid the panel draws the whole table again under the corrected one, which pushes the reasons out of sight (`gr-u06-w18`).
@@ -411,7 +413,7 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Seen in: u06, 30 December 2026, by the reader of the screens (`pl-u06-w19`, `pl-u06-t01`), and u19, 30 December 2026 (`pl-u19-w06`, `pl-u19-t01`, `pl-u19-w07`, `pl-u19-w03`: alone on a line in all four)
 - Problem: the last place to tap stands after the full stop, and when the sentence fills the line it drops to a line of its own, where it looks like a stray mark.
 - Proposal: keep it on one line with the last word, before the full stop. `tools/test-ui.js` reads these bars.
-- Status: open
+- Status: done in 9.76: the last place stands on one line with the last word, before the full stop (`.plend`); `tools/test-ui.js` checks it for every such question of the course
 
 ### B-52 What does it mean? where the English is the Italian word (S)
 - Kind: exercise type
@@ -433,3 +435,25 @@ For all of these: `checkAnswer` serves every unit, so a change there needs its a
 - Problem: once marked, “✓ nostro”, “✕ nostra”, “✓ nostre” reach the right edge of their buttons, with about 4 pixels to spare. On a narrower phone or with larger text they may touch it; `tools/test-ui.js` checks that no word breaks in two, not the room round it.
 - Proposal: with four groups, less space at the sides of a button, or the tick above the word. Take it up with B-49.
 - Status: open
+
+### B-55 Build the rewrite: offer the word that has to change (M)
+- Kind: exercise type
+- Seen in: u07, 31 December 2026, by the reader of the screens (`t-u07-t03`: *Il biglietto costa sessanta euro*, ten euros more)
+- Problem: the spare tiles are words from other sentences, so in a rewrite that swaps one word (*sessanta* for *settanta*) the new word is the only one that could fit, and the question answers itself.
+- Proposal: make one of the spare tiles the word of the original sentence that the answer no longer has. It must never build an accepted answer, nor a right one that isn't listed (a rewrite to *noi* whose original is right as well); `tools/test-course.js` checks the first.
+- Status: open
+
+### B-56 Put it in order: the speaker falls onto a line of its own (S)
+- Kind: interface
+- Seen in: u07, 31 December 2026, by the reader of the screens (`dl-u07-w02`)
+- Problem: when a line of the conversation just fills the width, the speaker after it drops alone onto the next line, where it seems to belong to the line below.
+- Proposal: keep the speaker on one line with the last word, as the last place of Where does it go? is from 9.76 (B-51).
+- Status: open
+
+### B-57 Answers that are taken but never shown as the model (M)
+- Kind: answer checker
+- Seen in: u07, 31 December 2026, by the reader of the changes
+- Problem: after a wrong answer the panel shows the listed answer nearest to what was typed. So an answer that is right but not today's form (*il due di giugno*, *il primo di maggio*, *È un quarto alle quattro*) can't be listed: it is shown as the model to someone who typed *il secondo giugno*.
+- Proposal: a list on the item (`rare`) whose answers are taken, with a note (“Today usually il due giugno”), but never shown after a mistake, nor used for tiles or Listen and type.
+  - Must accept: *Il mio compleanno è il due di giugno.* Must show *il due giugno* after *il secondo giugno*, and after *il secondo di giugno*.
+- Status: open; Grant is asked first whether to take *il due di giugno* at all (the review's log, question 2)

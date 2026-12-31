@@ -60,6 +60,10 @@
        and, with the reason, said twice (Mi può darmi) or between the verbs (Posso lo aprire).
     3v. A me piace and La pizza mi piace for Mi piace la pizza (from 9.71), with piacere and the verbs built like it; a me
        with its note; refused: A me mi piace (with the reason), a changed verb or person, Mi dispiace (I'm sorry).
+    3w. Numbers (from 9.76): the figures typed for a number's word, with or without a point, a space or a comma between the
+       thousands; how the prompt writes them; what the answer panel says of the word; that a number in figures where the
+       item wants it in words stays wrong but says so (Ho 28 anni: 28 is ventotto); and a subject pronoun beside a question
+       with a noun after its question word (Tu a che piano abiti?), never one of another person (Lei dove lavori? to a friend).
     3l. A greeting, a word that asks for attention or a name in front of a right reply or question (from 9.64),
        through answerTyped: what is taken in front of a friend's, a stranger's and several people's answer, what
        is refused and the reason the answer panel gives, and that no other kind of exercise takes one.
@@ -116,7 +120,7 @@ const app = openApp({ file, names: "verbWhy: typeof verbWhy === 'undefined' ? nu
   + "vgCompExercise: typeof vgCompExercise === 'undefined' ? null : vgCompExercise, vgCompParts: typeof vgCompParts === 'undefined' ? null : vgCompParts, vgVerbNamed, vgCompOpen: typeof vgCompOpen === 'undefined' ? null : vgCompOpen, vgStareExercise: typeof vgStareExercise === 'undefined' ? null : vgStareExercise, vgStareParts: typeof vgStareParts === 'undefined' ? null : vgStareParts, vgPrepExercise: typeof vgPrepExercise === 'undefined' ? null : vgPrepExercise, "
   + "SP: () => typeof SP === 'undefined' ? null : SP, sprintClock: typeof sprintClock === 'undefined' ? {} : sprintClock, resetVgMiss: () => { if (typeof VG_MISS !== 'undefined') VG_MISS = null; }, "
   + "placeGaps: typeof placeGaps === 'undefined' ? null : placeGaps, checkPlace: typeof checkPlace === 'undefined' ? null : checkPlace, checkMulti: typeof checkMulti === 'undefined' ? null : checkMulti, checkDialogue: typeof checkDialogue === 'undefined' ? null : checkDialogue, "
-  + "begunUnits: typeof begunUnits === 'undefined' ? null : begunUnits, wildLast: typeof wildLast === 'undefined' ? null : wildLast, sessionIds, startSession, itemSection, ID_ALIASES, mergeProgress, adoptRemote" });
+  + "begunUnits: typeof begunUnits === 'undefined' ? null : begunUnits, wildLast: typeof wildLast === 'undefined' ? null : wildLast, numberWhy: typeof numberWhy === 'undefined' ? null : numberWhy, numberWords: typeof numberWords === 'undefined' ? null : numberWords, figures: typeof figures === 'undefined' ? null : figures, sessionIds, startSession, itemSection, ID_ALIASES, mergeProgress, adoptRemote" });
 const content = app.content();
 console.log(`Rules test for ${path.basename(file)} (version ${app.version})`);
 
@@ -521,6 +525,8 @@ function checkerChecks() {
     ["2 o'clock", ["two o'clock"], NUM, LENIENT, true, ""],
     ["25", ["twenty-four"], NUM, LENIENT, false, undefined],
     ["1500", ["one thousand five hundred"], NUM, LENIENT, true, ""],
+    ["3rd", ["third"], NUM, LENIENT, true, ""], ["23rd", ["twenty-third"], NUM, LENIENT, true, ""], ["20th", ["twentieth"], NUM, LENIENT, true, ""], ["12th", ["twelfth"], NUM, LENIENT, true, ""], ["100th", ["one hundredth"], NUM, LENIENT, true, ""], ["the 1st of May", ["the first of May"], NUM, LENIENT, true, ""],
+    ["2nd", ["third"], NUM, LENIENT, false, undefined], ["3", ["third"], NUM, LENIENT, false, undefined], ["3rd", ["three"], NUM, LENIENT, false, undefined],
     // a subject pronoun the verb already shows may be added or left out, in translations (the English must have that subject)
     ["Io mangio", ["Mangio."], { pronoun: eat }, LENIENT, true, ""],
     ["mangio", ["Io mangio."], { pronoun: eat }, LENIENT, true, ""],
@@ -1094,6 +1100,71 @@ function twinChecks() {
   tally(from);
 }
 
+/* ------------------------------------------------------------------ 3w. numbers */
+{
+  section("3w. Numbers in figures and in words, and Tu a che piano abiti? (from 9.76)");
+  const from = T.total;
+  const typedAs = (item, kind, want, box = 3) => { // the exercise of this kind, typed, built from a made-up item
+    content.items[item.id] = item; app.reset(); app.setRandom(seeded(76));
+    let ex = null; for (let n = 0; n < 900 && !ex; n++) { const e = app.makeExercise(item, { box, due: 0, lapses: 0, lastSeen: 0, lastWrong: 0, seenCount: 3, lastRight: 0 }); if (e.typeKey === kind && e.mode === "typed" && (!want || want(e))) ex = e; }
+    return ex;
+  };
+  const num = (value, it, alt) => ({ id: "made-up-number", unit: "u07", type: "number", value, it, alt });
+  // the word shown, the figures typed: with no mark, or a point, a space or a comma between the thousands, and nowhere else
+  for (const [value, it, right, wrong, shown] of [
+    [28, "ventotto", ["28"], ["82", "2.8", "ventotto"], "28"], [750, "settecentocinquanta", ["750"], ["7.50", "75"], "750"],
+    [1500, "millecinquecento", ["1500", "1.500", "1 500", "1,500"], ["1,5", "15.00", "150.0", "15000"], "1500"], [10000, "diecimila", ["10000", "10.000", "10 000", "10,000"], ["1.000", "100.00", "10mila"], "10.000"],
+    [1000000, "un milione", ["1000000", "1.000.000", "1 000 000", "1,000,000"], ["100.000", "1.00.000", "1.000", "10.000.000"], "1.000.000"], [1000000000, "un miliardo", ["1000000000", "1.000.000.000"], ["1.000.000"], "1.000.000.000"]]) {
+    const item = num(value, it), ex = typedAs(item, "number", e => e.english);
+    check(`${it}: the figures are corrected as ${shown}, and its prompt in words shows them so`, !!ex && ex.shownAnswer === shown && (typedAs(item, "number", e => !e.english) || { promptHtml: "" }).promptHtml.includes(">" + shown + "<"), ex && show([ex.shownAnswer]));
+    for (const t of right) check(`${it}: ${t} is right`, app.answer(ex, t).ok, t);
+    for (const t of wrong) check(`${it}: ${t} is Not quite`, !app.answer(ex, t).ok, t);
+  }
+  // what the panel says of a number's word: it names the word, never a mix of figures and letters (10mila), and never another one
+  for (const [value, word, says] of [[15, "quindici", "11 to 16 put the unit first, then -dici: quin- (cinque) + -dici = quindici."], [13, "tredici", "11 to 16 put the unit first, then -dici: tre + -dici = tredici."], [28, "ventotto", "The tens word drops its last vowel before uno and otto: venti + otto = ventotto."],
+    [100, "cento", "cento needs no word for “one” in front of it, and it never changes (duecento, novecento)."], [1000, "mille", "mille needs no word for “one” in front of it; after another number it becomes -mila (duemila)."],
+    [10000, "diecimila", "After another number, mille becomes -mila: dieci + -mila = diecimila."], [300000, "trecentomila", "After another number, mille becomes -mila: trecento + -mila = trecentomila."],
+    [1861, "milleottocentosessantuno", "mille needs no word for “one” in front of it; after another number it becomes -mila (duemila). The rest is attached, with no “and”: mille + ottocentosessantuno, all one word."],
+    [2000000, "due milioni", "milione (plural milioni) is a noun: it needs un, due… in front of it, and di before another noun (un milione di euro)."], [1000000000, "un miliardo", "miliardo (plural miliardi) is a noun: it needs un, due… in front of it, and di before another noun (un miliardo di euro)."]])
+    check(`the panel on ${word}`, !!app.numberWhy && app.numberWhy(value, word).join(" ") === says, app.numberWhy && app.numberWhy(value, word).join(" "));
+  // any number below a million as one word, against words written by hand
+  for (const [n, w] of [[0, "zero"], [1, "uno"], [23, "ventitré"], [68, "sessantotto"], [100, "cento"], [101, "centouno"], [180, "centottanta"], [208, "duecentootto"], [389, "trecentottantanove"], [999, "novecentonovantanove"], [1001, "milleuno"], [1999, "millenovecentonovantanove"], [2026, "duemilaventisei"], [30000, "trentamila"], [100000, "centomila"], [345678, "trecentoquarantacinquemilaseicentosettantotto"]])
+    check(`${n} in words: ${w}`, !!app.numberWords && app.numberWords(n) === w, app.numberWords && app.numberWords(n));
+  // figures where the item wants the word: still wrong, and the panel says that this alone is the matter
+  const HERE = (...pairs) => `Write the number in words here: ${pairs.join(", ")}.`;
+  const SENT = (it, en, cloze) => ({ id: "made-up-figures", unit: "u07", type: "sentence", it: [].concat(it), en: [en], cloze: { text: cloze, hint: "x" }, explanation: "x" });
+  for (const [item, kind, typed, ok, note] of [
+    [SENT("Ho ventotto anni.", "I am twenty-eight.", "Ho {ventotto} anni."), "translate", "Ho 28 anni.", false, HERE("28 is ventotto")], [SENT("Ho ventotto anni.", "I am twenty-eight.", "Ho {ventotto} anni."), "cloze", "28", false, HERE("28 is ventotto")],
+    [SENT("Ho ventotto anni.", "I am twenty-eight.", "Ho {ventotto} anni."), "translate", "Ho 29 anni.", false, ""], [SENT("Ho ventun anni.", "I am twenty-one.", "Ho {ventun} anni."), "translate", "Ho 21 anni.", false, HERE("21 is ventun")], [SENT("Ho trent'anni.", "I am thirty.", "Ho {trent'}anni."), "translate", "Ho 30 anni.", false, HERE("30 is trent'")],
+    [SENT("Vorrei un caffè.", "I'd like a coffee.", "Vorrei {un} caffè."), "translate", "Vorrei 1 caffè.", false, HERE("1 is un")], [SENT("Il computer costa duemila euro.", "The computer costs two thousand euros.", "Il computer costa {duemila} euro."), "translate", "Il computer costa 2.000 euro.", false, HERE("2.000 is duemila")],
+    [SENT("Il computer costa duemila euro.", "The computer costs two thousand euros.", "Il computer costa {duemila} euro."), "translate", "Il computer costa 200 euro.", false, ""], [SENT("Costa nove euro e novanta.", "It costs €9.90.", "Costa nove euro e {novanta}."), "translate", "Costa 9,90 euro.", false, ""],
+    [SENT(["Il mio compleanno è il due giugno.", "Il mio compleanno è il 2 giugno."], "My birthday is on the second of June.", "Il mio compleanno è il {due} giugno."), "translate", "Il mio compleanno è il 2 giugno.", true, ""],
+    [SENT("Abito al quarto piano.", "I live on the fourth floor.", "Abito al {quarto} piano."), "translate", "Abito al 4º piano.", false, ""],
+    [SENT("Fa quattro virgola cinque.", "It's four point five.", "Fa {quattro} virgola cinque."), "translate", "Fa 4,5.", false, HERE("4,5 is quattro virgola cinque")], [SENT("Fa quattro virgola cinque.", "It's four point five.", "Fa {quattro} virgola cinque."), "translate", "Fa 4,6.", false, ""],
+    [SENT("Fa due virgola zero cinque.", "It's two point oh five.", "Fa {due} virgola zero cinque."), "translate", "Fa 2,05.", false, HERE("2,05 is due virgola zero cinque")],
+    [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quaranta anni.", true, ""], [SENT("Ho quarant'anni.", "I'm forty.", "Ho {quarant'|quaranta }anni."), "translate", "Ho quarant'anni.", true, ""]]) {
+    const ex = typedAs(item, kind), fb = ex ? app.answer(ex, typed) : {}; check(`${kind}: ${typed} for ${item.it[0]}: ${ok ? "right" : note ? "wrong, for its figures alone" : "wrong, with nothing said of figures"}`, !!ex && fb.ok === ok && (fb.note || "") === note, show([!!ex, fb.ok, fb.note]));
+  }
+  // and the answer shown beside it is the same sentence in words, not a shorter one that happens to be nearer
+  { const ex = typedAs(SENT(["Ventotto anni.", "Ho ventotto anni."], "I am twenty-eight.", "Ho {ventotto} anni."), "translate"), fb = ex ? app.answer(ex, "Ho 28 anni.") : {};
+    check("Ho 28 anni.: the panel shows Ho ventotto anni., not the shorter Ventotto anni.", !!ex && fb.ok === false && fb.closest === "Ho ventotto anni.", show([!!ex, fb.ok, fb.closest])); }
+  // words never get a correction in figures, which would hide the word being taught: Oggi è il uno maggio was shown il 1º maggio
+  for (const [typed, list, model] of [["Oggi è il uno maggio.", ["Oggi è il primo maggio.", "Oggi è il 1º maggio."], "Oggi è il primo maggio."], ["Oggi è il 2º maggio.", ["Oggi è il primo maggio.", "Oggi è il 1º maggio."], "Oggi è il 1º maggio."],
+    ["Aspetto il bus da dici minuti.", ["Aspetto l'autobus da dieci minuti.", "Aspetto il bus da 10 minuti.", "Aspetto il bus da dieci minuti."], "Aspetto il bus da dieci minuti."]]) {
+    const r = app.checkAnswer(typed, list, {}); check(`the answer shown for ${typed}: ${model}`, r.ok === false && r.closest === model, r.closest);
+  }
+  check("the panel on milleuno leaves room for mille e uno", !!app.numberWhy && / usually one word\.$/.test(app.numberWhy(1001, "milleuno").join(" ")) && / with no “and”: mille \+ due, all one word\.$/.test(app.numberWhy(1002, "milledue").join(" ")), app.numberWhy && app.numberWhy(1001, "milleuno").join(" "));
+  // a subject pronoun beside a question whose question word has a noun after it, and never one of another person
+  const ASK = (a, cue) => ({ id: "made-up-ask", unit: "u07", type: "ask", who: "Luca", cue, reply: "x", replyEn: "x", answer: [a], options: ["y", "z"], notes: {}, explanation: "x" });
+  for (const [answer, typed, ok] of [["A che piano abiti?", "Tu a che piano abiti?", true], ["A che piano abiti?", "A che piano abiti tu?", true], ["A che piano abiti?", "Lui a che piano abiti?", false], ["A che piano abiti?", "Lei a che piano abiti?", false], ["Che voto hai preso?", "Tu che voto hai preso?", true], ["Che voto hai preso?", "Io che voto hai preso?", false],
+    ["Quanti fratelli hai?", "E tu quanti fratelli hai?", true], ["Quanti fratelli ha, signora?", "Lei quanti fratelli ha, signora?", true], ["Che numero di scarpe porta?", "Lei che numero di scarpe porta?", true], ["Che numero di scarpe porta?", "Tu che numero di scarpe porta?", false], ["In che anno è nato, signor Neri?", "Lei in che anno è nato, signor Neri?", true],
+    ["Dove lavori?", "Tu dove lavori?", true], ["Dove lavori?", "Lei dove lavori?", false], ["Dove lavori?", "Dove lavori lei?", false], ["Quando torni a casa?", "Lei quando torni a casa?", false], ["Dove lavora?", "Lei dove lavora?", true], ["Dove lavorate?", "Voi dove lavorate?", true], ["Dove andiamo?", "Noi dove andiamo?", true]]) {
+    const ex = typedAs(ASK(answer, "Ask."), "ask"), fb = ex ? app.answer(ex, typed) : {}; check(`${typed} for ${answer}: ${ok ? "right" : "Not quite"}`, !!ex && fb.ok === ok, show([!!ex, fb.ok, fb.note]));
+  }
+  for (const id of ["made-up-number", "made-up-figures", "made-up-ask"]) delete content.items[id];
+  tally(from);
+}
+
 /* ------------------------------------------------------------------ 3p. the spelling of c and g; three other right answers */
 {
   section("3p. An h or an i missing or added after c or g is a mistake; three other right answers (from 9.66)");
@@ -1126,7 +1197,7 @@ function twinChecks() {
   { Object.assign(app.reset().settings, { typos: false }); const r = app.checkAnswer("medichi", ["medici"], TYPOS); check("with Typo tolerance off it is a mistake like any other", !r.ok, show(r)); }
   { app.reset(); const r = app.checkAnswer("Buongiorno Anna, i medichi", ["I medici."], { typos: true, to: { type: "reply", who: "Anna", answer: ["I medici."] } }); check("behind a greeting it is a mistake too", !r.ok, show(r)); }
   // The plurals dictionaries spell two ways: the less usual one is right, everywhere, with the usual one named
-  for (const [typed, right, usual] of [["Le valige sono pronte.", "Le valigie sono pronte.", "valigie"], ["Ciliege", "ciliegie", "ciliegie"], ["le giacche grige", "le giacche grigie", "grigie"], ["le provincie", "le province", "province"]]) {
+  for (const [typed, right, usual] of [["Le valige sono pronte.", "Le valigie sono pronte.", "valigie"], ["Ciliege", "ciliegie", "ciliegie"], ["le giacche grige", "le giacche grigie", "grigie"], ["le provincie", "le province", "province"], ["Il dieci percento.", "Il dieci per cento.", "per cento"]]) {
     app.reset(); const r = app.checkAnswer(typed, [right], {});
     check(`${typed} for ${right}: right, usually spelt ${usual}`, r.ok && r.note === `Usually spelt ${usual}.`, show(r));
   }
@@ -1212,6 +1283,19 @@ function agreementChecks() {
       const why = ex ? app.explainFor(ex, { ok: false, given: "" }).why.join(" ") : "";
       check(`agreement: ${phrase} + diverso → ${form}, explained as ${g}`, !!ex && same(ex.accepted, [form]) && ex.answerInContext === phrase + " " + form && why.includes(g + " form: " + form),
         ex ? `gave ${show(ex.accepted)} in “${ex.answerInContext}”; says: ${why}` : "no exercise");
+    }
+    // an ordinal, and ultimo, before the noun with the article that goes with it (from 9.76: until then “i numeri ventesimi”); only primo and ultimo in the plural
+    const ORD = (it) => ({ id: "zz-" + it, unit: "zz", type: "vocab", it, en: ["x"], pos: "adjective", forms: [it, it.slice(0, -1) + "a", it.slice(0, -1) + "i", it.slice(0, -1) + "e"] });
+    c.byUnit.zz = ["paio", "paio", "paio", "paio"].map(n => Object.assign({ id: "zz-" + n, unit: "zz", type: "vocab" }, N[n])); app.setRandom(seeded(3));
+    const counted = new Set(); for (let i = 0; i < 60; i++) counted.add(app.agreementDrill({ item: ORD("ventesimo"), note: "" }, ORD("ventesimo")).answerInContext);
+    check("agreement: an ordinal takes only nouns that things are counted by, whatever the unit has (never la ventesima metà)", counted.size >= 6 && [...counted].every(x => /^(?:il ventesimo|la ventesima) (?:anno|giorno|settimana|mese|volta|numero|piano|pagina|lezione|strada|porta|casa|libro|treno|domanda|persona)$/.test(x)), [...counted].join(", "));
+    for (const [n, ord, pl, before, after, form, whole] of [
+      ["libro", "primo", true, "i ", " libri", "primi", "i primi libri"], ["casa", "primo", false, "la ", " casa", "prima", "la prima casa"], ["casa", "ultimo", true, "le ", " case", "ultime", "le ultime case"],
+      ["libro", "ultimo", false, "l'", " libro", "ultimo", "l'ultimo libro"], ["libro", "ultimo", true, "gli ", " libri", "ultimi", "gli ultimi libri"], ["casa", "ottavo", false, "l'", " casa", "ottava", "l'ottava casa"],
+      ["libro", "secondo", true, "il ", " libro", "secondo", "il secondo libro"], ["libro", "ventesimo", true, "il ", " libro", "ventesimo", "il ventesimo libro"], ["casa", "undicesimo", true, "l'", " casa", "undicesima", "l'undicesima casa"]]) {
+      const noun = Object.assign({ id: "zz-" + n, unit: "zz", type: "vocab" }, N[n]); c.byUnit.zz = [noun, noun, noun, noun]; app.setRandom(() => (pl ? 0.1 : 0.9));
+      const ex = app.agreementDrill({ item: ORD(ord), note: "" }, ORD(ord)), shown = ex ? ex.promptHtml.replace(/<div.*$/, "").replace(/<span class="blank">.*?<\/span>/, "_").replace(/&#39;/g, "'") : "";
+      check(`agreement: ${ord} goes before ${n}: ${whole}`, !!ex && shown === before + "_" + after && same(ex.accepted, [form]) && ex.answerInContext === whole && app.explainFor(ex, { ok: false, given: "" }).why.join(" ").replace(/&#39;/g, "'").includes(`${form} goes before the noun.`), ex ? `shown “${shown}”, gave ${show(ex.accepted)} in “${ex.answerInContext}”` : "no exercise");
     }
   } finally { if (keep) c.byUnit.zz = keep; else delete c.byUnit.zz; app.setRandom(seeded(1)); }
   tally(from);
